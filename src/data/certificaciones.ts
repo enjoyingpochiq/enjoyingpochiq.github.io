@@ -39,7 +39,7 @@ export const certificaciones: Certificacion[] = [
       { nombre: 'File Transfers', hecho: false },
       { nombre: 'Shells & Payloads', hecho: false },
       { nombre: 'Using the Metasploit Framework', hecho: false },
-      { nombre: 'Password Attacks', hecho: false },
+      { nombre: 'Password Attacks', hecho: true },
       { nombre: 'Attacking Common Services', hecho: false },
       { nombre: 'Pivoting, Tunneling, and Port Forwarding', hecho: false },
       { nombre: 'Active Directory Enumeration & Attacks', hecho: false },
