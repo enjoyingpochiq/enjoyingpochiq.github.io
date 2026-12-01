@@ -4,6 +4,7 @@ import type { MarkdownHeading } from 'astro';
 import Base from './Base.astro';
 import Icono from '../components/Icono.astro';
 import { fecha as formatoFecha } from '../lib/contenido';
+import { perfil } from '../data/perfil';
 
 interface Props {
   titulo: string;
@@ -27,6 +28,18 @@ const conIndice = indice.length >= 3;
 ---
 
 <Base titulo={tituloPagina} descripcion={descripcion} imagen={imagen} articulo={{ publicado: fecha, etiquetas }}>
+  <script type="application/ld+json" set:html={JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: tituloPagina,
+    description: descripcion,
+    datePublished: fecha.toISOString(),
+    inLanguage: 'es',
+    url: new URL(Astro.url.pathname, Astro.site).href,
+    image: imagen ? new URL(imagen, Astro.site).href : undefined,
+    keywords: etiquetas.join(', '),
+    author: { '@type': 'Person', name: perfil.nombre, url: 'https://alexherv.com/' },
+  })} />
   <article class="mx-auto max-w-6xl px-5 pt-10 sm:px-8 sm:pt-14">
     <a href={miga.href} class="inline-flex items-center gap-1 text-tenue hover:text-texto">
       <Icono nombre="flecha-izquierda" tam={16} />
