@@ -5,7 +5,7 @@ import remarkBreaks from 'remark-breaks';
 import rehypeCallouts from 'rehype-callouts';
 
 export default defineConfig({
-  site: 'https://enjoyingpochiq.github.io',
+  site: 'https://alexherv.com',
   integrations: [sitemap()],
   vite: {
     plugins: [tailwindcss()],
