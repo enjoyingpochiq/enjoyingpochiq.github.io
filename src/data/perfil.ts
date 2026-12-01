@@ -11,7 +11,7 @@ export const perfil = {
   linkedin: 'https://www.linkedin.com/in/alexherv/',
   // Lo que sale en Google y al compartir un enlace en LinkedIn
   descripcion:
-    'Pentester junior en EY. Write-ups de máquinas retiradas, técnicas, investigaciones y apuntes de certificaciones de seguridad ofensiva.',
+    'Alejandro Hervás Vogt, pentester en EY (Málaga). Write-ups, técnicas y apuntes de seguridad ofensiva: web, APIs y Active Directory.',
 };
 
 // Las herramientas que más usas y para qué
