@@ -52,6 +52,19 @@ const imagenUrl = new URL(imagen, Astro.site);
     <meta name="twitter:title" content={titulo} />
     <meta name="twitter:description" content={descripcion} />
     <meta name="twitter:image" content={imagenUrl} />
+    <script type="application/ld+json" set:html={JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "Person",
+      "name": "Alejandro Juan Hervás Vogt",
+      "alternateName": ["Alejandro Hervás Vogt", "Alejandro Hervás", "alexherv"],
+      "url": "https://alexherv.com/",
+      "jobTitle": "Penetration Tester",
+      "worksFor": { "@type": "Organization", "name": "EY" },
+      "sameAs": [
+        "https://www.linkedin.com/in/alexherv/",
+        "https://github.com/enjoyingpochiq"
+      ]
+    })} />
   </head>
   <body class="min-h-screen flex flex-col">
     <a href="#contenido" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-md focus:bg-carmesi focus:text-white">
