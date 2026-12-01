@@ -6,9 +6,9 @@ export const perfil = {
   alias: 'linkario',
   puesto: 'Pentester junior en EY',
   foco: 'Web, infraestructura y Active Directory.',
-  correo: 'alejandrohervasvogt@gmail.com',
+  correo: 'contacto@alexherv.com',
   github: 'https://github.com/enjoyingpochiq',
-  linkedin: 'https://www.linkedin.com/in/alejandro-juan-herv%C3%A1s-vogt-19a49720a/',
+  linkedin: 'https://www.linkedin.com/in/alexherv/',
   // Lo que sale en Google y al compartir un enlace en LinkedIn
   descripcion:
     'Pentester junior en EY. Write-ups de máquinas retiradas, técnicas, investigaciones y apuntes de certificaciones de seguridad ofensiva.',
