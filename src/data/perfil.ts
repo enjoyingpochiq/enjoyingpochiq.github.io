@@ -3,8 +3,8 @@
 export const perfil = {
   nombre: 'Alejandro Juan Hervás Vogt',
   nombreCorto: 'Alejandro Hervás',
-  alias: 'linkario',
-  puesto: 'Pentester junior en EY',
+  alias: 'alexherv',
+  puesto: 'Pentester en EY',
   foco: 'Web, infraestructura y Active Directory.',
   correo: 'contacto@alexherv.com',
   github: 'https://github.com/enjoyingpochiq',
