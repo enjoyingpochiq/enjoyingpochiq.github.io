@@ -63,6 +63,7 @@ tags: [Web, SSRF]
 
 - El título es el nombre de la nota. Si quieres otro, pon `titulo:` (o `maquina:` en un write-up).
 - Las imágenes pegadas en Obsidian (`![[captura.png]]`) se copian solas.
+- Un vídeo de YouTube se pone como en Obsidian, con el enlace como si fuera una imagen: `![Título del vídeo](https://youtu.be/…)` (también vale el `<iframe>` de «Compartir → Insertar»). En la web sale una caja que no carga nada de YouTube hasta que se pulsa, así que no hace falta aviso de cookies; está explicado en `/privacidad/#videos`.
 - Los enlaces a notas que no publicas quedan como texto normal, y los comentarios `%%…%%` no salen.
 - De la cabecera solo se copian los campos de arriba: cualquier otro dato que tengas ahí no se publica.
 - Si quitas `publish: true`, la nota se retira en la siguiente publicación. Pero sigue en el historial de este repositorio, que es público: lo que se publica, mejor darlo por publicado para siempre.

@@ -1,6 +1,6 @@
 ---
 // Privacidad y cookies. Si cambias la analítica o añades algo que guarde datos en el navegador
-// (vídeos incrustados, comentarios, formularios…), actualiza esta página y la fecha.
+// (contenido incrustado que no sea de YouTube, comentarios, formularios…), actualiza esta página y la fecha.
 import Base from '../layouts/Base.astro';
 import { perfil } from '../data/perfil';
 
@@ -10,7 +10,7 @@ const enlace = 'text-carmesi-claro underline decoration-1 underline-offset-4 hov
 
 <Base
   titulo="Privacidad y cookies | Alejandro Hervás"
-  descripcion="Qué datos trata alexherv.com: no usa cookies y cuenta las visitas con Cloudflare Web Analytics, sin cookies ni almacenamiento en tu navegador."
+  descripcion="Qué datos trata alexherv.com: no usa cookies propias, cuenta las visitas con Cloudflare Web Analytics sin guardar nada en tu navegador y solo carga los vídeos de YouTube si pulsas para verlos."
 >
   <div class="mx-auto max-w-3xl px-5 pt-20 sm:px-8 sm:pt-28">
     <h1 class="text-[clamp(2.5rem,6vw,4rem)] font-extrabold leading-none tracking-[-0.03em] text-white">
@@ -30,12 +30,17 @@ const enlace = 'text-carmesi-claro underline decoration-1 underline-offset-4 hov
       <section aria-labelledby="cookies">
         <h2 id="cookies" class="text-2xl font-bold tracking-tight text-texto">Cookies</h2>
         <p class="mt-4">
-          Esta web no instala cookies: ni propias ni de terceros, ni para analítica ni para publicidad. Por eso no
-          verás ningún aviso de cookies.
+          Esta web no instala cookies propias, ni para analítica ni para publicidad, así que al entrar no verás ningún
+          aviso de cookies.
         </p>
         <p class="mt-4">
-          La única excepción posible es de seguridad: si Cloudflare, el servicio que protege la web, tuviera que
-          comprobar que una visita no es un bot, podría guardar la cookie <code class="font-mono text-base text-texto">cf_clearance</code>.
+          Solo puede haber cookies en dos casos. El primero, si decides ver un vídeo de YouTube: mientras no pulses para
+          reproducirlo, la página no carga nada de YouTube (lo explico en
+          <a href="#videos" class={enlace}>Vídeos de YouTube</a>).
+        </p>
+        <p class="mt-4">
+          El segundo es de seguridad: si Cloudflare, el servicio que protege la web, tuviera que comprobar que una
+          visita no es un bot, podría guardar la cookie <code class="font-mono text-base text-texto">cf_clearance</code>.
           Es una cookie técnica, estrictamente necesaria para esa comprobación, y no requiere consentimiento.
         </p>
       </section>
@@ -56,6 +61,36 @@ const enlace = 'text-carmesi-claro underline decoration-1 underline-offset-4 hov
         <p class="mt-4">
           Si prefieres que no se cuente tu visita, bloquea <code class="font-mono text-base text-texto">static.cloudflareinsights.com</code>
           con cualquier bloqueador de contenido. La web funciona igual.
+        </p>
+      </section>
+
+      <section aria-labelledby="videos">
+        <h2 id="videos" class="text-2xl font-bold tracking-tight text-texto">Vídeos de YouTube</h2>
+        <p class="mt-4">
+          Algunas publicaciones llevan vídeos de YouTube. Al principio no ves el reproductor, sino una caja de esta web
+          con un botón para reproducirlo: mientras no lo pulses, tu navegador no se conecta a YouTube ni a Google y no
+          se guarda nada.
+        </p>
+        <p class="mt-4">
+          Si lo pulsas, se carga el reproductor de YouTube en su modo de privacidad mejorada
+          (<code class="font-mono text-base text-texto">youtube-nocookie.com</code>). Desde ese momento, Google recibe tu
+          dirección IP y datos técnicos de tu navegador, y YouTube puede guardar en él cookies u otros datos (en el
+          almacenamiento local, por ejemplo) para reproducir el vídeo, recordar ajustes como el volumen y medir las
+          reproducciones. Solo lo cargo con tu consentimiento, que das al pulsar. La web no guarda tu elección: cada
+          vídeo necesita su propio clic y, si recargas la página, vuelves a ver la caja.
+        </p>
+        <p class="mt-4">
+          Lo que haga YouTube con esos datos depende de Google. En el Espacio Económico Europeo, el responsable es Google
+          Ireland Limited, que puede transferirlos a Estados Unidos, donde Google LLC está adherida al Marco de
+          Privacidad de Datos UE-EE. UU. Lo explican su
+          <a href="https://policies.google.com/privacy?hl=es" rel="noopener" class={enlace}>política de privacidad</a> y
+          la página sobre
+          <a href="https://policies.google.com/technologies/partner-sites?hl=es" rel="noopener" class={enlace}>cómo usa Google los datos de los sitios que utilizan sus servicios</a>.
+        </p>
+        <p class="mt-4">
+          Si no quieres que se cargue nada, no pulses; si prefieres verlo en YouTube, debajo de cada vídeo tienes el
+          enlace. Y si ya lo has reproducido y quieres borrar lo que guardó, borra los datos de
+          <code class="font-mono text-base text-texto">youtube-nocookie.com</code> en la configuración de tu navegador.
         </p>
       </section>
 
@@ -89,9 +124,13 @@ const enlace = 'text-carmesi-claro underline decoration-1 underline-offset-4 hov
       <section id="in-english" lang="en" aria-labelledby="titulo-in-english" class="border-t border-linea pt-12">
         <h2 id="titulo-in-english" class="text-2xl font-bold tracking-tight text-texto">In English</h2>
         <p class="mt-4">
-          This site sets no cookies. Visits are counted with Cloudflare Web Analytics, which stores nothing in your
-          browser and only reports aggregated figures: pages viewed, referring pages, country, device type, browser and
-          load time. If Cloudflare ever has to check that a visitor is not a bot, it may set the strictly necessary
+          This site sets no cookies of its own. Visits are counted with Cloudflare Web Analytics, which stores nothing in
+          your browser and only reports aggregated figures: pages viewed, referring pages, country, device type, browser
+          and load time. Embedded YouTube videos load nothing from YouTube or Google until you click to play them; once
+          you do, Google receives your IP address and YouTube (in its privacy-enhanced mode,
+          <code class="font-mono text-base text-texto">youtube-nocookie.com</code>) may store cookies or other data in
+          your browser. Your choice is not remembered, so each video needs its own click. If Cloudflare ever has to
+          check that a visitor is not a bot, it may set the strictly necessary
           <code class="font-mono text-base text-texto">cf_clearance</code> security cookie. If you email me, I only use
           your address to reply. For any request about your data, write to
           <a href={`mailto:${perfil.correo}`} class={enlace}>{perfil.correo}</a>.

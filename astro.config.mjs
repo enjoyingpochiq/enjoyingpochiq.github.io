@@ -3,6 +3,7 @@ import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
 import remarkBreaks from 'remark-breaks';
 import rehypeCallouts from 'rehype-callouts';
+import rehypeYoutube from './src/lib/rehype-youtube.mjs';
 
 export default defineConfig({
   site: 'https://alexherv.com',
@@ -15,8 +16,9 @@ export default defineConfig({
   markdown: {
     // Como en Obsidian: un salto de línea en la nota es un salto de línea en la web
     remarkPlugins: [remarkBreaks],
-    // Los callouts de Obsidian (> [!note], > [!warning]…)
-    rehypePlugins: [[rehypeCallouts, { theme: 'obsidian' }]],
+    // Los callouts de Obsidian (> [!note], > [!warning]…) y los vídeos de YouTube (![Título](enlace)),
+    // que no cargan nada de YouTube hasta que se pulsan
+    rehypePlugins: [[rehypeCallouts, { theme: 'obsidian' }], rehypeYoutube],
     shikiConfig: {
       theme: 'github-dark',
     },

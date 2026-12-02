@@ -1,0 +1,21 @@
+---
+// Un vídeo de YouTube en una página .astro: <VideoYouTube url="https://youtu.be/…" titulo="…" />
+// (en las notas basta con ![Título](enlace)). No carga nada de YouTube hasta que se pulsa; ver src/lib/youtube.mjs.
+import { htmlVideoYouTube } from '../lib/youtube.mjs';
+
+interface Props {
+  url: string;
+  titulo?: string;
+  idioma?: 'es' | 'en';
+}
+
+const { url, titulo, idioma = 'es' } = Astro.props;
+const html = htmlVideoYouTube(url, titulo, idioma);
+if (!html) throw new Error(`VideoYouTube: «${url}» no es un enlace de YouTube`);
+---
+
+<Fragment set:html={html} />
+
+<script>
+  import '../scripts/video-youtube';
+</script>
