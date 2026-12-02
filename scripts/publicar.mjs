@@ -24,7 +24,7 @@ import { slug as anclaDe } from 'github-slugger';
 
 const RAIZ = resolve(import.meta.dirname, '..');
 const BOVEDA = resolve(process.env.BOVEDA ?? join(homedir(), 'Documentos', 'eJPT'));
-const WEB = 'https://enjoyingpochiq.github.io';
+const WEB = 'https://alexherv.com';
 const RAMA = 'main';
 const MANIFIESTO = 'src/content/.boveda.json';
 const CARPETA = { writeups: 'src/content/writeups', blog: 'src/content/blog' };

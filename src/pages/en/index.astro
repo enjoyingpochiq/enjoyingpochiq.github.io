@@ -1,0 +1,134 @@
+---
+// La portada en inglés, para quien no lee español. Las publicaciones siguen en español.
+import Base from '../../layouts/Base.astro';
+import Icono from '../../components/Icono.astro';
+import Proyectos from '../../components/Proyectos.astro';
+import { perfil, herramientas } from '../../data/perfil';
+import { certificaciones } from '../../data/certificaciones';
+import { registro } from '../../lib/contenido';
+
+const ultimas = (await registro()).slice(0, 4);
+const fechaEn = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+const ESTADOS = {
+  'en-curso': { texto: 'In progress', clase: 'text-carmesi-claro', orden: 0 },
+  obtenida: { texto: 'Earned', clase: 'text-emerald-300', orden: 1 },
+  pendiente: { texto: 'Planned', clase: 'text-tenue', orden: 2 },
+} as const;
+const certs = [...certificaciones].sort((a, b) => ESTADOS[a.estado].orden - ESTADOS[b.estado].orden);
+---
+
+<Base
+  titulo={`${perfil.nombre}, Penetration Tester at EY`}
+  descripcion="Alejandro Hervás Vogt, penetration tester at EY (Málaga, Spain). Write-ups, techniques and notes on offensive security: web, APIs and Active Directory."
+  idioma="en"
+  alternativas={{ es: '/', en: '/en/' }}
+>
+  <section class="relative isolate overflow-hidden border-b border-linea">
+    <div class="cuadricula absolute inset-0 -z-10" aria-hidden="true"></div>
+    <div class="absolute -top-48 right-[-10rem] -z-10 h-[30rem] w-[44rem] rounded-full bg-carmesi/12 blur-[120px]" aria-hidden="true"></div>
+    <div class="mx-auto max-w-6xl px-5 pt-16 pb-16 sm:px-8 sm:pt-24 sm:pb-20">
+      <h1 class="text-[clamp(2.75rem,7.5vw,5.75rem)] font-extrabold leading-[0.95] tracking-[-0.035em] text-white">
+        Alejandro Juan<br />Hervás Vogt
+      </h1>
+      <p class="mt-8 max-w-[40rem] text-lg leading-relaxed text-tenue sm:text-xl">
+        Penetration tester at EY. I test web applications and infrastructure, and on this site I publish what I learn
+        on my own: write-ups of retired machines, techniques, research and study notes.
+      </p>
+      <p class="mt-4 max-w-[40rem] text-tenue">The posts are written in Spanish.</p>
+      <div class="mt-10 flex flex-wrap items-center gap-3">
+        <a href="/writeups/" hreflang="es" class="rounded-lg bg-carmesi px-5 py-3 font-semibold text-white hover:bg-carmesi-oscuro">
+          Read the write-ups
+        </a>
+        <a href="#projects" class="rounded-lg border border-linea px-5 py-3 font-semibold text-texto hover:border-tenue">
+          See my projects
+        </a>
+        <a href={perfil.github} rel="me noopener" class="ml-1 p-2 text-tenue hover:text-texto" aria-label="GitHub">
+          <Icono nombre="github" tam={22} />
+        </a>
+        <a href={perfil.linkedin} rel="me noopener" class="p-2 text-tenue hover:text-texto" aria-label="LinkedIn">
+          <Icono nombre="linkedin" tam={22} />
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <div class="mx-auto flex max-w-6xl flex-col gap-24 px-5 pt-20 sm:px-8">
+    <div class="grid gap-20 lg:grid-cols-[minmax(0,1fr)_23rem] lg:gap-14">
+      <section aria-labelledby="latest">
+        <h2 id="latest" class="text-3xl font-bold tracking-tight text-texto">Latest posts</h2>
+        <p class="mt-3 mb-6 text-tenue">In Spanish.</p>
+        <ol class="border-t border-linea">
+          {ultimas.map((p) => (
+            <li class="grid gap-1 border-b border-linea py-5 sm:grid-cols-[7rem_1fr] sm:gap-6">
+              <p class="text-sm text-tenue">
+                <time datetime={p.fecha.toISOString()}>{fechaEn(p.fecha)}</time>
+              </p>
+              <a href={p.url} hreflang="es" lang="es" class="font-semibold text-texto underline decoration-linea decoration-1 underline-offset-4 hover:decoration-carmesi">
+                {p.titulo}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section aria-labelledby="certifications">
+        <h2 id="certifications" class="text-3xl font-bold tracking-tight text-texto">Certifications</h2>
+        <p class="mt-3 mb-6 text-tenue">The one I am working on and the ones I hold.</p>
+        <ol class="border-t border-linea">
+          {certs.map((c) => (
+            <li class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-linea py-5">
+              <h3 class="text-lg font-semibold text-texto">
+                {c.nombre} <span class="font-normal text-tenue">by {c.emisor}</span>
+              </h3>
+              <p class={`text-sm font-semibold ${ESTADOS[c.estado].clase}`}>
+                {ESTADOS[c.estado].texto}{c.año && <span class="font-normal text-tenue"> in {c.año}</span>}
+              </p>
+              {c.credencial && (
+                <a href={c.credencial} rel="noopener" class="inline-flex w-full items-center gap-1.5 text-sm text-carmesi-claro underline decoration-1 underline-offset-4 hover:text-white">
+                  View credential <Icono nombre="externo" tam={14} />
+                </a>
+              )}
+            </li>
+          ))}
+        </ol>
+      </section>
+    </div>
+
+    <section id="projects" aria-labelledby="titulo-projects">
+      <h2 id="titulo-projects" class="text-3xl font-bold tracking-tight text-texto">Projects</h2>
+      <p class="mt-3 mb-6 text-tenue">Tools and work I have published on GitHub.</p>
+      <Proyectos idioma="en" />
+    </section>
+
+    <section aria-labelledby="about" class="grid gap-12 lg:grid-cols-[1fr_1fr]">
+      <div>
+        <h2 id="about" class="text-3xl font-bold tracking-tight text-texto">About me</h2>
+        <div class="mt-6 flex max-w-[62ch] flex-col gap-4 text-lg leading-relaxed text-tenue">
+          <p>
+            I work on EY's penetration testing team, testing web applications and infrastructure. What I see at clients
+            stays in their reports; what I learn on my own, in labs and retired machines, I publish here.
+          </p>
+          <p>
+            Before moving on to the next technique, I want to understand why the previous one works. And if I do
+            something twice, I end up writing a script so I don't have to do it a third time.
+          </p>
+          <p>
+            A finding is useless if the person receiving it doesn't understand it, so I care about the report as much as
+            the exploitation.
+          </p>
+        </div>
+      </div>
+      <div>
+        <h3 class="text-xl font-semibold text-texto lg:mt-2">Tools I use most</h3>
+        <dl class="mt-6 border-t border-linea">
+          {herramientas.map((h) => (
+            <div class="grid gap-1 border-b border-linea py-4 sm:grid-cols-[8.5rem_1fr] sm:gap-6">
+              <dt class="font-mono font-semibold text-texto">{h.nombre}</dt>
+              <dd class="text-tenue">{h.usoEn}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+  </div>
+</Base>

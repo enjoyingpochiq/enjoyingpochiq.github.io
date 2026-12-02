@@ -9,6 +9,8 @@ export default defineConfig({
   integrations: [sitemap()],
   vite: {
     plugins: [tailwindcss()],
+    // Nada de JavaScript en línea: así la cabecera Content-Security-Policy puede exigir script-src 'self'
+    build: { assetsInlineLimit: 0 },
   },
   markdown: {
     // Como en Obsidian: un salto de línea en la nota es un salto de línea en la web

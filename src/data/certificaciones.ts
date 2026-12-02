@@ -21,7 +21,7 @@ export const certificaciones: Certificacion[] = [
     nombre: 'eJPT v2',
     emisor: 'INE Security',
     estado: 'obtenida',
-    año: 2025,
+    año: 2026,
     credencial: 'https://certs.ine.com/69743748-8cf3-409a-8760-401c4ca2e731#acc.sRrcuaHo',
   },
   {

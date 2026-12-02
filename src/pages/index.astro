@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import Icono from '../components/Icono.astro';
 import ListaPublicaciones from '../components/ListaPublicaciones.astro';
 import Certificaciones from '../components/Certificaciones.astro';
+import Proyectos from '../components/Proyectos.astro';
 import { perfil, herramientas } from '../data/perfil';
 import { registro, fecha } from '../lib/contenido';
 
@@ -11,7 +12,7 @@ const ultimas = publicaciones.slice(0, 6);
 const ultima = publicaciones[0];
 ---
 
-<Base titulo={`${perfil.nombre}, ${perfil.puesto}`}>
+<Base titulo={`${perfil.nombre}, ${perfil.puesto}`} alternativas={{ es: '/', en: '/en/' }}>
   <section class="relative isolate overflow-hidden border-b border-linea">
     <div class="cuadricula absolute inset-0 -z-10" aria-hidden="true"></div>
     <div class="absolute -top-48 right-[-10rem] -z-10 h-[30rem] w-[44rem] rounded-full bg-carmesi/12 blur-[120px]" aria-hidden="true"></div>
@@ -74,6 +75,12 @@ const ultima = publicaciones[0];
         <Certificaciones />
       </section>
     </div>
+
+    <section id="proyectos" aria-labelledby="titulo-proyectos">
+      <h2 id="titulo-proyectos" class="text-3xl font-bold tracking-tight text-texto">Proyectos</h2>
+      <p class="mt-3 mb-6 text-tenue">Herramientas y trabajos que tengo publicados en GitHub.</p>
+      <Proyectos idioma="es" />
+    </section>
 
     <section id="sobre-mi" aria-labelledby="titulo-sobre-mi" class="grid gap-12 lg:grid-cols-[1fr_1fr]">
       <div>
