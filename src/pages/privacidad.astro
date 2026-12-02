@@ -1,0 +1,102 @@
+---
+// Privacidad y cookies. Si cambias la analítica o añades algo que guarde datos en el navegador
+// (vídeos incrustados, comentarios, formularios…), actualiza esta página y la fecha.
+import Base from '../layouts/Base.astro';
+import { perfil } from '../data/perfil';
+
+const actualizada = '2 de diciembre de 2026';
+const enlace = 'text-carmesi-claro underline decoration-1 underline-offset-4 hover:text-white';
+---
+
+<Base
+  titulo="Privacidad y cookies | Alejandro Hervás"
+  descripcion="Qué datos trata alexherv.com: no usa cookies y cuenta las visitas con Cloudflare Web Analytics, sin cookies ni almacenamiento en tu navegador."
+>
+  <div class="mx-auto max-w-3xl px-5 pt-20 sm:px-8 sm:pt-28">
+    <h1 class="text-[clamp(2.5rem,6vw,4rem)] font-extrabold leading-none tracking-[-0.03em] text-white">
+      Privacidad y cookies
+    </h1>
+    <p class="mt-6 text-tenue">Última actualización: {actualizada}</p>
+
+    <div class="mt-12 flex flex-col gap-12 text-lg leading-relaxed text-tenue">
+      <section aria-labelledby="responsable">
+        <h2 id="responsable" class="text-2xl font-bold tracking-tight text-texto">Quién es el responsable</h2>
+        <p class="mt-4">
+          Esta web es personal y la gestiono yo, {perfil.nombre}. Para cualquier cosa relacionada con tus datos,
+          escríbeme a <a href={`mailto:${perfil.correo}`} class={enlace}>{perfil.correo}</a>.
+        </p>
+      </section>
+
+      <section aria-labelledby="cookies">
+        <h2 id="cookies" class="text-2xl font-bold tracking-tight text-texto">Cookies</h2>
+        <p class="mt-4">
+          Esta web no instala cookies: ni propias ni de terceros, ni para analítica ni para publicidad. Por eso no
+          verás ningún aviso de cookies.
+        </p>
+        <p class="mt-4">
+          La única excepción posible es de seguridad: si Cloudflare, el servicio que protege la web, tuviera que
+          comprobar que una visita no es un bot, podría guardar la cookie <code class="font-mono text-base text-texto">cf_clearance</code>.
+          Es una cookie técnica, estrictamente necesaria para esa comprobación, y no requiere consentimiento.
+        </p>
+      </section>
+
+      <section aria-labelledby="estadisticas">
+        <h2 id="estadisticas" class="text-2xl font-bold tracking-tight text-texto">Estadísticas de visitas</h2>
+        <p class="mt-4">
+          Para saber qué se lee uso Cloudflare Web Analytics, que no guarda nada en tu navegador: ni cookies ni
+          almacenamiento local. Solo da cifras agregadas de qué páginas se visitan, desde qué página llegas, el país,
+          el tipo de dispositivo y navegador, y lo que tarda en cargar cada página. No crea perfiles, no te sigue de una
+          web a otra y no se usa para publicidad.
+        </p>
+        <p class="mt-4">
+          Es la medición de audiencia que la Agencia Española de Protección de Datos considera exenta de consentimiento
+          en su guía «Uso de cookies para herramientas de medición de audiencia» (enero de 2024). Cloudflare trata estos
+          datos por cuenta mía, como encargado del tratamiento, según su acuerdo de tratamiento de datos (DPA).
+        </p>
+        <p class="mt-4">
+          Si prefieres que no se cuente tu visita, bloquea <code class="font-mono text-base text-texto">static.cloudflareinsights.com</code>
+          con cualquier bloqueador de contenido. La web funciona igual.
+        </p>
+      </section>
+
+      <section aria-labelledby="servidores">
+        <h2 id="servidores" class="text-2xl font-bold tracking-tight text-texto">Dónde se aloja</h2>
+        <p class="mt-4">
+          La web se aloja en GitHub Pages y se sirve a través de Cloudflare. Como cualquier servidor, estos servicios
+          pueden registrar datos técnicos de la conexión, como la dirección IP, para entregar las páginas y protegerlas
+          de ataques. Yo no uso esos datos para identificarte.
+        </p>
+      </section>
+
+      <section aria-labelledby="correo">
+        <h2 id="correo" class="text-2xl font-bold tracking-tight text-texto">Si me escribes</h2>
+        <p class="mt-4">
+          El correo a {perfil.correo} pasa por Cloudflare Email Routing y llega a mi buzón de Gmail. Uso tu dirección y
+          lo que me cuentes solo para responderte, no lo cedo a nadie y lo borro cuando ya no hace falta.
+        </p>
+      </section>
+
+      <section aria-labelledby="derechos">
+        <h2 id="derechos" class="text-2xl font-bold tracking-tight text-texto">Tus derechos</h2>
+        <p class="mt-4">
+          Puedes pedirme el acceso, la rectificación o la supresión de tus datos, u oponerte a que los trate,
+          escribiendo a <a href={`mailto:${perfil.correo}`} class={enlace}>{perfil.correo}</a>. Si crees que no he
+          atendido bien tu petición, puedes reclamar ante la
+          <a href="https://www.aepd.es/" rel="noopener" class={enlace}>Agencia Española de Protección de Datos</a>.
+        </p>
+      </section>
+
+      <section id="in-english" lang="en" aria-labelledby="titulo-in-english" class="border-t border-linea pt-12">
+        <h2 id="titulo-in-english" class="text-2xl font-bold tracking-tight text-texto">In English</h2>
+        <p class="mt-4">
+          This site sets no cookies. Visits are counted with Cloudflare Web Analytics, which stores nothing in your
+          browser and only reports aggregated figures: pages viewed, referring pages, country, device type, browser and
+          load time. If Cloudflare ever has to check that a visitor is not a bot, it may set the strictly necessary
+          <code class="font-mono text-base text-texto">cf_clearance</code> security cookie. If you email me, I only use
+          your address to reply. For any request about your data, write to
+          <a href={`mailto:${perfil.correo}`} class={enlace}>{perfil.correo}</a>.
+        </p>
+      </section>
+    </div>
+  </div>
+</Base>
