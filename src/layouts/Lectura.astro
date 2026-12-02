@@ -113,6 +113,9 @@ const conIndice = indice.length >= 3;
 </Base>
 
 <script>
+  // Los vídeos de YouTube de la nota se cargan al pulsarlos
+  import '../scripts/video-youtube';
+
   // Cada bloque de código lleva encima una barra con su lenguaje y un botón de copiar
   for (const pre of document.querySelectorAll<HTMLPreElement>('.prosa pre')) {
     const caja = document.createElement('div');
