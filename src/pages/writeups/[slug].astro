@@ -13,6 +13,8 @@ const { w } = Astro.props;
 const { Content, headings } = await render(w);
 const dificultad = DIFICULTADES[w.data.dificultad];
 const windows = w.data.so.toLowerCase().includes('windows');
+// Si hay vídeo del canal, saca el id de YouTube para embeberlo
+const videoId = w.data.video?.match(/(?:youtu\.be\/|[?&]v=|\/embed\/)([\w-]{11})/)?.[1];
 ---
 
 <Lectura
@@ -33,5 +35,17 @@ const windows = w.data.so.toLowerCase().includes('windows');
     <span class={`rounded-md border px-2 py-0.5 text-sm font-semibold ${dificultad.clase}`}>{dificultad.nombre}</span>
   </Fragment>
   {w.data.cadena.length > 0 && <Cadena slot="cabecera" pasos={cadena(w)} />}
+  {videoId && (
+    <div class="my-6 aspect-video overflow-hidden rounded-xl border border-white/10 shadow-lg">
+      <iframe
+        class="h-full w-full"
+        src={`https://www.youtube-nocookie.com/embed/${videoId}`}
+        title={`${w.data.maquina} — vídeo`}
+        loading="lazy"
+        referrerpolicy="strict-origin-when-cross-origin"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        allowfullscreen></iframe>
+    </div>
+  )}
   <Content />
 </Lectura>
