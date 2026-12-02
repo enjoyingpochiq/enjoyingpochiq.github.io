@@ -9,8 +9,16 @@ interface Props {
 const { idioma = 'es' } = Astro.props;
 const año = new Date().getFullYear();
 const textos = {
-  es: { titulo: '¿Hablamos?', texto: 'Si quieres comentar algo de lo que publico o proponerme algo, escríbeme.' },
-  en: { titulo: 'Get in touch', texto: 'If you want to talk about something I have published or have a proposal, drop me a line.' },
+  es: {
+    titulo: '¿Hablamos?',
+    texto: 'Si quieres comentar algo de lo que publico o proponerme algo, escríbeme.',
+    privacidad: { href: '/privacidad/', texto: 'Privacidad' },
+  },
+  en: {
+    titulo: 'Get in touch',
+    texto: 'If you want to talk about something I have published or have a proposal, drop me a line.',
+    privacidad: { href: '/privacidad/#in-english', texto: 'Privacy' },
+  },
 }[idioma];
 ---
 
@@ -45,7 +53,8 @@ const textos = {
       </li>
     </ul>
   </div>
-  <div class="mx-auto max-w-6xl px-5 pb-10 text-sm text-tenue sm:px-8">
-    © {año} {perfil.nombre}
+  <div class="mx-auto flex max-w-6xl flex-wrap gap-x-4 gap-y-1 px-5 pb-10 text-sm text-tenue sm:px-8">
+    <span>© {año} {perfil.nombre}</span>
+    <a href={textos.privacidad.href} class="underline decoration-1 underline-offset-4 hover:text-texto">{textos.privacidad.texto}</a>
   </div>
 </footer>
