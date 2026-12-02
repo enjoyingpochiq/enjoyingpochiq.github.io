@@ -12,15 +12,25 @@ interface Props {
   descripcion?: string;
   imagen?: string;
   articulo?: { publicado: Date; etiquetas?: string[] };
+  // Idioma de la página ('es' salvo en /en/) y, si existe, la misma página en el otro idioma
+  idioma?: 'es' | 'en';
+  alternativas?: { es: string; en: string };
 }
 
-const { titulo, descripcion = perfil.descripcion, imagen = '/og/inicio.png', articulo } = Astro.props;
+const {
+  titulo,
+  descripcion = perfil.descripcion,
+  imagen = '/og/inicio.png',
+  articulo,
+  idioma = 'es',
+  alternativas,
+} = Astro.props;
 const canonica = new URL(Astro.url.pathname, Astro.site);
 const imagenUrl = new URL(imagen, Astro.site);
 ---
 
 <!doctype html>
-<html lang="es">
+<html lang={idioma}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -28,6 +38,13 @@ const imagenUrl = new URL(imagen, Astro.site);
     <meta name="description" content={descripcion} />
     <meta name="author" content={perfil.nombre} />
     <link rel="canonical" href={canonica} />
+    {alternativas && (
+      <>
+        <link rel="alternate" hreflang="es" href={new URL(alternativas.es, Astro.site)} />
+        <link rel="alternate" hreflang="en" href={new URL(alternativas.en, Astro.site)} />
+        <link rel="alternate" hreflang="x-default" href={new URL(alternativas.es, Astro.site)} />
+      </>
+    )}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -37,7 +54,8 @@ const imagenUrl = new URL(imagen, Astro.site);
     <meta name="referrer" content="strict-origin-when-cross-origin" />
 
     <meta property="og:type" content={articulo ? 'article' : 'website'} />
-    <meta property="og:locale" content="es_ES" />
+    <meta property="og:locale" content={idioma === 'en' ? 'en_US' : 'es_ES'} />
+    {alternativas && <meta property="og:locale:alternate" content={idioma === 'en' ? 'es_ES' : 'en_US'} />}
     <meta property="og:site_name" content={perfil.nombre} />
     <meta property="og:url" content={canonica} />
     <meta property="og:title" content={titulo} />
@@ -68,12 +86,12 @@ const imagenUrl = new URL(imagen, Astro.site);
   </head>
   <body class="min-h-screen flex flex-col">
     <a href="#contenido" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-md focus:bg-carmesi focus:text-white">
-      Saltar al contenido
+      {idioma === 'en' ? 'Skip to content' : 'Saltar al contenido'}
     </a>
-    <Cabecera />
+    <Cabecera idioma={idioma} />
     <main id="contenido" class="flex-1">
       <slot />
     </main>
-    <Pie />
+    <Pie idioma={idioma} />
   </body>
 </html>

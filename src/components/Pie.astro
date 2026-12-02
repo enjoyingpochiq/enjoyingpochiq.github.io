@@ -2,16 +2,23 @@
 import Icono from './Icono.astro';
 import { perfil } from '../data/perfil';
 
+interface Props {
+  idioma?: 'es' | 'en';
+}
+
+const { idioma = 'es' } = Astro.props;
 const año = new Date().getFullYear();
+const textos = {
+  es: { titulo: '¿Hablamos?', texto: 'Si quieres comentar algo de lo que publico o proponerme algo, escríbeme.' },
+  en: { titulo: 'Get in touch', texto: 'If you want to talk about something I have published or have a proposal, drop me a line.' },
+}[idioma];
 ---
 
 <footer id="contacto" class="mt-24 border-t border-linea">
   <div class="mx-auto grid max-w-6xl gap-10 px-5 py-14 sm:px-8 md:grid-cols-[1fr_auto] md:items-end">
     <div class="max-w-xl">
-      <h2 class="text-2xl font-bold tracking-tight text-texto">¿Hablamos?</h2>
-      <p class="mt-3 text-tenue">
-        Si quieres comentar algo de lo que publico o proponerme algo, escríbeme.
-      </p>
+      <h2 class="text-2xl font-bold tracking-tight text-texto">{textos.titulo}</h2>
+      <p class="mt-3 text-tenue">{textos.texto}</p>
       <a
         href={`mailto:${perfil.correo}`}
         class="mt-6 inline-flex items-center gap-2.5 rounded-lg bg-carmesi px-5 py-3 font-semibold text-white hover:bg-carmesi-oscuro"
