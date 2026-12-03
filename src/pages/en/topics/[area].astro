@@ -1,0 +1,14 @@
+---
+// The English page of an area: only for areas with at least one post translated into English
+import PaginaTema from '../../../components/PaginaTema.astro';
+import { temas, urlArea, type Tema } from '../../../lib/contenido';
+
+export async function getStaticPaths() {
+  return (await temas('en')).map((tema) => ({ params: { area: tema.area }, props: { tema } }));
+}
+
+const { tema } = Astro.props as { tema: Tema };
+const alternativas = { es: urlArea(tema.area), en: urlArea(tema.area, 'en') };
+---
+
+<PaginaTema tema={tema} idioma="en" alternativas={alternativas} />

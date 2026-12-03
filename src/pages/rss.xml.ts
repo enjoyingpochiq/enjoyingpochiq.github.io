@@ -1,7 +1,7 @@
 // Fuente RSS con todo lo publicado: write-ups y blog
 import rss from '@astrojs/rss';
 import type { APIContext } from 'astro';
-import { registro } from '../lib/contenido';
+import { registro, nombreArea } from '../lib/contenido';
 import { perfil } from '../data/perfil';
 
 export async function GET(context: APIContext) {
@@ -15,7 +15,7 @@ export async function GET(context: APIContext) {
       link: p.url,
       pubDate: p.fecha,
       description: p.resumen,
-      categories: [p.tipo],
+      categories: [p.tipo, ...(p.area ? [nombreArea(p.area)] : [])],
     })),
     customData: '<language>es-es</language>',
   });

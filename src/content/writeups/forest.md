@@ -3,6 +3,7 @@ maquina: Forest
 plataforma: HackTheBox
 so: Windows
 dificultad: Fácil
+area: Active Directory
 fecha: 2026-03-15
 tags: [Active Directory, AS-REP Roasting, BloodHound, DCSync]
 cadena: [Sesión nula RPC, AS-REP Roasting, WinRM, WriteDacl, DCSync, Pass-the-Hash]

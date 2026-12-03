@@ -1,7 +1,9 @@
 ---
 titulo: "noPac (CVE-2021-42278 y CVE-2021-42287): de usuario del dominio a Domain Admin"
-tipo: apuntes
+tipo: técnica
 certificacion: CPTS
+area: Active Directory
+fase: Escalada de privilegios
 fecha: 2026-12-02
 actualizado: 2026-12-03
 resumen: "Cómo un usuario sin privilegios llega a Domain Admin con noPac (CVE-2021-42278 y CVE-2021-42287): por qué funciona, explotación manual, detección y defensa."

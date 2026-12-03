@@ -1,7 +1,7 @@
 // Una imagen para compartir por página: /og/inicio.png, /og/writeups/forest.png, /og/blog/footprinting.png…
 import type { APIRoute, GetStaticPaths } from 'astro';
 import { tarjeta, type DatosTarjeta } from '../../lib/tarjeta';
-import { writeups, posts, cadena, DIFICULTADES, TIPOS, TIPOS_EN } from '../../lib/contenido';
+import { writeups, posts, temas, cadena, DIFICULTADES, TIPOS, TIPOS_EN, nombreArea, textosArea } from '../../lib/contenido';
 import { certificaciones } from '../../data/certificaciones';
 import { perfil } from '../../data/perfil';
 import { mismaCert } from '../../lib/contenido';
@@ -26,7 +26,28 @@ export const getStaticPaths = (async () => {
       params: { ruta: 'blog' },
       props: { antetitulo: perfil.nombre, titulo: 'Blog', subtitulo: 'Técnicas, investigaciones, apuntes y certificaciones.' },
     },
+    {
+      params: { ruta: 'temas' },
+      props: { antetitulo: perfil.nombre, titulo: 'Temas', subtitulo: 'Técnicas, apuntes y write-ups por área y por fase del pentest.' },
+    },
+    {
+      params: { ruta: 'en/topics' },
+      props: { antetitulo: perfil.nombre, titulo: 'Topics', subtitulo: 'Techniques, notes and write-ups by area and pentest phase.' },
+    },
   ];
+  // Una por área: /og/temas/active-directory.png y, si tiene página en inglés, /og/en/topics/active-directory.png
+  for (const tema of await temas()) {
+    rutas.push({
+      params: { ruta: `temas/${tema.area}` },
+      props: { antetitulo: 'Temas', titulo: nombreArea(tema.area), subtitulo: textosArea(tema.area).descripcion },
+    });
+  }
+  for (const tema of await temas('en')) {
+    rutas.push({
+      params: { ruta: `en/topics/${tema.area}` },
+      props: { antetitulo: 'Topics', titulo: nombreArea(tema.area, 'en'), subtitulo: textosArea(tema.area, 'en').descripcion },
+    });
+  }
   for (const w of await writeups()) {
     rutas.push({
       params: { ruta: `writeups/${w.id}` },
@@ -47,7 +68,11 @@ export const getStaticPaths = (async () => {
     rutas.push({
       params: { ruta: `blog/${p.id}` },
       props: {
-        antetitulo: certNombre ? `${TIPOS[p.data.tipo].una} para la ${certNombre}` : TIPOS[p.data.tipo].una,
+        antetitulo: p.data.area
+          ? `${TIPOS[p.data.tipo].una} · ${nombreArea(p.data.area)}`
+          : certNombre
+            ? `${TIPOS[p.data.tipo].una} para la ${certNombre}`
+            : TIPOS[p.data.tipo].una,
         titulo: p.data.titulo,
         etiquetas: p.data.tags.slice(0, 3).map((t) => ({ texto: t })),
       },
@@ -60,7 +85,11 @@ export const getStaticPaths = (async () => {
     rutas.push({
       params: { ruta: `blog/${p.id}` },
       props: {
-        antetitulo: certNombre ? `${TIPOS_EN[p.data.tipo].una} · ${certNombre} prep` : TIPOS_EN[p.data.tipo].una,
+        antetitulo: p.data.area
+          ? `${TIPOS_EN[p.data.tipo].una} · ${nombreArea(p.data.area, 'en')}`
+          : certNombre
+            ? `${TIPOS_EN[p.data.tipo].una} · ${certNombre} prep`
+            : TIPOS_EN[p.data.tipo].una,
         titulo: p.data.titulo,
         etiquetas: p.data.tags.slice(0, 3).map((t) => ({ texto: t })),
       },

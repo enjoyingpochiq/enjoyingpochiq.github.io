@@ -42,7 +42,9 @@ tipo: writeup
 plataforma: HackTheBox
 so: Linux
 dificultad: Fácil        # fácil, media, difícil o insana
+area: Active Directory   # opcional: el tema (ver abajo)
 cadena: [SMB anónimo, CVE-2007-2447]   # los pasos del ataque; root o SYSTEM se añade solo
+video: https://youtu.be/…   # opcional: el write-up en vídeo, sale arriba
 fecha: 2026-10-13        # si no la pones, se usa la de la última edición
 tags: [SMB, CVE-2007-2447]
 resumen: Una frase para las listas (opcional)
@@ -56,12 +58,15 @@ Cualquier otra nota:
 publish: true
 tipo: técnica            # técnica, investigación, apuntes o certificación
 certificacion: CPTS      # opcional: si es de la preparación de una certificación
+area: Active Directory   # opcional: el tema (ver abajo)
+fase: 4                  # opcional: la fase del playbook, por número o por nombre
 fecha: 2026-10-13
 tags: [Web, SSRF]
 ---
 ```
 
 - El título es el nombre de la nota. Si quieres otro, pon `titulo:` (o `maquina:` en un write-up).
+- `area` y `fase` ordenan la web por temas. Cada área con algo publicado tiene su página (`/temas/active-directory/`, y `/en/topics/…` si hay algo en inglés), con las entradas agrupadas por fase y los write-ups del área. En la entrada salen las migas «Temas / Active Directory» y la fase. Áreas: Active Directory, Web, Infraestructura, Windows y Linux. Fases, como en el playbook: 0 Preparación, 1 Reconocimiento, 2 Enumeración, 3 Explotación, 4 Escalada de privilegios, 5 Movimiento lateral (pivoting), 6 Credenciales (cracking), 7 Persistencia, 8 Limpieza y 9 Evidencias y reporte. Si la nota no lleva `area`, vale la carpeta de la bóveda en la que está (`Active Directory/`, `Web/`, `Servicios/`…). Las áreas y las fases están en `src/lib/taxonomia.mjs`.
 - Las imágenes pegadas en Obsidian (`![[captura.png]]`) se copian solas.
 - Si cambias algo importante de una nota ya publicada, añade `actualizado: 2026-12-03` (la fecha del cambio). La web enseña «Actualizado el…», y Google lo ve en los datos estructurados y en el sitemap, así que vuelve a pasar antes.
 - Una entrada del blog en inglés: la nota traducida, con `idioma: en` y el mismo `slug` que la española (si el nombre del fichero ya coincide, no hace falta `slug`). Sale en `/en/blog/<slug>/`, cada versión enlaza a la otra (selector ES/EN, «Read in English» y `hreflang`) y la portada en inglés la muestra en inglés. A mano, va en `src/content/blog/en/` con el mismo nombre de fichero que la española.

@@ -2,6 +2,8 @@
 titulo: "Footprinting: el arte de mapear la superficie de ataque"
 tipo: apuntes
 certificacion: CPTS
+area: Infraestructura
+fase: Enumeración
 fecha: 2026-03-24
 tags: [Enumeración, Footprinting]
 ---

@@ -4,7 +4,7 @@ import Lectura from '../../layouts/Lectura.astro';
 import Icono from '../../components/Icono.astro';
 import Cadena from '../../components/Cadena.astro';
 import VideoYouTube from '../../components/VideoYouTube.astro';
-import { writeups, DIFICULTADES, minutos, extracto, cadena } from '../../lib/contenido';
+import { writeups, DIFICULTADES, minutos, extracto, cadena, nombreArea, urlArea } from '../../lib/contenido';
 
 export async function getStaticPaths() {
   return (await writeups()).map((w) => ({ params: { slug: w.id }, props: { w } }));
@@ -21,6 +21,7 @@ const windows = w.data.so.toLowerCase().includes('windows');
   tituloPagina={`${w.data.maquina}, write-up de ${w.data.plataforma}`}
   descripcion={extracto(w)}
   miga={{ texto: 'Write-ups', href: '/writeups/' }}
+  seccion={w.data.area ? nombreArea(w.data.area) : undefined}
   fecha={w.data.fecha}
   actualizado={w.data.actualizado}
   minutos={minutos(w.body)}
@@ -33,6 +34,11 @@ const windows = w.data.so.toLowerCase().includes('windows');
     <span>{w.data.plataforma}</span>
     <span class="inline-flex items-center gap-1.5"><Icono nombre={windows ? 'windows' : 'linux'} tam={15} />{w.data.so}</span>
     <span class={`rounded-md border px-2 py-0.5 text-sm font-semibold ${dificultad.clase}`}>{dificultad.nombre}</span>
+    {w.data.area && (
+      <a href={urlArea(w.data.area)} class="text-texto underline decoration-carmesi decoration-2 underline-offset-4 hover:text-white">
+        {nombreArea(w.data.area)}
+      </a>
+    )}
   </Fragment>
   {w.data.cadena.length > 0 && <Cadena slot="cabecera" pasos={cadena(w)} />}
   {/* El vídeo del canal: no carga nada de YouTube hasta que se pulsa (ver /privacidad/#videos) */}

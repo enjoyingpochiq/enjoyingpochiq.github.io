@@ -4,19 +4,25 @@ import sitemap from '@astrojs/sitemap';
 import remarkBreaks from 'remark-breaks';
 import rehypeCallouts from 'rehype-callouts';
 import rehypeYoutube from './src/lib/rehype-youtube.mjs';
-import { fechasSitemap } from './src/lib/fechas-sitemap.mjs';
+import { fechasSitemap, alternativasSitemap } from './src/lib/fechas-sitemap.mjs';
 
+const SITIO = 'https://alexherv.com';
 const fechas = fechasSitemap();
+const alternativas = alternativasSitemap();
 
 export default defineConfig({
-  site: 'https://alexherv.com',
-  // El sitemap enlaza cada página con su versión en inglés (/x/ ↔ /en/x/) cuando existe, y dice cuándo cambió
+  site: SITIO,
+  // El sitemap enlaza cada página con su versión en inglés (/x/ ↔ /en/x/, y /temas/ ↔ /en/topics/) cuando
+  // existe, y dice cuándo cambió
   integrations: [
     sitemap({
       i18n: { defaultLocale: 'es', locales: { es: 'es', en: 'en' } },
       serialize(item) {
-        const fecha = fechas.get(new URL(item.url).pathname);
+        const ruta = new URL(item.url).pathname;
+        const fecha = fechas.get(ruta);
         if (fecha) item.lastmod = fecha.toISOString();
+        const otras = alternativas.get(ruta);
+        if (otras) item.links = otras.map((l) => ({ lang: l.lang, url: new URL(l.url, SITIO).href }));
         return item;
       },
     }),

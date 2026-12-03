@@ -9,6 +9,8 @@
 //   ---
 //   publish: true
 //   tipo: writeup          # o técnica, investigación, apuntes, certificación
+//   area: Active Directory # opcional: el tema (si no, se saca de la carpeta de la nota)
+//   fase: 4                # opcional: la fase del playbook, por número o por nombre
 //   ---
 // El resto de la bóveda no sale de tu equipo. De HackTheBox, solo máquinas retiradas, y nunca nada
 // de clientes. La bóveda se busca en ~/Documentos/eJPT; si está en otro sitio:
@@ -21,6 +23,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import readline from 'node:readline/promises';
 import { parse, stringify } from 'yaml';
 import { slug as anclaDe } from 'github-slugger';
+import { AREAS, FASES, normalizarArea, normalizarFase } from '../src/lib/taxonomia.mjs';
 
 const RAIZ = resolve(import.meta.dirname, '..');
 const BOVEDA = resolve(process.env.BOVEDA ?? join(homedir(), 'Documentos', 'eJPT'));
@@ -175,8 +178,20 @@ for (const ruta of ficheros.filter((f) => f.endsWith('.md'))) {
   if (typeof tags === 'string') tags = tags.split(',');
   tags = [].concat(tags).map((t) => String(t).trim().replace(/^#/, '')).filter(Boolean);
 
+  // area: el tema de la web (Active Directory, Web, Infraestructura, Windows, Linux). Si la nota no lo dice,
+  // vale la carpeta en la que está: lo que cuelga de «Active Directory/» es de Active Directory
+  const areaEscrita = datos.area ?? datos['área'] ?? datos.tema;
+  const area =
+    normalizarArea(areaEscrita) ??
+    rel.split('/').slice(0, -1).map(normalizarArea).filter((a) => AREAS[a]).at(-1);
+  if (area && !AREAS[area]) {
+    problemas.push(`${rel}: no conozco el área «${areaEscrita}» (${Object.values(AREAS).map((a) => a.es).join(', ')})`);
+    continue;
+  }
+
   const comunes = {
     fecha: String(fecha),
+    ...(area ? { area } : {}),
     ...(actualizado !== undefined ? { actualizado: String(actualizado) } : {}),
     tags,
     ...(datos.resumen ?? datos.summary ? { resumen: String(datos.resumen ?? datos.summary) } : {}),
@@ -196,17 +211,37 @@ for (const ruta of ficheros.filter((f) => f.endsWith('.md'))) {
     let cadena = datos.cadena ?? [];
     if (typeof cadena === 'string') cadena = cadena.split(/\s*(?:→|->|›|,)\s*/);
     cadena = [].concat(cadena).map((p) => String(p).trim()).filter(Boolean);
+    // video: el enlace de YouTube del write-up en vídeo (sale arriba, con el reproductor que carga al pulsar)
+    const video = datos.video ?? datos.youtube;
+    if (video && !/^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//.test(String(video).trim())) {
+      problemas.push(`${rel}: «video» tiene que ser un enlace de YouTube (https://youtu.be/… o https://www.youtube.com/…)`);
+      continue;
+    }
     campos = {
       maquina: String(datos.maquina ?? datos.machine ?? nombre),
       plataforma: String(plataforma),
       so: String(so),
       dificultad,
       ...(cadena.length ? { cadena } : {}),
+      ...(video ? { video: String(video).trim() } : {}),
       ...comunes,
     };
   } else {
     const cert = datos.certificacion ?? datos.cert;
-    campos = { titulo: String(datos.titulo ?? datos.title ?? nombre), tipo, ...(cert ? { certificacion: String(cert) } : {}), ...comunes };
+    // fase: la del playbook, por nombre («Escalada de privilegios») o por número (4; con varias, [4, 5], la primera)
+    const faseEscrita = datos.fase ?? datos.phase;
+    const fase = normalizarFase(faseEscrita);
+    if (fase && !FASES[fase]) {
+      problemas.push(`${rel}: no entiendo la fase «${faseEscrita}» (un número del 0 al 9 o su nombre: ${Object.values(FASES).map((f) => f.es).join(', ')})`);
+      continue;
+    }
+    campos = {
+      titulo: String(datos.titulo ?? datos.title ?? nombre),
+      tipo,
+      ...(cert ? { certificacion: String(cert) } : {}),
+      ...(fase ? { fase } : {}),
+      ...comunes,
+    };
   }
 
   const slug = slugDe(datos.slug ?? nombre);

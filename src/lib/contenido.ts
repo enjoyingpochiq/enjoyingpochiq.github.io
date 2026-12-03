@@ -1,10 +1,27 @@
 // Lo que comparten todas las páginas para listar y mostrar publicaciones.
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { AREAS, FASES, ORDEN_FASES } from './taxonomia.mjs';
 
 export type Writeup = CollectionEntry<'writeups'>;
 export type Post = CollectionEntry<'blog'>;
 export type TipoPost = Post['data']['tipo'];
 export type Idioma = 'es' | 'en';
+export type Area = keyof typeof AREAS;
+export type Fase = keyof typeof FASES;
+
+// Temas: el área de cada publicación (Active Directory, Web…) y la fase del playbook (src/lib/taxonomia.mjs)
+export const nombreArea = (a: string, idioma: Idioma = 'es') => AREAS[a as Area]?.[idioma] ?? a;
+export const nombreFase = (f: string, idioma: Idioma = 'es') => FASES[f as Fase]?.[idioma] ?? f;
+export const textosArea = (a: string, idioma: Idioma = 'es') => {
+  const area = AREAS[a as Area];
+  return idioma === 'en'
+    ? { titulo: area.tituloEn, descripcion: area.descripcionEn }
+    : { titulo: area.tituloEs, descripcion: area.descripcionEs };
+};
+export const urlTemas = (idioma: Idioma = 'es') => (idioma === 'en' ? '/en/topics/' : '/temas/');
+export const urlArea = (a: string, idioma: Idioma = 'es') => `${urlTemas(idioma)}${a}/`;
+// Cada fase es un apartado de la página del área, con la fase como id
+export const urlFase = (a: string, f: string, idioma: Idioma = 'es') => `${urlArea(a, idioma)}#${f}`;
 
 export const TIPOS: Record<TipoPost, { una: string; varias: string }> = {
   tecnica: { una: 'Técnica', varias: 'Técnicas' },
@@ -102,47 +119,98 @@ export interface Publicacion {
   detalle?: string;
   cadena?: string[];
   idioma: Idioma;
+  area?: string;
+  fase?: string;
 }
 
+const DIFICULTAD_EN: Record<Writeup['data']['dificultad'], string> = { facil: 'easy', media: 'medium', dificil: 'hard', insana: 'insane' };
+
+const deWriteup = (w: Writeup, idioma: Idioma = 'es'): Publicacion => ({
+  titulo: w.data.maquina,
+  url: urlWriteup(w),
+  fecha: w.data.fecha,
+  tipo: 'Write-up',
+  resumen: extracto(w),
+  detalle: `${w.data.plataforma}, ${idioma === 'en' ? DIFICULTAD_EN[w.data.dificultad] : DIFICULTADES[w.data.dificultad].nombre.toLowerCase()}`,
+  cadena: cadena(w),
+  idioma: 'es',
+  area: w.data.area,
+});
+
+// En las listas generales el detalle lleva el área; en la página de un área sobra y solo va la certificación
+const dePost = (p: Post, conArea = true): Publicacion => {
+  const idioma = idiomaPost(p);
+  const area = conArea && p.data.area ? nombreArea(p.data.area, idioma) : undefined;
+  return {
+    titulo: p.data.titulo,
+    url: urlPost(p),
+    fecha: p.data.fecha,
+    tipo: (idioma === 'en' ? TIPOS_EN : TIPOS)[p.data.tipo].una,
+    resumen: extracto(p),
+    detalle: [area, p.data.certificacion].filter(Boolean).join(' · ') || undefined,
+    idioma,
+    area: p.data.area,
+    fase: p.data.fase,
+  };
+};
+
+// Las entradas que se enseñan en cada idioma. En inglés: la traducción si existe, si no la original en español,
+// y además las que solo existen en inglés
+async function postsDe(idioma: Idioma): Promise<Post[]> {
+  const espanol = await posts('es');
+  if (idioma === 'es') return espanol;
+  const ingles = await posts('en');
+  const conTraduccion = espanol.map((o) => ingles.find((t) => slugPost(t) === slugPost(o)) ?? o);
+  const soloIngles = ingles.filter((t) => !espanol.some((o) => slugPost(o) === slugPost(t)));
+  return [...conTraduccion, ...soloIngles];
+}
+
+const masNueva = (a: Publicacion, b: Publicacion) => b.fecha.valueOf() - a.fecha.valueOf();
+
 export async function registro(idioma: Idioma = 'es'): Promise<Publicacion[]> {
-  const deWriteups = (await writeups()).map((w) => ({
-    titulo: w.data.maquina,
-    url: urlWriteup(w),
-    fecha: w.data.fecha,
-    tipo: 'Write-up',
-    resumen: extracto(w),
-    detalle: `${w.data.plataforma}, ${DIFICULTADES[w.data.dificultad].nombre.toLowerCase()}`,
-    cadena: cadena(w),
-    idioma: 'es' as Idioma,
-  }));
-  const enIngles = idioma === 'en' ? await posts('en') : [];
-  const dePosts = (await posts()).map((original) => {
-    const p = enIngles.find((t) => slugPost(t) === slugPost(original)) ?? original;
-    const tipos = idiomaPost(p) === 'en' ? TIPOS_EN : TIPOS;
-    return {
-      titulo: p.data.titulo,
-      url: urlPost(p),
-      fecha: p.data.fecha,
-      tipo: tipos[p.data.tipo].una,
-      resumen: extracto(p),
-      detalle: p.data.certificacion,
-      idioma: idiomaPost(p),
-    };
-  });
-  // Las que solo existen en inglés, también
-  const espanolas = new Set((await posts()).map(slugPost));
-  for (const p of enIngles.filter((e) => !espanolas.has(slugPost(e)))) {
-    dePosts.push({
-      titulo: p.data.titulo,
-      url: urlPost(p),
-      fecha: p.data.fecha,
-      tipo: TIPOS_EN[p.data.tipo].una,
-      resumen: extracto(p),
-      detalle: p.data.certificacion,
-      idioma: 'en',
+  const deWriteups = (await writeups()).map((w) => deWriteup(w, idioma));
+  const dePosts = (await postsDe(idioma)).map((p) => dePost(p));
+  return [...deWriteups, ...dePosts].sort(masNueva);
+}
+
+// Cada área con contenido: sus entradas agrupadas por fase (en el orden del playbook), las que no tienen fase
+// y sus write-ups. En inglés solo salen las áreas con alguna entrada traducida.
+export interface Tema {
+  area: string;
+  fases: { fase: string; publicaciones: Publicacion[] }[];
+  otras: Publicacion[];
+  writeups: Publicacion[];
+  total: number;
+  fecha: Date;
+}
+
+export async function temas(idioma: Idioma = 'es'): Promise<Tema[]> {
+  const lista = await postsDe(idioma);
+  const todosWriteups = await writeups();
+  return (Object.keys(AREAS) as string[])
+    .filter((a) =>
+      idioma === 'en'
+        ? lista.some((p) => p.data.area === a && idiomaPost(p) === 'en')
+        : lista.some((p) => p.data.area === a) || todosWriteups.some((w) => w.data.area === a),
+    )
+    .map((a) => {
+      const delArea = lista.filter((p) => p.data.area === a);
+      const fases = ORDEN_FASES.map((f) => ({
+        fase: f,
+        publicaciones: delArea.filter((p) => p.data.fase === f).map((p) => dePost(p, false)).sort(masNueva),
+      })).filter((g) => g.publicaciones.length > 0);
+      const otras = delArea.filter((p) => !p.data.fase).map((p) => dePost(p, false)).sort(masNueva);
+      const deWriteups = todosWriteups.filter((w) => w.data.area === a).map((w) => deWriteup(w, idioma));
+      const todas = [...fases.flatMap((g) => g.publicaciones), ...otras, ...deWriteups];
+      return {
+        area: a,
+        fases,
+        otras,
+        writeups: deWriteups,
+        total: todas.length,
+        fecha: new Date(Math.max(...todas.map((p) => p.fecha.valueOf()))),
+      };
     });
-  }
-  return [...deWriteups, ...dePosts].sort((a, b) => b.fecha.valueOf() - a.fecha.valueOf());
 }
 
 export const mismaCert = (a?: string, b?: string) =>
