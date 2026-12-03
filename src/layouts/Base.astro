@@ -30,7 +30,8 @@ const imagenUrl = new URL(imagen, Astro.site);
 ---
 
 <!doctype html>
-<html lang={idioma}>
+<!-- class="dark": la web siempre es oscura, y el tema de los callouts de Obsidian la necesita para no mezclarse en modo claro (texto invisible) -->
+<html lang={idioma} class="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
