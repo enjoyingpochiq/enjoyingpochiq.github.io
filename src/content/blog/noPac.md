@@ -115,7 +115,7 @@ impacket-secretsdump -k -no-pass -just-dc-user 'DOMINIO/Administrator' DC01.domi
 - **`KRB_AP_ERR_SKEW(Clock skew too great)`**: la hora de tu máquina y la del DC se diferencian en más de 5 minutos, y Kerberos no lo acepta. Sincronízala con `sudo ntpdate 10.10.10.10`.
 - **`Name or service not known`** al usar `-k`: con Kerberos hay que atacar al DC por su nombre, así que `DC01.dominio.local` tiene que resolver. Añádelo a `/etc/hosts` si hace falta.
 - **El S4U2Self no encuentra la cuenta**: el nombre del paso 3 no es exactamente el `sAMAccountName` del DC sin el `$`, así que el KDC busca `NOMBRE$` y no da con nada. Me pasó en el laboratorio: renombré la cuenta a `DC01` cuando el DC se llamaba `ACADEMY-EA-DC01`.
-- **`KDC_ERR_TGT_REVOKED(TGT has been revoked)`**: el DC está parcheado (KB5008380). El KDC comprueba que la cuenta que pidió el TGT sigue siendo la misma y rechaza el ticket.
+- **`KDC_ERR_TGT_REVOKED(TGT has been revoked)`**: el DC está parcheado ([KB5008380](https://support.microsoft.com/help/5008380)). El KDC comprueba que la cuenta que pidió el TGT sigue siendo la misma y rechaza el ticket.
 - **`ERROR_DS_NAME_ERROR_NOT_UNIQUE: Name translation: Input name mapped to more than one output name`** en secretsdump: hay más de una cuenta con ese nombre (por ejemplo, en otro dominio del bosque). Pon delante el dominio NetBIOS, `DOMINIO/Administrator`, como en la captura.
 
 ## Limpieza
@@ -136,7 +136,7 @@ python3 noPac.py 'dominio.local/usuario:contraseña' -dc-ip 10.10.10.10 -dc-host
 
 ## Defensa y detección
  
-- **Parches**: KB5008102 (CVE-2021-42278) y KB5008380 (CVE-2021-42287), de noviembre de 2021.
+- **Parches**: [KB5008102](https://support.microsoft.com/help/5008102) (CVE-2021-42278) y [KB5008380](https://support.microsoft.com/help/5008380) (CVE-2021-42287), de noviembre de 2021.
 - **MachineAccountQuota a 0**, y que solo unan equipos al dominio las cuentas con ese permiso delegado.
 - **Eventos a vigilar en el DC**: 4741 (se crea una cuenta de equipo), 4742 (se modifica) y 4781 (se cambia el nombre de una cuenta), sobre todo si el nombre nuevo coincide con el de un DC sin el `$`.
 
@@ -150,3 +150,13 @@ SecurityEvent
 ```
 
 En cualquier otro SIEM, la condición es la misma: un evento 4781 en el que el nombre antiguo acaba en `$` y el nuevo no.
+
+## Referencias
+
+- Microsoft Security Response Center: avisos de [CVE-2021-42278](https://msrc.microsoft.com/update-guide/vulnerability/CVE-2021-42278) y [CVE-2021-42287](https://msrc.microsoft.com/update-guide/vulnerability/CVE-2021-42287).
+- Microsoft: [KB5008102: cambios de bastionado del SAM de Active Directory (CVE-2021-42278)](https://support.microsoft.com/help/5008102).
+- Microsoft: [KB5008380: actualizaciones de autenticación (CVE-2021-42287)](https://support.microsoft.com/help/5008380).
+- Charlie Clark (exploitph): [CVE-2021-42287/CVE-2021-42278 Weaponisation](https://exploit.ph/cve-2021-42287-cve-2021-42278-weaponisation.html), donde explica cómo explotar las dos juntas. Las vulnerabilidades las descubrió Andrew Bartlett, de Catalyst IT.
+- The Hacker Recipes: [sAMAccountName spoofing](https://www.thehacker.recipes/ad/movement/kerberos/principal-confusion/samaccountname-spoofing).
+- [Ridter/noPac](https://github.com/Ridter/noPac): la herramienta de la vía automática.
+- HTB Academy: módulo [Active Directory Enumeration & Attacks](https://academy.hackthebox.com/course/preview/active-directory-enumeration--attacks), donde lo practiqué.
