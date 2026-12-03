@@ -112,7 +112,7 @@ impacket-secretsdump -k -no-pass -just-dc-user 'DOMAIN/Administrator' DC01.domai
 - **`KRB_AP_ERR_SKEW(Clock skew too great)`**: your clock and the DC's differ by more than 5 minutes, and Kerberos won't accept it. Sync it with `sudo ntpdate 10.10.10.10`.
 - **`Name or service not known`** when using `-k`: with Kerberos you have to target the DC by name, so `DC01.domain.local` has to resolve. Add it to `/etc/hosts` if needed.
 - **The S4U2Self can't find the account**: the name in step 3 isn't exactly the DC's `sAMAccountName` without the `$`, so the KDC looks for `NAME$` and finds nothing. It happened to me in the lab: I renamed the account to `DC01` when the DC was called `ACADEMY-EA-DC01`.
-- **`KDC_ERR_TGT_REVOKED(TGT has been revoked)`**: the DC is patched (KB5008380). The KDC checks that the account that requested the TGT is still the same one and rejects the ticket.
+- **`KDC_ERR_TGT_REVOKED(TGT has been revoked)`**: the DC is patched ([KB5008380](https://support.microsoft.com/help/5008380)). The KDC checks that the account that requested the TGT is still the same one and rejects the ticket.
 - **`ERROR_DS_NAME_ERROR_NOT_UNIQUE: Name translation: Input name mapped to more than one output name`** in secretsdump: there's more than one account with that name (in another domain of the forest, for example). Prefix it with the NetBIOS domain name, `DOMAIN/Administrator`, as in the screenshot.
 
 ## Cleanup
@@ -133,7 +133,7 @@ python3 noPac.py 'domain.local/user:password' -dc-ip 10.10.10.10 -dc-host DC01 -
 
 ## Defense and detection
 
-- **Patches**: KB5008102 (CVE-2021-42278) and KB5008380 (CVE-2021-42287), from November 2021.
+- **Patches**: [KB5008102](https://support.microsoft.com/help/5008102) (CVE-2021-42278) and [KB5008380](https://support.microsoft.com/help/5008380) (CVE-2021-42287), from November 2021.
 - **Set MachineAccountQuota to 0**, and let only accounts with that delegated permission join computers to the domain.
 - **Events to watch on the DC**: 4741 (a computer account is created), 4742 (a computer account is changed) and 4781 (an account is renamed), especially when the new name matches a DC's without the `$`.
 
@@ -147,3 +147,13 @@ SecurityEvent
 ```
 
 In any other SIEM the condition is the same: a 4781 event where the old name ends in `$` and the new one doesn't.
+
+## References
+
+- Microsoft Security Response Center: [CVE-2021-42278](https://msrc.microsoft.com/update-guide/vulnerability/CVE-2021-42278) and [CVE-2021-42287](https://msrc.microsoft.com/update-guide/vulnerability/CVE-2021-42287) advisories.
+- Microsoft: [KB5008102: Active Directory Security Accounts Manager hardening changes (CVE-2021-42278)](https://support.microsoft.com/help/5008102).
+- Microsoft: [KB5008380: Authentication updates (CVE-2021-42287)](https://support.microsoft.com/help/5008380).
+- Charlie Clark (exploitph): [CVE-2021-42287/CVE-2021-42278 Weaponisation](https://exploit.ph/cve-2021-42287-cve-2021-42278-weaponisation.html), where he explains how to exploit both together. The vulnerabilities were discovered by Andrew Bartlett of Catalyst IT.
+- The Hacker Recipes: [sAMAccountName spoofing](https://www.thehacker.recipes/ad/movement/kerberos/principal-confusion/samaccountname-spoofing).
+- [Ridter/noPac](https://github.com/Ridter/noPac): the tool used in the automated way.
+- HTB Academy: [Active Directory Enumeration & Attacks](https://academy.hackthebox.com/course/preview/active-directory-enumeration--attacks) module, where I practiced it.
