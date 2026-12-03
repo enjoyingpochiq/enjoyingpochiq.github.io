@@ -15,6 +15,8 @@ const normalizar = (valor: unknown) => {
 const comunes = {
   fecha: z.coerce.date(),
   tags: z.array(z.string()).default([]),
+  // Si has cambiado algo importante después de publicar: Google y el sitemap lo saben y lo vuelven a mirar antes
+  actualizado: z.coerce.date().optional(),
   // Una o dos frases para las listas; si no hay, se usa el primer párrafo
   resumen: z.string().optional(),
   // Los borradores solo se ven con «npm run dev», nunca en la web publicada

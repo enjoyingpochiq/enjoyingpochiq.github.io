@@ -12,6 +12,7 @@ interface Props {
   descripcion: string;
   miga: { texto: string; href: string };
   fecha: Date;
+  actualizado?: Date;
   minutos: number;
   etiquetas: string[];
   headings: MarkdownHeading[];
@@ -22,12 +23,14 @@ interface Props {
   alternativas?: { es: string; en: string };
 }
 
-const { titulo, tituloPagina, descripcion, miga, fecha, minutos, etiquetas, headings, borrador, imagen, idioma = 'es', alternativas } =
+const { titulo, tituloPagina, descripcion, miga, fecha, actualizado, minutos, etiquetas, headings, borrador, imagen, idioma = 'es', alternativas } =
   Astro.props;
 const t =
   idioma === 'en'
-    ? { lectura: 'min read', indice: 'Contents', etiquetas: 'Tags', volver: 'Back to', borrador: 'Draft: only visible locally' }
-    : { lectura: 'min de lectura', indice: 'Índice', etiquetas: 'Etiquetas', volver: 'Volver a', borrador: 'Borrador: solo se ve en local' };
+    ? { lectura: 'min read', indice: 'Contents', etiquetas: 'Tags', volver: 'Back to', borrador: 'Draft: only visible locally', actualizado: 'Updated' }
+    : { lectura: 'min de lectura', indice: 'Índice', etiquetas: 'Etiquetas', volver: 'Volver a', borrador: 'Borrador: solo se ve en local', actualizado: 'Actualizado el' };
+// Solo cuenta como actualización si es posterior a la publicación
+const modificado = actualizado && actualizado > fecha ? actualizado : undefined;
 // El enlace a la otra versión, en su idioma
 const otra = alternativas
   ? idioma === 'en'
@@ -41,13 +44,14 @@ const indice = conTitulo.filter((h) => h.depth <= nivelBase + 1);
 const conIndice = indice.length >= 3;
 ---
 
-<Base titulo={tituloPagina} descripcion={descripcion} imagen={imagen} articulo={{ publicado: fecha, etiquetas }} idioma={idioma} alternativas={alternativas}>
+<Base titulo={tituloPagina} descripcion={descripcion} imagen={imagen} articulo={{ publicado: fecha, actualizado: modificado, etiquetas }} idioma={idioma} alternativas={alternativas}>
   <script type="application/ld+json" set:html={JSON.stringify({
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
     headline: tituloPagina,
     description: descripcion,
     datePublished: fecha.toISOString(),
+    dateModified: (modificado ?? fecha).toISOString(),
     inLanguage: idioma,
     url: new URL(Astro.url.pathname, Astro.site).href,
     image: imagen ? new URL(imagen, Astro.site).href : undefined,
@@ -72,6 +76,9 @@ const conIndice = indice.length >= 3;
       <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-tenue">
         <slot name="meta" />
         <time datetime={fecha.toISOString()}>{formatoFecha(fecha, idioma)}</time>
+        {modificado && (
+          <span>{t.actualizado} <time datetime={modificado.toISOString()}>{formatoFecha(modificado, idioma)}</time></span>
+        )}
         <span>{minutos} {t.lectura}</span>
         {otra && (
           <a href={otra.href} hreflang={otra.idioma} lang={otra.idioma} class="text-texto underline decoration-carmesi decoration-2 underline-offset-4 hover:text-white">
