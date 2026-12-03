@@ -4,12 +4,20 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 export type Writeup = CollectionEntry<'writeups'>;
 export type Post = CollectionEntry<'blog'>;
 export type TipoPost = Post['data']['tipo'];
+export type Idioma = 'es' | 'en';
 
 export const TIPOS: Record<TipoPost, { una: string; varias: string }> = {
   tecnica: { una: 'Técnica', varias: 'Técnicas' },
   investigacion: { una: 'Investigación', varias: 'Investigaciones' },
   apuntes: { una: 'Apuntes', varias: 'Apuntes' },
   certificacion: { una: 'Certificación', varias: 'Certificaciones' },
+};
+
+export const TIPOS_EN: Record<TipoPost, { una: string; varias: string }> = {
+  tecnica: { una: 'Technique', varias: 'Techniques' },
+  investigacion: { una: 'Research', varias: 'Research' },
+  apuntes: { una: 'Notes', varias: 'Notes' },
+  certificacion: { una: 'Certification', varias: 'Certifications' },
 };
 
 export const DIFICULTADES: Record<Writeup['data']['dificultad'], { nombre: string; clase: string }> = {
@@ -28,12 +36,26 @@ export async function writeups() {
   return (await getCollection('writeups', visible)).sort(masReciente);
 }
 
-export async function posts() {
-  return (await getCollection('blog', visible)).sort(masReciente);
+// Las entradas en inglés van en src/content/blog/en/ con el mismo nombre que la española:
+// en/nopac.md es la traducción de nopac.md y se publica en /en/blog/nopac/
+export const idiomaPost = (p: Post): Idioma => (p.id.startsWith('en/') ? 'en' : 'es');
+export const slugPost = (p: Post) => p.id.replace(/^en\//, '');
+
+export async function posts(idioma: Idioma = 'es') {
+  return (await getCollection('blog', visible)).filter((p) => idiomaPost(p) === idioma).sort(masReciente);
 }
 
-const formatoFecha = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
-export const fecha = (d: Date) => formatoFecha.format(d).replace('.', '');
+// La misma entrada en el otro idioma, si existe
+export async function traduccion(p: Post) {
+  const otro: Idioma = idiomaPost(p) === 'es' ? 'en' : 'es';
+  return (await posts(otro)).find((t) => slugPost(t) === slugPost(p));
+}
+
+const formatoFecha = {
+  es: new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }),
+  en: new Intl.DateTimeFormat('en-US', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }),
+};
+export const fecha = (d: Date, idioma: Idioma = 'es') => formatoFecha[idioma].format(d).replace('.', '');
 
 // Unas 200 palabras por minuto; el código cuenta, que también se lee
 export function minutos(texto = '') {
@@ -68,7 +90,7 @@ export function cadena(w: Writeup) {
 }
 
 export const urlWriteup = (w: Writeup) => `/writeups/${w.id}/`;
-export const urlPost = (p: Post) => `/blog/${p.id}/`;
+export const urlPost = (p: Post) => (idiomaPost(p) === 'en' ? `/en/blog/${slugPost(p)}/` : `/blog/${p.id}/`);
 
 // Todo lo publicado junto, de lo más nuevo a lo más antiguo: es «Lo último» de la portada y el RSS
 export interface Publicacion {
@@ -79,9 +101,10 @@ export interface Publicacion {
   resumen: string;
   detalle?: string;
   cadena?: string[];
+  idioma: Idioma;
 }
 
-export async function registro(): Promise<Publicacion[]> {
+export async function registro(idioma: Idioma = 'es'): Promise<Publicacion[]> {
   const deWriteups = (await writeups()).map((w) => ({
     titulo: w.data.maquina,
     url: urlWriteup(w),
@@ -90,15 +113,35 @@ export async function registro(): Promise<Publicacion[]> {
     resumen: extracto(w),
     detalle: `${w.data.plataforma}, ${DIFICULTADES[w.data.dificultad].nombre.toLowerCase()}`,
     cadena: cadena(w),
+    idioma: 'es' as Idioma,
   }));
-  const dePosts = (await posts()).map((p) => ({
-    titulo: p.data.titulo,
-    url: urlPost(p),
-    fecha: p.data.fecha,
-    tipo: TIPOS[p.data.tipo].una,
-    resumen: extracto(p),
-    detalle: p.data.certificacion,
-  }));
+  const enIngles = idioma === 'en' ? await posts('en') : [];
+  const dePosts = (await posts()).map((original) => {
+    const p = enIngles.find((t) => slugPost(t) === slugPost(original)) ?? original;
+    const tipos = idiomaPost(p) === 'en' ? TIPOS_EN : TIPOS;
+    return {
+      titulo: p.data.titulo,
+      url: urlPost(p),
+      fecha: p.data.fecha,
+      tipo: tipos[p.data.tipo].una,
+      resumen: extracto(p),
+      detalle: p.data.certificacion,
+      idioma: idiomaPost(p),
+    };
+  });
+  // Las que solo existen en inglés, también
+  const espanolas = new Set((await posts()).map(slugPost));
+  for (const p of enIngles.filter((e) => !espanolas.has(slugPost(e)))) {
+    dePosts.push({
+      titulo: p.data.titulo,
+      url: urlPost(p),
+      fecha: p.data.fecha,
+      tipo: TIPOS_EN[p.data.tipo].una,
+      resumen: extracto(p),
+      detalle: p.data.certificacion,
+      idioma: 'en',
+    });
+  }
   return [...deWriteups, ...dePosts].sort((a, b) => b.fecha.valueOf() - a.fecha.valueOf());
 }
 

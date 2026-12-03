@@ -115,7 +115,7 @@ export async function tarjeta(d: DatosTarjeta): Promise<Uint8Array> {
       'div',
       { justifyContent: 'space-between', alignItems: 'flex-end', fontSize: 26, color: COLOR.tenue },
       h('div', { color: COLOR.texto, fontWeight: 700 }, 'Alejandro Juan Hervás Vogt'),
-      h('div', {}, 'enjoyingpochiq.github.io'),
+      h('div', {}, 'alexherv.com'),
     ),
   );
 
