@@ -1,7 +1,7 @@
 ---
 import { render } from 'astro:content';
 import Lectura from '../../layouts/Lectura.astro';
-import { posts, TIPOS, minutos, extracto, traduccion, urlPost } from '../../lib/contenido';
+import { posts, TIPOS, minutos, extracto, traduccion, urlPost, nombreArea, nombreFase, urlArea, urlFase, urlTemas } from '../../lib/contenido';
 import { certificaciones } from '../../data/certificaciones';
 import { mismaCert } from '../../lib/contenido';
 
@@ -17,6 +17,9 @@ const alternativas = ingles ? { es: urlPost(p), en: urlPost(ingles) } : undefine
 const cert = p.data.certificacion
   ? certificaciones.find((c) => mismaCert(c.id, p.data.certificacion) || mismaCert(c.nombre, p.data.certificacion))
   : undefined;
+// Con tema, arriba sale «Temas / Active Directory» en vez de «Blog»
+const { area, fase } = p.data;
+const ruta = area ? [{ texto: 'Temas', href: urlTemas() }, { texto: nombreArea(area), href: urlArea(area) }] : undefined;
 ---
 
 <Lectura
@@ -24,6 +27,8 @@ const cert = p.data.certificacion
   tituloPagina={p.data.titulo}
   descripcion={extracto(p)}
   miga={{ texto: 'Blog', href: '/blog/' }}
+  ruta={ruta}
+  seccion={area ? nombreArea(area) : undefined}
   fecha={p.data.fecha}
   actualizado={p.data.actualizado}
   minutos={minutos(p.body)}
@@ -37,6 +42,7 @@ const cert = p.data.certificacion
     <a href={`/blog/?tipo=${p.data.tipo}`} class="text-texto underline decoration-carmesi decoration-2 underline-offset-4 hover:text-white">
       {TIPOS[p.data.tipo].una}
     </a>
+    {area && fase && <a href={urlFase(area, fase)} class="hover:text-texto">{nombreFase(fase)}</a>}
     {p.data.certificacion && (
       cert ? (
         <a href={`/blog/?cert=${cert.id}`} class="hover:text-texto">Para la {cert.nombre}</a>

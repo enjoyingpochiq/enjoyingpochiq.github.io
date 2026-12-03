@@ -1,0 +1,70 @@
+---
+// La página de un área (/temas/active-directory/): sus entradas agrupadas por la fase del playbook en la que
+// se usan y, al final, sus write-ups. Cada fase es un apartado con su id (#escalada-de-privilegios), que es
+// a donde lleva la fase que sale en cada entrada.
+import Base from '../layouts/Base.astro';
+import Migas from './Migas.astro';
+import ListaPublicaciones from './ListaPublicaciones.astro';
+import { nombreArea, nombreFase, textosArea, urlTemas, type Tema, type Idioma } from '../lib/contenido';
+import { perfil } from '../data/perfil';
+
+interface Props {
+  tema: Tema;
+  idioma?: Idioma;
+  alternativas?: { es: string; en: string };
+}
+
+const { tema, idioma = 'es', alternativas } = Astro.props;
+const en = idioma === 'en';
+const nombre = nombreArea(tema.area, idioma);
+const { titulo, descripcion } = textosArea(tema.area, idioma);
+const t = en
+  ? { temas: 'Topics', otras: 'Other posts', apartados: 'Sections', aviso: 'Posts marked ES are only available in Spanish.' }
+  : { temas: 'Temas', otras: 'Otras entradas', apartados: 'Apartados', aviso: '' };
+const apartados = [
+  ...tema.fases.map((g) => ({ id: g.fase, titulo: nombreFase(g.fase, idioma), publicaciones: g.publicaciones })),
+  ...(tema.otras.length ? [{ id: 'otras', titulo: t.otras, publicaciones: tema.otras }] : []),
+  ...(tema.writeups.length ? [{ id: 'writeups', titulo: 'Write-ups', publicaciones: tema.writeups }] : []),
+];
+const hayEspanol = en && apartados.some((a) => a.publicaciones.some((p) => p.idioma === 'es'));
+---
+
+<Base
+  titulo={`${titulo} | ${perfil.nombreCorto}`}
+  descripcion={descripcion}
+  imagen={`/og/${en ? 'en/topics' : 'temas'}/${tema.area}.png`}
+  idioma={idioma}
+  alternativas={alternativas}
+>
+  <div class="mx-auto max-w-6xl px-5 pt-10 sm:px-8 sm:pt-14">
+    <Migas migas={[{ texto: t.temas, href: urlTemas(idioma) }]} actual={nombre} idioma={idioma} />
+    <header class="mt-6 max-w-3xl">
+      <h1 class="text-[clamp(2.5rem,6vw,4rem)] font-extrabold leading-none tracking-[-0.03em] text-white">{nombre}</h1>
+      <p class="mt-5 text-lg leading-relaxed text-tenue">{descripcion}</p>
+      {apartados.length > 1 && (
+        <nav aria-label={t.apartados} class="mt-7">
+          <ul class="flex flex-wrap gap-2">
+            {apartados.map((a) => (
+              <li>
+                <a href={`#${a.id}`} class="inline-flex items-center gap-2 rounded-full border border-linea px-3.5 py-1.5 text-tenue hover:border-tenue hover:text-texto">
+                  {a.titulo}
+                  <span class="font-mono text-xs">{a.publicaciones.length}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+      {hayEspanol && <p class="mt-5 text-sm text-tenue">{t.aviso}</p>}
+    </header>
+
+    {apartados.map((a) => (
+      <section id={a.id} aria-labelledby={`titulo-${a.id}`} class="mt-14 scroll-mt-24">
+        <h2 id={`titulo-${a.id}`} class="text-2xl font-bold tracking-tight text-texto">{a.titulo}</h2>
+        <div class="mt-5">
+          <ListaPublicaciones publicaciones={a.publicaciones} idioma={idioma} />
+        </div>
+      </section>
+    ))}
+  </div>
+</Base>

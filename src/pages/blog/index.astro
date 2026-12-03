@@ -1,10 +1,11 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { posts, TIPOS, extracto, fecha, urlPost, type TipoPost } from '../../lib/contenido';
+import { posts, temas, TIPOS, extracto, fecha, urlPost, nombreArea, nombreFase, urlArea, type TipoPost } from '../../lib/contenido';
 import { certificaciones } from '../../data/certificaciones';
 import { mismaCert } from '../../lib/contenido';
 
 const todos = await posts();
+const porTemas = await temas();
 const tipos = (Object.keys(TIPOS) as TipoPost[]).filter((t) => todos.some((p) => p.data.tipo === t));
 const certDe = (p: (typeof todos)[number]) =>
   certificaciones.find((c) => mismaCert(c.id, p.data.certificacion) || mismaCert(c.nombre, p.data.certificacion));
@@ -17,6 +18,17 @@ const certDe = (p: (typeof todos)[number]) =>
       <p class="mt-5 text-lg leading-relaxed text-tenue">
         Técnicas que voy descubriendo, investigaciones, apuntes de estudio y cómo preparo cada certificación.
       </p>
+      {porTemas.length > 0 && (
+        <p class="mt-4 text-tenue">
+          Por temas:{' '}
+          {porTemas.map((t, i) => (
+            <>
+              {i > 0 && ' · '}
+              <a href={urlArea(t.area)} class="text-texto underline decoration-linea decoration-1 underline-offset-4 hover:decoration-carmesi">{nombreArea(t.area)}</a>
+            </>
+          ))}
+        </p>
+      )}
     </header>
 
     {todos.length > 0 && (
@@ -52,11 +64,17 @@ const certDe = (p: (typeof todos)[number]) =>
               class="group relative grid gap-x-8 gap-y-1 border-b border-linea py-5 sm:grid-cols-[8.5rem_1fr]"
               data-tipo={p.data.tipo}
               data-cert={cert?.id ?? ''}
-              data-texto={[p.data.titulo, ...p.data.tags, extracto(p)].join(' ').toLowerCase()}
+              data-texto={[
+                p.data.titulo,
+                ...p.data.tags,
+                p.data.area ? nombreArea(p.data.area) : '',
+                p.data.fase ? nombreFase(p.data.fase) : '',
+                extracto(p),
+              ].join(' ').toLowerCase()}
             >
               <div class="flex gap-3 text-sm text-tenue sm:flex-col sm:gap-0.5">
                 <time datetime={p.data.fecha.toISOString()}>{fecha(p.data.fecha)}</time>
-                <span>{TIPOS[p.data.tipo].una}{p.data.certificacion && <span class="sm:block"><span class="sm:hidden">, </span>{cert?.nombre ?? p.data.certificacion}</span>}</span>
+                <span>{TIPOS[p.data.tipo].una}{p.data.area && <span class="sm:block"><span class="sm:hidden">, </span>{nombreArea(p.data.area)}</span>}{p.data.certificacion && <span class="sm:block"><span class="sm:hidden">, </span>{cert?.nombre ?? p.data.certificacion}</span>}</span>
               </div>
               <div>
                 <h2 class="text-lg font-semibold leading-snug text-texto">

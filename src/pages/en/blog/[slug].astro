@@ -2,7 +2,21 @@
 // La traducción al inglés de una entrada del blog: src/content/blog/en/<slug>.md → /en/blog/<slug>/
 import { render } from 'astro:content';
 import Lectura from '../../../layouts/Lectura.astro';
-import { posts, TIPOS_EN, minutos, extracto, slugPost, traduccion, urlPost, mismaCert } from '../../../lib/contenido';
+import {
+  posts,
+  TIPOS_EN,
+  minutos,
+  extracto,
+  slugPost,
+  traduccion,
+  urlPost,
+  mismaCert,
+  nombreArea,
+  nombreFase,
+  urlArea,
+  urlFase,
+  urlTemas,
+} from '../../../lib/contenido';
 import { certificaciones } from '../../../data/certificaciones';
 
 export async function getStaticPaths() {
@@ -16,6 +30,9 @@ const alternativas = original ? { es: urlPost(original), en: urlPost(p) } : unde
 const cert = p.data.certificacion
   ? certificaciones.find((c) => mismaCert(c.id, p.data.certificacion) || mismaCert(c.nombre, p.data.certificacion))
   : undefined;
+// With a topic, the breadcrumb reads «Topics / Active Directory»
+const { area, fase } = p.data;
+const ruta = area ? [{ texto: 'Topics', href: urlTemas('en') }, { texto: nombreArea(area, 'en'), href: urlArea(area, 'en') }] : undefined;
 ---
 
 <Lectura
@@ -23,6 +40,8 @@ const cert = p.data.certificacion
   tituloPagina={p.data.titulo}
   descripcion={extracto(p)}
   miga={{ texto: 'Posts', href: '/en/#latest' }}
+  ruta={ruta}
+  seccion={area ? nombreArea(area, 'en') : undefined}
   fecha={p.data.fecha}
   actualizado={p.data.actualizado}
   minutos={minutos(p.body)}
@@ -35,6 +54,7 @@ const cert = p.data.certificacion
 >
   <Fragment slot="meta">
     <span class="text-texto">{TIPOS_EN[p.data.tipo].una}</span>
+    {area && fase && <a href={urlFase(area, fase, 'en')} class="hover:text-texto">{nombreFase(fase, 'en')}</a>}
     {p.data.certificacion && <span>{cert?.nombre ?? p.data.certificacion} prep</span>}
   </Fragment>
   <Content />

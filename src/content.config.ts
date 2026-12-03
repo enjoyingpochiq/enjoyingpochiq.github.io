@@ -3,6 +3,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { ID_AREAS, ID_FASES, normalizarArea, normalizarFase } from './lib/taxonomia.mjs';
 
 // «Fácil», «facil» y «FÁCIL» valen lo mismo; también los nombres en inglés de HackTheBox
 const normalizar = (valor: unknown) => {
@@ -21,6 +22,9 @@ const comunes = {
   resumen: z.string().optional(),
   // Los borradores solo se ven con «npm run dev», nunca en la web publicada
   borrador: z.boolean().default(false),
+  // El tema: Active Directory, Web, Infraestructura, Windows o Linux (src/lib/taxonomia.mjs). Sale en su página
+  // de /temas/ y en las migas de pan de arriba
+  area: z.preprocess(normalizarArea, z.enum(ID_AREAS as [string, ...string[]]).optional()),
 };
 
 const writeups = defineCollection({
@@ -46,6 +50,9 @@ const blog = defineCollection({
     tipo: z.preprocess(normalizar, z.enum(['tecnica', 'investigacion', 'apuntes', 'certificacion'])),
     // Si la nota es de la preparación de una certificación: CPTS, CRTP…
     certificacion: z.string().optional(),
+    // La fase del playbook en la que se usa: «Escalada de privilegios» o su número (4). En la página del tema,
+    // las entradas salen agrupadas por fase
+    fase: z.preprocess(normalizarFase, z.enum(ID_FASES as [string, ...string[]]).optional()),
     ...comunes,
   }),
 });

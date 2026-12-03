@@ -1,0 +1,16 @@
+---
+// Una página por área con contenido: /temas/active-directory/, /temas/web/…
+import PaginaTema from '../../components/PaginaTema.astro';
+import { temas, urlArea, type Tema } from '../../lib/contenido';
+
+export async function getStaticPaths() {
+  const enIngles = new Set((await temas('en')).map((t) => t.area));
+  return (await temas()).map((tema) => ({ params: { area: tema.area }, props: { tema, traducida: enIngles.has(tema.area) } }));
+}
+
+const { tema, traducida } = Astro.props as { tema: Tema; traducida: boolean };
+// Si el área tiene algo en inglés, también tiene su página en /en/topics/
+const alternativas = traducida ? { es: urlArea(tema.area), en: urlArea(tema.area, 'en') } : undefined;
+---
+
+<PaginaTema tema={tema} alternativas={alternativas} />

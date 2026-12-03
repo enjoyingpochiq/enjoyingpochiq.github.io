@@ -1,6 +1,8 @@
 ---
 titulo: Bypass de filtros SSRF usando redirecciones DNS personalizadas
 tipo: técnica
+area: Web
+fase: Explotación
 fecha: 2026-03-24
 tags: [Web, SSRF]
 # Oculto hasta confirmar que no sale de una auditoría de un cliente

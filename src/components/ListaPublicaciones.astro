@@ -1,38 +1,53 @@
 ---
 // Una publicación por fila: fecha, tipo y título con su resumen.
 import Cadena from './Cadena.astro';
-import { fecha, type Publicacion } from '../lib/contenido';
+import { fecha, type Publicacion, type Idioma } from '../lib/contenido';
 
 interface Props {
   publicaciones: Publicacion[];
   vacio?: string;
+  // El idioma de la página: lo que esté en el otro idioma lleva su marca (ES) al lado del título
+  idioma?: Idioma;
 }
-const { publicaciones, vacio = 'Todavía no hay nada publicado.' } = Astro.props;
+const { publicaciones, vacio = 'Todavía no hay nada publicado.', idioma = 'es' } = Astro.props;
 ---
 
 {publicaciones.length === 0 ? (
   <p class="border-t border-linea py-6 text-tenue">{vacio}</p>
 ) : (
   <ol class="border-t border-linea">
-    {publicaciones.map((p) => (
-      <li class="group relative grid gap-x-8 gap-y-1 border-b border-linea py-5 sm:grid-cols-[8.5rem_1fr]">
-        <div class="flex gap-3 text-sm text-tenue sm:flex-col sm:gap-0.5">
-          <time datetime={p.fecha.toISOString()} class="tabular-nums">{fecha(p.fecha)}</time>
-          <span>{p.tipo}{p.detalle && <span class="sm:block"><span class="sm:hidden">, </span>{p.detalle}</span>}</span>
-        </div>
-        <div>
-          <h3 class="text-lg font-semibold leading-snug text-texto">
-            <a href={p.url} class="after:absolute after:inset-0 group-hover:text-carmesi-claro">
-              {p.titulo}
-            </a>
-          </h3>
-          {p.cadena?.length ? (
-            <div class="mt-1.5"><Cadena pasos={p.cadena} compacta /></div>
-          ) : (
-            p.resumen && <p class="mt-1 max-w-[68ch] text-tenue">{p.resumen}</p>
-          )}
-        </div>
-      </li>
-    ))}
+    {publicaciones.map((p) => {
+      const otroIdioma = p.idioma !== idioma;
+      return (
+        <li class="group relative grid gap-x-8 gap-y-1 border-b border-linea py-5 sm:grid-cols-[8.5rem_1fr]">
+          <div class="flex gap-3 text-sm text-tenue sm:flex-col sm:gap-0.5">
+            <time datetime={p.fecha.toISOString()} class="tabular-nums">{fecha(p.fecha, idioma)}</time>
+            <span>{p.tipo}{p.detalle && <span class="sm:block"><span class="sm:hidden">, </span>{p.detalle}</span>}</span>
+          </div>
+          <div>
+            <h3 class="text-lg font-semibold leading-snug text-texto">
+              <a
+                href={p.url}
+                hreflang={otroIdioma ? p.idioma : undefined}
+                lang={otroIdioma ? p.idioma : undefined}
+                class="after:absolute after:inset-0 group-hover:text-carmesi-claro"
+              >
+                {p.titulo}
+              </a>
+              {otroIdioma && (
+                <span class="ml-2 font-mono text-xs font-normal text-tenue" title={idioma === 'en' ? 'In Spanish' : 'En inglés'}>
+                  {p.idioma.toUpperCase()}
+                </span>
+              )}
+            </h3>
+            {p.cadena?.length ? (
+              <div class="mt-1.5"><Cadena pasos={p.cadena} compacta /></div>
+            ) : (
+              p.resumen && <p class="mt-1 max-w-[68ch] text-tenue" lang={otroIdioma ? p.idioma : undefined}>{p.resumen}</p>
+            )}
+          </div>
+        </li>
+      );
+    })}
   </ol>
 )}

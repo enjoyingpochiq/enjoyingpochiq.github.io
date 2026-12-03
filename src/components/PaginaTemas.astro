@@ -1,0 +1,76 @@
+---
+// /temas/: una tarjeta por área con lo que hay en cada una, ordenado por fase
+import Base from '../layouts/Base.astro';
+import Migas from './Migas.astro';
+import { nombreArea, nombreFase, textosArea, urlArea, type Tema, type Idioma } from '../lib/contenido';
+import { perfil } from '../data/perfil';
+
+interface Props {
+  temas: Tema[];
+  idioma?: Idioma;
+  alternativas?: { es: string; en: string };
+}
+
+const { temas, idioma = 'es', alternativas } = Astro.props;
+const en = idioma === 'en';
+const t = en
+  ? {
+      titulo: 'Topics',
+      entradilla: 'Pentesting techniques, notes and write-ups by area, and within each area by the pentest phase where they are used.',
+      descripcion:
+        'Pentesting techniques, notes and write-ups by area (Active Directory, web, infrastructure…) and by the pentest phase where they are used.',
+      otras: 'Other posts',
+      vacio: 'There is nothing here in English yet.',
+    }
+  : {
+      titulo: 'Temas',
+      entradilla: 'Técnicas, apuntes y write-ups ordenados por área y, dentro de cada una, por la fase del pentest en la que se usan.',
+      descripcion:
+        'Técnicas, apuntes y write-ups de pentesting ordenados por área (Active Directory, web, infraestructura…) y por la fase del pentest en la que se usan.',
+      otras: 'Otras entradas',
+      vacio: 'Todavía no hay nada clasificado por temas.',
+    };
+const resumen = (tm: Tema) => [
+  ...tm.fases.map((g) => ({ texto: nombreFase(g.fase, idioma), n: g.publicaciones.length })),
+  ...(tm.otras.length ? [{ texto: t.otras, n: tm.otras.length }] : []),
+  ...(tm.writeups.length ? [{ texto: 'Write-ups', n: tm.writeups.length }] : []),
+];
+---
+
+<Base
+  titulo={`${t.titulo} | ${perfil.nombreCorto}`}
+  descripcion={t.descripcion}
+  imagen={en ? '/og/en/topics.png' : '/og/temas.png'}
+  idioma={idioma}
+  alternativas={alternativas}
+>
+  <Migas migas={[]} actual={t.titulo} idioma={idioma} visibles={false} />
+  <div class="mx-auto max-w-6xl px-5 pt-14 sm:px-8 sm:pt-20">
+    <header class="max-w-3xl">
+      <h1 class="text-[clamp(2.5rem,6vw,4rem)] font-extrabold leading-none tracking-[-0.03em] text-white">{t.titulo}</h1>
+      <p class="mt-5 text-lg leading-relaxed text-tenue">{t.entradilla}</p>
+    </header>
+
+    {temas.length === 0 ? (
+      <p class="mt-12 text-tenue">{t.vacio}</p>
+    ) : (
+      <ul class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {temas.map((tm) => (
+          <li class="group relative flex flex-col gap-4 rounded-xl border border-linea bg-superficie p-6 hover:border-tenue/60">
+            <h2 class="text-2xl font-bold tracking-tight text-texto">
+              <a href={urlArea(tm.area, idioma)} class="after:absolute after:inset-0 group-hover:text-carmesi-claro">
+                {nombreArea(tm.area, idioma)}
+              </a>
+            </h2>
+            <p class="flex-1 text-tenue">{textosArea(tm.area, idioma).descripcion}</p>
+            <ul class="flex flex-wrap gap-x-4 gap-y-1 border-t border-linea pt-4 text-sm text-tenue">
+              {resumen(tm).map((r) => (
+                <li>{r.texto} <span class="font-mono text-xs">{r.n}</span></li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ul>
+    )}
+  </div>
+</Base>

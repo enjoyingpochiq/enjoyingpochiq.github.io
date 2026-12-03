@@ -1,0 +1,44 @@
+---
+// Las migas de pan: «Temas › Active Directory» encima del título y, para Google, la ruta completa desde la
+// portada hasta esta página (BreadcrumbList). La página actual no se repite arriba: es el título que va debajo.
+interface Props {
+  migas: { texto: string; href: string }[];
+  actual: string;
+  idioma?: 'es' | 'en';
+  // false: solo los datos estructurados (la página enseña su propio enlace de vuelta)
+  visibles?: boolean;
+}
+
+const { migas, actual, idioma = 'es', visibles = true } = Astro.props;
+const inicio = { texto: idioma === 'en' ? 'Home' : 'Inicio', href: idioma === 'en' ? '/en/' : '/' };
+const absoluta = (href: string) => new URL(href, Astro.site).href;
+const datos = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [inicio, ...migas, { texto: actual, href: Astro.url.pathname }].map((m, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: m.texto,
+    item: absoluta(m.href),
+  })),
+};
+---
+
+<script type="application/ld+json" set:html={JSON.stringify(datos)} />
+{visibles && migas.length > 0 && (
+  <nav aria-label={idioma === 'en' ? 'Breadcrumb' : 'Migas de pan'}>
+    <ol class="migas flex flex-wrap items-center gap-y-1 text-tenue">
+      {migas.map((m) => (
+        <li><a href={m.href} class="hover:text-texto">{m.texto}</a></li>
+      ))}
+    </ol>
+  </nav>
+)}
+
+<style>
+  .migas li + li::before {
+    content: '/';
+    margin: 0 0.6rem;
+    opacity: 0.5;
+  }
+</style>

@@ -3,6 +3,7 @@
 import type { MarkdownHeading } from 'astro';
 import Base from './Base.astro';
 import Icono from '../components/Icono.astro';
+import Migas from '../components/Migas.astro';
 import { fecha as formatoFecha } from '../lib/contenido';
 import { perfil } from '../data/perfil';
 
@@ -21,14 +22,37 @@ interface Props {
   // Idioma de la entrada y, si está traducida, la dirección de cada versión
   idioma?: 'es' | 'en';
   alternativas?: { es: string; en: string };
+  // Si tiene tema: las migas de arriba (Temas › Active Directory) en vez del enlace de vuelta, y el área
+  // como sección del artículo para Google
+  ruta?: { texto: string; href: string }[];
+  seccion?: string;
 }
 
-const { titulo, tituloPagina, descripcion, miga, fecha, actualizado, minutos, etiquetas, headings, borrador, imagen, idioma = 'es', alternativas } =
-  Astro.props;
+const {
+  titulo,
+  tituloPagina,
+  descripcion,
+  miga,
+  fecha,
+  actualizado,
+  minutos,
+  etiquetas,
+  headings,
+  borrador,
+  imagen,
+  idioma = 'es',
+  alternativas,
+  ruta,
+  seccion,
+} = Astro.props;
 const t =
   idioma === 'en'
-    ? { lectura: 'min read', indice: 'Contents', etiquetas: 'Tags', volver: 'Back to', borrador: 'Draft: only visible locally', actualizado: 'Updated' }
-    : { lectura: 'min de lectura', indice: 'Índice', etiquetas: 'Etiquetas', volver: 'Volver a', borrador: 'Borrador: solo se ve en local', actualizado: 'Actualizado el' };
+    ? { lectura: 'min read', indice: 'Contents', etiquetas: 'Tags', volver: 'Back to', mas: 'More on', borrador: 'Draft: only visible locally', actualizado: 'Updated' }
+    : { lectura: 'min de lectura', indice: 'Índice', etiquetas: 'Etiquetas', volver: 'Volver a', mas: 'Más de', borrador: 'Borrador: solo se ve en local', actualizado: 'Actualizado el' };
+// Al final, el enlace lleva a su tema si lo tiene y, si no, a la lista de la que viene
+const final = ruta?.length
+  ? { href: ruta[ruta.length - 1].href, texto: `${t.mas} ${ruta[ruta.length - 1].texto}` }
+  : { href: miga.href, texto: `${t.volver} ${miga.texto.toLowerCase()}` };
 // Solo cuenta como actualización si es posterior a la publicación
 const modificado = actualizado && actualizado > fecha ? actualizado : undefined;
 // El enlace a la otra versión, en su idioma
@@ -56,13 +80,21 @@ const conIndice = indice.length >= 3;
     url: new URL(Astro.url.pathname, Astro.site).href,
     image: imagen ? new URL(imagen, Astro.site).href : undefined,
     keywords: etiquetas.join(', '),
+    articleSection: seccion,
     author: { '@type': 'Person', name: perfil.nombre, url: 'https://alexherv.com/' },
   })} />
   <article class="mx-auto max-w-6xl px-5 pt-10 sm:px-8 sm:pt-14">
-    <a href={miga.href} class="inline-flex items-center gap-1 text-tenue hover:text-texto">
-      <Icono nombre="flecha-izquierda" tam={16} />
-      {miga.texto}
-    </a>
+    {ruta?.length ? (
+      <Migas migas={ruta} actual={titulo} idioma={idioma} />
+    ) : (
+      <>
+        <Migas migas={[miga]} actual={titulo} idioma={idioma} visibles={false} />
+        <a href={miga.href} class="inline-flex items-center gap-1 text-tenue hover:text-texto">
+          <Icono nombre="flecha-izquierda" tam={16} />
+          {miga.texto}
+        </a>
+      </>
+    )}
 
     <header class="mt-6 max-w-[72ch]">
       {borrador && (
@@ -130,9 +162,9 @@ const conIndice = indice.length >= 3;
     </div>
 
     <p class="mt-16 border-t border-linea pt-8">
-      <a href={miga.href} class="inline-flex items-center gap-1 text-tenue hover:text-texto">
+      <a href={final.href} class="inline-flex items-center gap-1 text-tenue hover:text-texto">
         <Icono nombre="flecha-izquierda" tam={16} />
-        {t.volver} {miga.texto.toLowerCase()}
+        {final.texto}
       </a>
     </p>
   </article>

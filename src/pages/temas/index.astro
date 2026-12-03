@@ -1,0 +1,8 @@
+---
+import PaginaTemas from '../../components/PaginaTemas.astro';
+import { temas } from '../../lib/contenido';
+
+const lista = await temas();
+---
+
+<PaginaTemas temas={lista} alternativas={{ es: '/temas/', en: '/en/topics/' }} />

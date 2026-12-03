@@ -2,6 +2,8 @@
 titulo: "BSCP - SQL Injection: Explicación y resolución de todos los laboratorios de BurpSuite"
 tipo: apuntes
 certificacion: BSCP
+area: Web
+fase: Explotación
 fecha: 2026-11-11
 tags: [Inyección, SQL Injection]
 ---
