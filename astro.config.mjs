@@ -4,11 +4,23 @@ import sitemap from '@astrojs/sitemap';
 import remarkBreaks from 'remark-breaks';
 import rehypeCallouts from 'rehype-callouts';
 import rehypeYoutube from './src/lib/rehype-youtube.mjs';
+import { fechasSitemap } from './src/lib/fechas-sitemap.mjs';
+
+const fechas = fechasSitemap();
 
 export default defineConfig({
   site: 'https://alexherv.com',
-  // El sitemap enlaza cada página con su versión en inglés (/x/ ↔ /en/x/) cuando existe
-  integrations: [sitemap({ i18n: { defaultLocale: 'es', locales: { es: 'es', en: 'en' } } })],
+  // El sitemap enlaza cada página con su versión en inglés (/x/ ↔ /en/x/) cuando existe, y dice cuándo cambió
+  integrations: [
+    sitemap({
+      i18n: { defaultLocale: 'es', locales: { es: 'es', en: 'en' } },
+      serialize(item) {
+        const fecha = fechas.get(new URL(item.url).pathname);
+        if (fecha) item.lastmod = fecha.toISOString();
+        return item;
+      },
+    }),
+  ],
   vite: {
     plugins: [tailwindcss()],
     // Nada de JavaScript en línea: así la cabecera Content-Security-Policy puede exigir script-src 'self'

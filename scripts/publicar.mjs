@@ -158,6 +158,18 @@ for (const ruta of ficheros.filter((f) => f.endsWith('.md'))) {
     problemas.push(`${rel}: no entiendo la fecha «${fecha}» (ponla como 2026-10-13)`);
     continue;
   }
+  // actualizado: cuándo cambiaste algo importante después de publicarla (la web y el sitemap lo enseñan)
+  let actualizado = datos.actualizado ?? datos.updated;
+  if (actualizado instanceof Date) actualizado = actualizado.toISOString().slice(0, 10);
+  if (typeof actualizado === 'string' && /^\d{1,2}\/\d{1,2}\/\d{4}$/.test(actualizado.trim())) {
+    const [d, m, a] = actualizado.trim().split('/');
+    actualizado = `${a}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`;
+  }
+  if (actualizado === null || actualizado === '') actualizado = undefined;
+  if (actualizado !== undefined && Number.isNaN(new Date(String(actualizado)).valueOf())) {
+    problemas.push(`${rel}: no entiendo la fecha de «actualizado» «${actualizado}» (ponla como 2026-10-13)`);
+    continue;
+  }
 
   let tags = datos.tags ?? datos.etiquetas ?? [];
   if (typeof tags === 'string') tags = tags.split(',');
@@ -165,6 +177,7 @@ for (const ruta of ficheros.filter((f) => f.endsWith('.md'))) {
 
   const comunes = {
     fecha: String(fecha),
+    ...(actualizado !== undefined ? { actualizado: String(actualizado) } : {}),
     tags,
     ...(datos.resumen ?? datos.summary ? { resumen: String(datos.resumen ?? datos.summary) } : {}),
     ...(datos.borrador === true ? { borrador: true } : {}),

@@ -63,6 +63,7 @@ tags: [Web, SSRF]
 
 - El título es el nombre de la nota. Si quieres otro, pon `titulo:` (o `maquina:` en un write-up).
 - Las imágenes pegadas en Obsidian (`![[captura.png]]`) se copian solas.
+- Si cambias algo importante de una nota ya publicada, añade `actualizado: 2026-12-03` (la fecha del cambio). La web enseña «Actualizado el…», y Google lo ve en los datos estructurados y en el sitemap, así que vuelve a pasar antes.
 - Una entrada del blog en inglés: la nota traducida, con `idioma: en` y el mismo `slug` que la española (si el nombre del fichero ya coincide, no hace falta `slug`). Sale en `/en/blog/<slug>/`, cada versión enlaza a la otra (selector ES/EN, «Read in English» y `hreflang`) y la portada en inglés la muestra en inglés. A mano, va en `src/content/blog/en/` con el mismo nombre de fichero que la española.
 - Un vídeo de YouTube se pone como en Obsidian, con el enlace como si fuera una imagen: `![Título del vídeo](https://youtu.be/…)` (también vale el `<iframe>` de «Compartir → Insertar»). En la web sale una caja que no carga nada de YouTube hasta que se pulsa, así que no hace falta aviso de cookies; está explicado en `/privacidad/#videos`.
 - Los enlaces a notas que no publicas quedan como texto normal, y los comentarios `%%…%%` no salen.
