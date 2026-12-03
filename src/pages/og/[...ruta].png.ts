@@ -1,7 +1,7 @@
 // Una imagen para compartir por página: /og/inicio.png, /og/writeups/forest.png, /og/blog/footprinting.png…
 import type { APIRoute, GetStaticPaths } from 'astro';
 import { tarjeta, type DatosTarjeta } from '../../lib/tarjeta';
-import { writeups, posts, cadena, DIFICULTADES, TIPOS } from '../../lib/contenido';
+import { writeups, posts, cadena, DIFICULTADES, TIPOS, TIPOS_EN } from '../../lib/contenido';
 import { certificaciones } from '../../data/certificaciones';
 import { perfil } from '../../data/perfil';
 import { mismaCert } from '../../lib/contenido';
@@ -48,6 +48,19 @@ export const getStaticPaths = (async () => {
       params: { ruta: `blog/${p.id}` },
       props: {
         antetitulo: certNombre ? `${TIPOS[p.data.tipo].una} para la ${certNombre}` : TIPOS[p.data.tipo].una,
+        titulo: p.data.titulo,
+        etiquetas: p.data.tags.slice(0, 3).map((t) => ({ texto: t })),
+      },
+    });
+  }
+  // Las traducciones al inglés: /og/blog/en/<slug>.png
+  for (const p of await posts('en')) {
+    const cert = certificaciones.find((c) => mismaCert(c.id, p.data.certificacion) || mismaCert(c.nombre, p.data.certificacion));
+    const certNombre = cert?.nombre ?? p.data.certificacion;
+    rutas.push({
+      params: { ruta: `blog/${p.id}` },
+      props: {
+        antetitulo: certNombre ? `${TIPOS_EN[p.data.tipo].una} · ${certNombre} prep` : TIPOS_EN[p.data.tipo].una,
         titulo: p.data.titulo,
         etiquetas: p.data.tags.slice(0, 3).map((t) => ({ texto: t })),
       },

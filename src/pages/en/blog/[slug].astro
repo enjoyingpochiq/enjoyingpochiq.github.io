@@ -1,0 +1,40 @@
+---
+// La traducción al inglés de una entrada del blog: src/content/blog/en/<slug>.md → /en/blog/<slug>/
+import { render } from 'astro:content';
+import Lectura from '../../../layouts/Lectura.astro';
+import { posts, TIPOS_EN, minutos, extracto, slugPost, traduccion, urlPost, mismaCert } from '../../../lib/contenido';
+import { certificaciones } from '../../../data/certificaciones';
+
+export async function getStaticPaths() {
+  return (await posts('en')).map((p) => ({ params: { slug: slugPost(p) }, props: { p } }));
+}
+
+const { p } = Astro.props;
+const { Content, headings } = await render(p);
+const original = await traduccion(p);
+const alternativas = original ? { es: urlPost(original), en: urlPost(p) } : undefined;
+const cert = p.data.certificacion
+  ? certificaciones.find((c) => mismaCert(c.id, p.data.certificacion) || mismaCert(c.nombre, p.data.certificacion))
+  : undefined;
+---
+
+<Lectura
+  titulo={p.data.titulo}
+  tituloPagina={p.data.titulo}
+  descripcion={extracto(p)}
+  miga={{ texto: 'Posts', href: '/en/#latest' }}
+  fecha={p.data.fecha}
+  minutos={minutos(p.body)}
+  etiquetas={p.data.tags}
+  headings={headings}
+  borrador={p.data.borrador}
+  imagen={`/og/blog/${p.id}.png`}
+  idioma="en"
+  alternativas={alternativas}
+>
+  <Fragment slot="meta">
+    <span class="text-texto">{TIPOS_EN[p.data.tipo].una}</span>
+    {p.data.certificacion && <span>{cert?.nombre ?? p.data.certificacion} prep</span>}
+  </Fragment>
+  <Content />
+</Lectura>

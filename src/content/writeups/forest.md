@@ -42,3 +42,6 @@ secretsdump.py htb.local/svc-alfresco:password@10.10.10.161 -just-dc-user Admini
 ```
 
 Con el hash NTLM del administrador en nuestro poder, realizamos un Pass-The-Hash mediante psexec.py y obtenemos una shell como NT AUTHORITY\SYSTEM.
+
+> [!note] Otro camino al DCSync
+> En un DC sin los parches de noviembre de 2021, cualquier usuario del dominio puede llegar a este mismo DCSync sin permisos como WriteDacl. Lo cuento en [noPac (CVE-2021-42278 y CVE-2021-42287)](/blog/nopac/).

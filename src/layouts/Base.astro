@@ -89,7 +89,7 @@ const imagenUrl = new URL(imagen, Astro.site);
     <a href="#contenido" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-md focus:bg-carmesi focus:text-white">
       {idioma === 'en' ? 'Skip to content' : 'Saltar al contenido'}
     </a>
-    <Cabecera idioma={idioma} />
+    <Cabecera idioma={idioma} alternativas={alternativas} />
     <main id="contenido" class="flex-1">
       <slot />
     </main>

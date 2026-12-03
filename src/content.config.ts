@@ -37,7 +37,8 @@ const writeups = defineCollection({
 });
 
 const blog = defineCollection({
-  loader: glob({ pattern: '*.md', base: './src/content/blog' }),
+  // Las traducciones al inglés van en blog/en/ con el mismo nombre de fichero que la entrada en español
+  loader: glob({ pattern: '**/*.md', base: './src/content/blog' }),
   schema: z.object({
     titulo: z.string(),
     tipo: z.preprocess(normalizar, z.enum(['tecnica', 'investigacion', 'apuntes', 'certificacion'])),

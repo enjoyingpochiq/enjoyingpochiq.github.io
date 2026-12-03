@@ -3,20 +3,22 @@ import { perfil } from '../data/perfil';
 
 interface Props {
   idioma?: 'es' | 'en';
+  // La misma página en cada idioma, si existe
+  alternativas?: { es: string; en: string };
 }
 
-const { idioma = 'es' } = Astro.props;
+const { idioma = 'es', alternativas } = Astro.props;
 const ruta = Astro.url.pathname;
 const enlaces = [
   { href: '/writeups/', texto: 'Write-ups' },
   { href: '/blog/', texto: 'Blog' },
   { href: '#contacto', texto: idioma === 'en' ? 'Contact' : 'Contacto' },
 ];
-// El enlace al otro idioma: la portada en inglés desde cualquier página en español, y viceversa
+// El enlace al otro idioma: la misma página traducida si existe y, si no, la portada en el otro idioma
 const otro =
   idioma === 'en'
-    ? { href: '/', idioma: 'es', texto: 'ES', etiqueta: 'ES, versión en español' }
-    : { href: '/en/', idioma: 'en', texto: 'EN', etiqueta: 'EN, English version' };
+    ? { href: alternativas?.es ?? '/', idioma: 'es', texto: 'ES', etiqueta: 'ES, versión en español' }
+    : { href: alternativas?.en ?? '/en/', idioma: 'en', texto: 'EN', etiqueta: 'EN, English version' };
 const actual = (href: string) => href.startsWith('/') && ruta.startsWith(href);
 ---
 

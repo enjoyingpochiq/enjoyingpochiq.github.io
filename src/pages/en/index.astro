@@ -1,5 +1,5 @@
 ---
-// La portada en inglés, para quien no lee español. Las publicaciones siguen en español.
+// La portada en inglés, para quien no lee español. Las entradas traducidas salen en inglés; el resto, en español.
 import Base from '../../layouts/Base.astro';
 import Icono from '../../components/Icono.astro';
 import Proyectos from '../../components/Proyectos.astro';
@@ -7,7 +7,7 @@ import { perfil, herramientas } from '../../data/perfil';
 import { certificaciones } from '../../data/certificaciones';
 import { registro } from '../../lib/contenido';
 
-const ultimas = (await registro()).slice(0, 4);
+const ultimas = (await registro('en')).slice(0, 4);
 const fechaEn = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 const ESTADOS = {
   'en-curso': { texto: 'In progress', clase: 'text-carmesi-claro', orden: 0 },
@@ -34,7 +34,7 @@ const certs = [...certificaciones].sort((a, b) => ESTADOS[a.estado].orden - ESTA
         Penetration tester at EY. I test web applications and infrastructure, and on this site I publish what I learn
         on my own: write-ups of retired machines, techniques, research and study notes.
       </p>
-      <p class="mt-4 max-w-[40rem] text-tenue">The posts are written in Spanish.</p>
+      <p class="mt-4 max-w-[40rem] text-tenue">Most posts are written in Spanish; some are also available in English.</p>
       <div class="mt-10 flex flex-wrap items-center gap-3">
         <a href="/writeups/" hreflang="es" class="rounded-lg bg-carmesi px-5 py-3 font-semibold text-white hover:bg-carmesi-oscuro">
           Read the write-ups
@@ -56,16 +56,19 @@ const certs = [...certificaciones].sort((a, b) => ESTADOS[a.estado].orden - ESTA
     <div class="grid gap-20 lg:grid-cols-[minmax(0,1fr)_23rem] lg:gap-14">
       <section aria-labelledby="latest">
         <h2 id="latest" class="text-3xl font-bold tracking-tight text-texto">Latest posts</h2>
-        <p class="mt-3 mb-6 text-tenue">In Spanish.</p>
+        <p class="mt-3 mb-6 text-tenue">Posts marked ES are only available in Spanish.</p>
         <ol class="border-t border-linea">
           {ultimas.map((p) => (
             <li class="grid gap-1 border-b border-linea py-5 sm:grid-cols-[7rem_1fr] sm:gap-6">
               <p class="text-sm text-tenue">
                 <time datetime={p.fecha.toISOString()}>{fechaEn(p.fecha)}</time>
               </p>
-              <a href={p.url} hreflang="es" lang="es" class="font-semibold text-texto underline decoration-linea decoration-1 underline-offset-4 hover:decoration-carmesi">
-                {p.titulo}
-              </a>
+              <p>
+                <a href={p.url} hreflang={p.idioma} lang={p.idioma} class="font-semibold text-texto underline decoration-linea decoration-1 underline-offset-4 hover:decoration-carmesi">
+                  {p.titulo}
+                </a>
+                {p.idioma === 'es' && <span class="ml-2 font-mono text-xs text-tenue" title="In Spanish">ES</span>}
+              </p>
             </li>
           ))}
         </ol>

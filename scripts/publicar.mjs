@@ -197,6 +197,10 @@ for (const ruta of ficheros.filter((f) => f.endsWith('.md'))) {
   }
 
   const slug = slugDe(datos.slug ?? nombre);
+  // idioma: en → traducción al inglés de una entrada del blog. Va a blog/en/ y sale en /en/blog/<slug>/;
+  // con el mismo slug que la española, cada versión enlaza a la otra (pon «slug:» si los nombres no coinciden)
+  const ingles = coleccion === 'blog' && plano(datos.idioma ?? datos.lang ?? datos.language ?? '').startsWith('en');
+  const carpeta = ingles ? `${CARPETA.blog}/en` : CARPETA[coleccion];
   publicadas.push({
     ruta,
     rel,
@@ -204,9 +208,11 @@ for (const ruta of ficheros.filter((f) => f.endsWith('.md'))) {
     slug,
     campos,
     cuerpo,
+    carpeta,
+    adjuntos: ingles ? `en/${slug}` : slug,
     titulo: campos.maquina ?? campos.titulo,
-    url: `/${coleccion}/${slug}/`,
-    destino: `${CARPETA[coleccion]}/${slug}.md`,
+    url: ingles ? `/en/blog/${slug}/` : `/${coleccion}/${slug}/`,
+    destino: `${carpeta}/${slug}.md`,
     avisos: [],
   });
 }
@@ -276,11 +282,11 @@ function nombreSeguro(origen, nota) {
 function enlazarAdjunto(origen, nota, { incrustar, texto }) {
   const nombre = nombreSeguro(origen, nota);
   if (incrustar && IMAGENES.has(extname(origen).toLowerCase())) {
-    escritos.set(`${CARPETA[nota.coleccion]}/${nota.slug}/${nombre}`, { origen });
+    escritos.set(`${nota.carpeta}/${nota.slug}/${nombre}`, { origen });
     return `![${texto.replace(/[[\]]/g, '')}](./${nota.slug}/${nombre})`;
   }
-  escritos.set(`${PUBLICOS}/${nota.slug}/${nombre}`, { origen });
-  return `[${texto}](/adjuntos/${nota.slug}/${nombre})`;
+  escritos.set(`${PUBLICOS}/${nota.adjuntos}/${nombre}`, { origen });
+  return `[${texto}](/adjuntos/${nota.adjuntos}/${nombre})`;
 }
 
 const NO_PUBLICADAS = new Map(); // nombre de la nota → notas que la enlazan

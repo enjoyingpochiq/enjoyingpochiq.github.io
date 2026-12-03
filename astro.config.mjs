@@ -7,7 +7,8 @@ import rehypeYoutube from './src/lib/rehype-youtube.mjs';
 
 export default defineConfig({
   site: 'https://alexherv.com',
-  integrations: [sitemap()],
+  // El sitemap enlaza cada página con su versión en inglés (/x/ ↔ /en/x/) cuando existe
+  integrations: [sitemap({ i18n: { defaultLocale: 'es', locales: { es: 'es', en: 'en' } } })],
   vite: {
     plugins: [tailwindcss()],
     // Nada de JavaScript en línea: así la cabecera Content-Security-Policy puede exigir script-src 'self'

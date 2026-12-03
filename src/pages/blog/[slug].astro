@@ -1,7 +1,7 @@
 ---
 import { render } from 'astro:content';
 import Lectura from '../../layouts/Lectura.astro';
-import { posts, TIPOS, minutos, extracto } from '../../lib/contenido';
+import { posts, TIPOS, minutos, extracto, traduccion, urlPost } from '../../lib/contenido';
 import { certificaciones } from '../../data/certificaciones';
 import { mismaCert } from '../../lib/contenido';
 
@@ -11,6 +11,9 @@ export async function getStaticPaths() {
 
 const { p } = Astro.props;
 const { Content, headings } = await render(p);
+// Si está traducida (src/content/blog/en/), cada versión enlaza a la otra
+const ingles = await traduccion(p);
+const alternativas = ingles ? { es: urlPost(p), en: urlPost(ingles) } : undefined;
 const cert = p.data.certificacion
   ? certificaciones.find((c) => mismaCert(c.id, p.data.certificacion) || mismaCert(c.nombre, p.data.certificacion))
   : undefined;
@@ -27,6 +30,7 @@ const cert = p.data.certificacion
   headings={headings}
   borrador={p.data.borrador}
   imagen={`/og/blog/${p.id}.png`}
+  alternativas={alternativas}
 >
   <Fragment slot="meta">
     <a href={`/blog/?tipo=${p.data.tipo}`} class="text-texto underline decoration-carmesi decoration-2 underline-offset-4 hover:text-white">
