@@ -50,6 +50,26 @@ const plano = (s) => String(s ?? '').normalize('NFD').replace(/\p{Diacritic}/gu,
 const slugDe = (s) => plano(s).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'nota';
 const posix = (ruta) => ruta.split(sep).join('/');
 
+// «proximamente» tal cual lo escribes en Obsidian → lo que entiende la web, o null si algo no cuadra
+function partesPendientes(valor) {
+  if (valor === undefined || valor === null) return [];
+  if (!Array.isArray(valor)) return null;
+  const partes = [];
+  for (const p of valor) {
+    if (typeof p === 'string' && p.trim()) {
+      partes.push(p.trim());
+      continue;
+    }
+    const titulo = p?.titulo ?? p?.title;
+    const fecha = p?.fecha ?? p?.date;
+    if (!titulo) return null;
+    const texto = fecha instanceof Date ? fecha.toISOString().slice(0, 10) : fecha === undefined ? undefined : String(fecha).trim();
+    if (texto !== undefined && !/^\d{4}-\d{1,2}-\d{1,2}(?:[ T]\d{1,2}:\d{2})?$/.test(texto)) return null;
+    partes.push(texto ? { titulo: String(titulo), fecha: texto } : { titulo: String(titulo) });
+  }
+  return partes;
+}
+
 const modo = process.argv.includes('--ver') ? 'ver' : 'publicar';
 if (!existsSync(BOVEDA)) fallo(`No encuentro la bóveda en ${BOVEDA}. Si está en otro sitio: BOVEDA=/ruta npm run publicar`);
 
@@ -235,11 +255,25 @@ for (const ruta of ficheros.filter((f) => f.endsWith('.md'))) {
       problemas.push(`${rel}: no entiendo la fase «${faseEscrita}» (un número del 0 al 9 o su nombre: ${Object.values(FASES).map((f) => f.es).join(', ')})`);
       continue;
     }
+    // proximamente: si la entrada sale por partes, lo que falta (títulos, o { titulo, fecha } con la fecha en
+    // hora de Madrid: «2026-12-11 20:00»). publicadas: cuántas partes lleva, para la barra «parte 2 de 4»
+    const proximamente = partesPendientes(datos.proximamente ?? datos['próximamente']);
+    if (!proximamente) {
+      problemas.push(`${rel}: «proximamente» tiene que ser una lista de títulos o de «titulo» + «fecha» (2026-12-11 20:00)`);
+      continue;
+    }
+    const publicadas = datos.publicadas === undefined ? undefined : Number(datos.publicadas);
+    if (publicadas !== undefined && !(Number.isInteger(publicadas) && publicadas > 0)) {
+      problemas.push(`${rel}: «publicadas» tiene que ser un número (las partes que ya están publicadas)`);
+      continue;
+    }
     campos = {
       titulo: String(datos.titulo ?? datos.title ?? nombre),
       tipo,
       ...(cert ? { certificacion: String(cert) } : {}),
       ...(fase ? { fase } : {}),
+      ...(proximamente.length ? { proximamente } : {}),
+      ...(publicadas ? { publicadas } : {}),
       ...comunes,
     };
   }

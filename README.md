@@ -60,12 +60,18 @@ tipo: técnica            # técnica, investigación, apuntes o certificación
 certificacion: CPTS      # opcional: si es de la preparación de una certificación
 area: Active Directory   # opcional: el tema (ver abajo)
 fase: 4                  # opcional: la fase del playbook, por número o por nombre
+publicadas: 1            # opcional, si sale por partes: las que ya están (ver abajo)
+proximamente:            # opcional: lo que falta, en orden
+  - titulo: "Técnica 2: …"
+    fecha: 2026-12-11 20:00   # hora de Madrid; con fecha sale una cuenta atrás
+  - "Técnica 3: …"           # sin fecha, solo el título
 fecha: 2026-10-13
 tags: [Web, SSRF]
 ---
 ```
 
 - El título es el nombre de la nota. Si quieres otro, pon `titulo:` (o `maquina:` en un write-up).
+- Una entrada que sale por partes: publica lo que tengas y pon en `proximamente` lo que falta. Debajo del texto sale «Lo siguiente» con la próxima parte, una cuenta atrás si tiene fecha (si la fecha pasa sin publicarla, dice «ya casi está»), la barra «parte 2 de 4» si pones `publicadas`, lo que viene después y los enlaces a LinkedIn y al RSS. Cuando publiques la siguiente parte, quítala de la lista, sube `publicadas` y pon `actualizado` con la fecha del día.
 - `area` y `fase` ordenan la web por temas. Cada área con algo publicado tiene su página (`/temas/active-directory/`, y `/en/topics/…` si hay algo en inglés), con las entradas agrupadas por fase y los write-ups del área. En la entrada salen las migas «Temas / Active Directory» y la fase. Áreas: Active Directory, Web, Infraestructura, Windows y Linux. Fases, como en el playbook: 0 Preparación, 1 Reconocimiento, 2 Enumeración, 3 Explotación, 4 Escalada de privilegios, 5 Movimiento lateral (pivoting), 6 Credenciales (cracking), 7 Persistencia, 8 Limpieza y 9 Evidencias y reporte. Si la nota no lleva `area`, vale la carpeta de la bóveda en la que está (`Active Directory/`, `Web/`, `Servicios/`…). Las áreas y las fases están en `src/lib/taxonomia.mjs`.
 - Las imágenes pegadas en Obsidian (`![[captura.png]]`) se copian solas.
 - Si cambias algo importante de una nota ya publicada, añade `actualizado: 2026-12-03` (la fecha del cambio). La web enseña «Actualizado el…», y Google lo ve en los datos estructurados y en el sitemap, así que vuelve a pasar antes.

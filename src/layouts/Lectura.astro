@@ -142,8 +142,12 @@ const conIndice = indice.length >= 3;
     )}
 
     <div class={`mt-10 grid gap-12 ${conIndice ? 'lg:grid-cols-[minmax(0,1fr)_15rem]' : ''}`}>
-      <div class="prose prose-invert prosa min-w-0">
-        <slot />
+      <div class="min-w-0">
+        <div class="prose prose-invert prosa min-w-0">
+          <slot />
+        </div>
+        {/* Debajo del texto: lo que la página quiera añadir fuera de la prosa (p. ej. «Próximamente») */}
+        {Astro.slots.has('despues') && <div class="mt-14"><slot name="despues" /></div>}
       </div>
       {conIndice && (
         <aside class="hidden lg:block">

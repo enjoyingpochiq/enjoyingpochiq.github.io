@@ -2,6 +2,7 @@
 // La traducción al inglés de una entrada del blog: src/content/blog/en/<slug>.md → /en/blog/<slug>/
 import { render } from 'astro:content';
 import Lectura from '../../../layouts/Lectura.astro';
+import Proximamente from '../../../components/Proximamente.astro';
 import {
   posts,
   TIPOS_EN,
@@ -58,4 +59,7 @@ const ruta = area ? [{ texto: 'Topics', href: urlTemas('en') }, { texto: nombreA
     {p.data.certificacion && <span>{cert?.nombre ?? p.data.certificacion} prep</span>}
   </Fragment>
   <Content />
+  {p.data.proximamente.length > 0 && (
+    <Proximamente slot="despues" partes={p.data.proximamente} publicadas={p.data.publicadas} idioma="en" />
+  )}
 </Lectura>
