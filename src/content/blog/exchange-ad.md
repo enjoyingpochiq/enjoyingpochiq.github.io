@@ -8,6 +8,13 @@ fecha: 2026-12-04
 actualizado: 2026-12-04
 resumen: "Cómo Exchange recibe permisos muy amplios en AD al instalarse. Seis técnicas que permiten escalada de privilegios a Domain Admin, y su estado tras los parches: por qué funciona, explotación manual, detección y defensa."
 tags: [Active Directory, Kerberos, Escalada de privilegios, DCSync, Exchange]
+publicadas: 1
+proximamente:
+  - "Técnica 2: Organization Management"
+  - "Técnica 3: servidor Exchange comprometido"
+  - "Técnica 4: DACL sobre DnsAdmins"
+  - "Técnica 5: Public-Information y SPN (Kerberoasting dirigido)"
+  - "Técnica 6: Public-Information y altSecurityIdentities"
 ---
 
 En **Active Directory**, cuando hablamos de **Exchange** (normalmente **Microsoft Exchange Server** o su versión en la nube, **Exchange Online**) es la plataforma de correo electrónico, calendario y colaboración de *Microsoft* que se apoya directamente en Active Directory para funcionar.
@@ -25,11 +32,11 @@ En **Active Directory**, cuando hablamos de **Exchange** (normalmente **Microsof
 
 ## Reconocimiento base
 
-Antes de explotar nada, debemos percatarnos de si existe **Exchange**, que versión, quién está en los grupos sensibles y quién tiene permisos abusables sobre ellos.
+Antes de explotar nada, debemos percatarnos de si existe **Exchange**, qué versión, quién está en los grupos sensibles y quién tiene permisos abusables sobre ellos.
 
 ### Localizar los servidores Exchange
 
-Para localizar los servidores Exchange basta con una sola query ya que el **SCP** de **Exchange** vive en la **Configuration partition**
+Para localizar los servidores Exchange basta con una sola query ya que el **SCP** de **Exchange** vive en la **Configuration partition**:
 
 ```bash
 ldapsearch -x -H ldap://$DC_IP -D "$USR@$DOMAIN" -w $PASS \
@@ -54,7 +61,7 @@ nxc ldap $DC_IP -u $USR -p $PASS --query "(memberOf=CN=Exchange Windows Permissi
 
 Desde Windows:
 
-```bash
+```powershell
 # ActiveDirectory
 Get-ADGroupMember -Identity "Exchange Windows Permissions" -Recursive
 Get-ADGroupMember -Identity "Organization Management" -Recursive
@@ -65,13 +72,13 @@ Buscar cuentas de usuarios normales, cuentas de equipo que no sean de Exchange y
 
 ### ACL clave y BloodHound
 
-**BloodHound** es la forma más rápida de ver si los grupos de **Exchange** tiene aristas peligrosas y si alguien puede llegar a ellos:
+**BloodHound** es la forma más rápida de ver si los grupos de **Exchange** tienen aristas peligrosas y si alguien puede llegar a ellos.
 
 Para ello podemos utilizar las siguientes consultas *Cypher*:
 
-- ¿Qué tiene EWP sobre el objeto dominio? Aqui lo ideal es encontrar DCSync, WriteDacl, GenericAll
+- ¿Qué tiene EWP sobre el objeto dominio? Aquí lo ideal es encontrar DCSync, WriteDacl, GenericAll
 
-```
+```cypher
 MATCH p=(g:Group)-[r]->(d:Domain) WHERE g.name STARTS WITH 'EXCHANGE WINDOWS PERMISSIONS' RETURN p
 ```
 
@@ -79,7 +86,7 @@ MATCH p=(g:Group)-[r]->(d:Domain) WHERE g.name STARTS WITH 'EXCHANGE WINDOWS PER
 
 - ¿Quién puede añadir miembros o escribir la DACL de EWP?
 
-```
+```cypher
 MATCH p=(n)-[r:AddMember|GenericAll|GenericWrite|WriteDacl|WriteOwner|Owns]->(g:Group) WHERE g.name STARTS WITH 'EXCHANGE WINDOWS PERMISSIONS' RETURN p
 ```
 
@@ -87,10 +94,9 @@ MATCH p=(n)-[r:AddMember|GenericAll|GenericWrite|WriteDacl|WriteOwner|Owns]->(g:
 
 - Camino desde los usuarios que controlamos hasta cualquier grupo de Exchange
 
-```
+```cypher
 MATCH p=shortestPath((u:User {owned:true})-[*1..]->(g:Group)) WHERE g.name CONTAINS 'EXCHANGE' RETURN p
 ```
-TODO(IMAGEN)
 
 ## Técnica 1: EWP -> WriteDacl en el dominio -> DCSync
 
@@ -100,17 +106,17 @@ Al preparar Exchange 2010/2013/2016 con `setup /PrepareAD` se colocan dos ACE so
 
 Podemos identificar si EWP conserva WriteDacl sobre la raíz del dominio manualmente con el siguiente comando:
 
-```Powershell
+```powershell
 $ewp = (Get-ADGroup "Exchange Windows Permissions").SID
 (Get-Acl "AD:$DOMAIN_DN").Access | Where-Object { $_.IdentityReference -match 'Exchange Windows Permissions' -and $_.ActiveDirectoryRights -match 'WriteDacl' } |
   Format-List IdentityReference,ActiveDirectoryRights,ObjectType,InheritanceType,InheritanceFlags
 ```
 
-Si `InheritanceType` sale como `None`/`All` (y no restringido a descendientes) y aparece `WriteDacl`.
+Es vulnerable si aparece `WriteDacl` y `InheritanceType` sale como `None` o `All`, es decir, sin restringirse a los descendientes.
 
 ![Identificación de explotación de técnica 1 en Windows](./images/exchange6.png)
 
-O en **Bloodhound** si existe una arista `WriteDacl` (o `DCSync`/`GenericAll`) desde `EXCHANGE WINDOWS PERMISSIONS` hacia el nodo dominio
+O en **BloodHound**, si existe una arista `WriteDacl` (o `DCSync`/`GenericAll`) desde `EXCHANGE WINDOWS PERMISSIONS` hacia el nodo dominio:
 
 ![Confirmación de técnica 1 debido a permiso WriteDacl sobre el dominio desde Exchange Windows Permissions](./images/exchange3.png)
 
@@ -172,4 +178,4 @@ bloodyAD --host 172.16.5.5 -d inlanefreight.local -u 'Pepe Botella' -p 'password
 
 ### Notas del parche
 
-Microsoft marcó esa ACE como "Inherit Only" en las CU de febrero de 2019, para que surta efecto hay que reejecutar `/PrepareAD` con la CU nueva. Aunque esté parcheado, EWP conserva WriteDacl sobre los usuarios no protegidos por AdminSDHolder, así que sigue siendo un grupo muy intersante.
+Microsoft marcó esa ACE como "Inherit Only" en las CU de febrero de 2019, para que surta efecto hay que reejecutar `/PrepareAD` con la CU nueva. Aunque esté parcheado, EWP conserva WriteDacl sobre los usuarios no protegidos por AdminSDHolder, así que sigue siendo un grupo muy interesante.
