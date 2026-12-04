@@ -4,6 +4,7 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { ID_AREAS, ID_FASES, normalizarArea, normalizarFase } from './lib/taxonomia.mjs';
+import { horaDeMadrid } from './lib/hora';
 
 // «Fácil», «facil» y «FÁCIL» valen lo mismo; también los nombres en inglés de HackTheBox
 const normalizar = (valor: unknown) => {
@@ -53,6 +54,18 @@ const blog = defineCollection({
     // La fase del playbook en la que se usa: «Escalada de privilegios» o su número (4). En la página del tema,
     // las entradas salen agrupadas por fase
     fase: z.preprocess(normalizarFase, z.enum(ID_FASES as [string, ...string[]]).optional()),
+    // Si la entrada se publica por partes: lo que falta, en orden. Sale debajo con cuenta atrás hasta la
+    // siguiente si tiene fecha (hora de Madrid, «2026-12-11 20:00»). Vale solo el título o { titulo, fecha }
+    proximamente: z
+      .array(
+        z.union([
+          z.string().transform((titulo) => ({ titulo, fecha: undefined as Date | undefined })),
+          z.object({ titulo: z.string(), fecha: z.preprocess(horaDeMadrid, z.date().optional()) }),
+        ]),
+      )
+      .default([]),
+    // Cuántas partes lleva publicadas, para la barra «parte 2 de 4». Sin esto no sale la barra
+    publicadas: z.number().int().positive().optional(),
     ...comunes,
   }),
 });

@@ -1,6 +1,7 @@
 ---
 import { render } from 'astro:content';
 import Lectura from '../../layouts/Lectura.astro';
+import Proximamente from '../../components/Proximamente.astro';
 import { posts, TIPOS, minutos, extracto, traduccion, urlPost, nombreArea, nombreFase, urlArea, urlFase, urlTemas } from '../../lib/contenido';
 import { certificaciones } from '../../data/certificaciones';
 import { mismaCert } from '../../lib/contenido';
@@ -52,4 +53,7 @@ const ruta = area ? [{ texto: 'Temas', href: urlTemas() }, { texto: nombreArea(a
     )}
   </Fragment>
   <Content />
+  {p.data.proximamente.length > 0 && (
+    <Proximamente slot="despues" partes={p.data.proximamente} publicadas={p.data.publicadas} />
+  )}
 </Lectura>
