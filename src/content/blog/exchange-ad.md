@@ -10,8 +10,6 @@ resumen: "Cómo Exchange recibe permisos muy amplios en AD al instalarse. Seis t
 tags: [Active Directory, Kerberos, Escalada de privilegios, DCSync, Exchange]
 publicadas: 1
 proximamente:
-  - "Técnica 2: Organization Management"
-  - "Técnica 3: servidor Exchange comprometido"
   - "Técnica 4: DACL sobre DnsAdmins"
   - "Técnica 5: Public-Information y SPN (Kerberoasting dirigido)"
   - "Técnica 6: Public-Information y altSecurityIdentities"
