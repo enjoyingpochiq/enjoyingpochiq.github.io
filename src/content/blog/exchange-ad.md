@@ -5,7 +5,7 @@ certificacion: CPTS
 area: Active Directory
 fase: Escalada de privilegios
 fecha: 2026-12-04
-actualizado: 2026-12-04
+actualizado: 2026-12-08
 resumen: "Cómo Exchange recibe permisos muy amplios en AD al instalarse. Seis técnicas que permiten escalada de privilegios a Domain Admin, y su estado tras los parches: por qué funciona, explotación manual, detección y defensa."
 tags: [Active Directory, Kerberos, Escalada de privilegios, DCSync, Exchange]
 publicadas: 1
