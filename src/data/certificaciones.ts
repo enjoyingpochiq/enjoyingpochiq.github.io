@@ -42,7 +42,7 @@ export const certificaciones: Certificacion[] = [
       { nombre: 'Password Attacks', hecho: true },
       { nombre: 'Attacking Common Services', hecho: false },
       { nombre: 'Pivoting, Tunneling, and Port Forwarding', hecho: false },
-      { nombre: 'Active Directory Enumeration & Attacks', hecho: false },
+      { nombre: 'Active Directory Enumeration & Attacks', hecho: true },
       { nombre: 'Using Web Proxies', hecho: false },
       { nombre: 'Attacking Web Applications with Ffuf', hecho: false },
       { nombre: 'Login Brute Forcing', hecho: false },
