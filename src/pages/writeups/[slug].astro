@@ -4,7 +4,7 @@ import Lectura from '../../layouts/Lectura.astro';
 import Icono from '../../components/Icono.astro';
 import Cadena from '../../components/Cadena.astro';
 import VideoYouTube from '../../components/VideoYouTube.astro';
-import { writeups, DIFICULTADES, minutos, extracto, cadena, nombreArea, urlArea } from '../../lib/contenido';
+import { writeups, DIFICULTADES, minutos, extracto, cadena, nombreArea, urlArea, traduccionWriteup, urlWriteup } from '../../lib/contenido';
 
 export async function getStaticPaths() {
   return (await writeups()).map((w) => ({ params: { slug: w.id }, props: { w } }));
@@ -12,6 +12,8 @@ export async function getStaticPaths() {
 
 const { w } = Astro.props;
 const { Content, headings } = await render(w);
+const traduccion = await traduccionWriteup(w);
+const alternativas = traduccion ? { es: urlWriteup(w), en: urlWriteup(traduccion) } : undefined;
 const dificultad = DIFICULTADES[w.data.dificultad];
 const windows = w.data.so.toLowerCase().includes('windows');
 ---
@@ -29,6 +31,7 @@ const windows = w.data.so.toLowerCase().includes('windows');
   headings={headings}
   borrador={w.data.borrador}
   imagen={`/og/writeups/${w.id}.png`}
+  alternativas={alternativas}
 >
   <Fragment slot="meta">
     <span>{w.data.plataforma}</span>

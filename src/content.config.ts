@@ -29,7 +29,7 @@ const comunes = {
 };
 
 const writeups = defineCollection({
-  loader: glob({ pattern: '*.md', base: './src/content/writeups' }),
+  loader: glob({ pattern: '**/*.md', base: './src/content/writeups' }),
   schema: z.object({
     maquina: z.string(),
     plataforma: z.string(),

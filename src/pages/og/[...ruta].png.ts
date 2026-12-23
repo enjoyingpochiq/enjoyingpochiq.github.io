@@ -1,7 +1,7 @@
 // Una imagen para compartir por página: /og/inicio.png, /og/writeups/forest.png, /og/blog/footprinting.png…
 import type { APIRoute, GetStaticPaths } from 'astro';
 import { tarjeta, type DatosTarjeta } from '../../lib/tarjeta';
-import { writeups, posts, temas, cadena, DIFICULTADES, TIPOS, TIPOS_EN, nombreArea, textosArea } from '../../lib/contenido';
+import { writeups, posts, temas, cadena, DIFICULTADES, DIFICULTAD_EN, TIPOS, TIPOS_EN, nombreArea, textosArea } from '../../lib/contenido';
 import { certificaciones } from '../../data/certificaciones';
 import { perfil } from '../../data/perfil';
 import { mismaCert } from '../../lib/contenido';
@@ -57,6 +57,21 @@ export const getStaticPaths = (async () => {
         etiquetas: [
           { texto: w.data.so },
           { texto: DIFICULTADES[w.data.dificultad].nombre, color: COLORES_DIFICULTAD[w.data.dificultad] },
+        ],
+        cadena: cadena(w),
+      },
+    });
+  }
+  // Las traducciones al inglés de los write-ups: /og/writeups/en/<slug>.png
+  for (const w of await writeups('en')) {
+    rutas.push({
+      params: { ruta: `writeups/${w.id}` },
+      props: {
+        antetitulo: `${w.data.plataforma} write-up`,
+        titulo: w.data.maquina,
+        etiquetas: [
+          { texto: w.data.so },
+          { texto: DIFICULTAD_EN[w.data.dificultad], color: COLORES_DIFICULTAD[w.data.dificultad] },
         ],
         cadena: cadena(w),
       },

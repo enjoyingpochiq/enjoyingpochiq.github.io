@@ -30,7 +30,7 @@ function publicado() {
   const lista = [];
   for (const [coleccion, url] of [
     ['blog', (id) => (id.startsWith('en/') ? `/en/blog/${id.slice(3)}/` : `/blog/${id}/`)],
-    ['writeups', (id) => `/writeups/${id}/`],
+    ['writeups', (id) => (id.startsWith('en/') ? `/en/writeups/${id.slice(3)}/` : `/writeups/${id}/`)],
   ]) {
     const base = join(CONTENIDO, coleccion);
     for (const ruta of notas(base)) {

@@ -1,0 +1,66 @@
+---
+// La traducción al inglés de un write-up: src/content/writeups/en/<slug>.md → /en/writeups/<slug>/
+import { render } from 'astro:content';
+import Lectura from '../../../layouts/Lectura.astro';
+import Icono from '../../../components/Icono.astro';
+import Cadena from '../../../components/Cadena.astro';
+import VideoYouTube from '../../../components/VideoYouTube.astro';
+import {
+  writeups,
+  DIFICULTADES,
+  DIFICULTAD_EN,
+  minutos,
+  extracto,
+  cadena,
+  nombreArea,
+  urlArea,
+  traduccionWriteup,
+  urlWriteup,
+  slugWriteup,
+} from '../../../lib/contenido';
+
+export async function getStaticPaths() {
+  return (await writeups('en')).map((w) => ({ params: { slug: slugWriteup(w) }, props: { w } }));
+}
+
+const { w } = Astro.props;
+const { Content, headings } = await render(w);
+const traduccion = await traduccionWriteup(w);
+const alternativas = traduccion ? { es: urlWriteup(traduccion), en: urlWriteup(w) } : undefined;
+const dificultad = {
+  nombre: DIFICULTAD_EN[w.data.dificultad].replace(/^./, (c) => c.toUpperCase()),
+  clase: DIFICULTADES[w.data.dificultad].clase,
+};
+const windows = w.data.so.toLowerCase().includes('windows');
+---
+
+<Lectura
+  titulo={w.data.maquina}
+  tituloPagina={`${w.data.maquina}, ${w.data.plataforma} write-up`}
+  descripcion={extracto(w)}
+  miga={{ texto: 'Write-ups', href: '/en/#latest' }}
+  seccion={w.data.area ? nombreArea(w.data.area, 'en') : undefined}
+  fecha={w.data.fecha}
+  actualizado={w.data.actualizado}
+  minutos={minutos(w.body)}
+  etiquetas={w.data.tags}
+  headings={headings}
+  borrador={w.data.borrador}
+  imagen={`/og/writeups/${w.id}.png`}
+  idioma="en"
+  alternativas={alternativas}
+>
+  <Fragment slot="meta">
+    <span>{w.data.plataforma}</span>
+    <span class="inline-flex items-center gap-1.5"><Icono nombre={windows ? 'windows' : 'linux'} tam={15} />{w.data.so}</span>
+    <span class={`rounded-md border px-2 py-0.5 text-sm font-semibold ${dificultad.clase}`}>{dificultad.nombre}</span>
+    {w.data.area && (
+      <a href={urlArea(w.data.area, 'en')} class="text-texto underline decoration-carmesi decoration-2 underline-offset-4 hover:text-white">
+        {nombreArea(w.data.area, 'en')}
+      </a>
+    )}
+  </Fragment>
+  {w.data.cadena.length > 0 && <Cadena slot="cabecera" pasos={cadena(w)} />}
+  {w.data.video && <VideoYouTube url={w.data.video} titulo={`${w.data.maquina}: video write-up`} />}
+  <Content />
+</Lectura>

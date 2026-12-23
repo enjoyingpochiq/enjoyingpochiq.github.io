@@ -7,7 +7,7 @@ area: Active Directory
 fecha: 2026-12-22
 tags: [Active Directory, Kerberoasting, DPAPI, NTDS.dit, Kerberos, Password Cracking]
 cadena: [Autenticación Kerberos, Crackeo de Excel (office2john), Kerberoasting dirigido (WriteSPN), WinRM, Restauración de usuario borrado, DPAPI, Clave SSH, NTDS.dit offline, Overpass-the-Hash]
-resumen: Brecha asumida en un DC sin NTLM: del crackeo de un Excel a un Kerberoasting dirigido vía WriteSPN, la restauración de un usuario borrado, secretos DPAPI y una clave SSH, hasta volcar NTDS.dit y comprometer el dominio.
+resumen: "Writeup de Voleur (HackTheBox): Active Directory en Windows sin NTLM. Kerberoasting dirigido por WriteSPN, restauración de un usuario borrado, secretos DPAPI y volcado offline de NTDS.dit hasta Domain Admin."
 ---
 
 

@@ -49,8 +49,18 @@ const visible = ({ data }: { data: { borrador: boolean } }) => !import.meta.env.
 const masReciente = (a: { data: { fecha: Date } }, b: { data: { fecha: Date } }) =>
   b.data.fecha.valueOf() - a.data.fecha.valueOf();
 
-export async function writeups() {
-  return (await getCollection('writeups', visible)).sort(masReciente);
+// Las traducciones al inglés de un write-up van en src/content/writeups/en/ con el mismo nombre
+export const idiomaWriteup = (w: Writeup): Idioma => (w.id.startsWith('en/') ? 'en' : 'es');
+export const slugWriteup = (w: Writeup) => w.id.replace(/^en\//, '');
+
+export async function writeups(idioma: Idioma = 'es') {
+  return (await getCollection('writeups', visible)).filter((w) => idiomaWriteup(w) === idioma).sort(masReciente);
+}
+
+// La misma máquina en el otro idioma, si existe
+export async function traduccionWriteup(w: Writeup) {
+  const otro: Idioma = idiomaWriteup(w) === 'es' ? 'en' : 'es';
+  return (await writeups(otro)).find((t) => slugWriteup(t) === slugWriteup(w));
 }
 
 // Las entradas en inglés van en src/content/blog/en/ con el mismo nombre que la española:
@@ -106,7 +116,8 @@ export function cadena(w: Writeup) {
   return /\b(root|system|domain admins?|administrador del dominio)\b/i.test(pasos.at(-1) ?? '') ? pasos : [...pasos, final];
 }
 
-export const urlWriteup = (w: Writeup) => `/writeups/${w.id}/`;
+export const urlWriteup = (w: Writeup) =>
+  idiomaWriteup(w) === 'en' ? `/en/writeups/${slugWriteup(w)}/` : `/writeups/${w.id}/`;
 export const urlPost = (p: Post) => (idiomaPost(p) === 'en' ? `/en/blog/${slugPost(p)}/` : `/blog/${p.id}/`);
 
 // Todo lo publicado junto, de lo más nuevo a lo más antiguo: es «Lo último» de la portada y el RSS
@@ -123,7 +134,7 @@ export interface Publicacion {
   fase?: string;
 }
 
-const DIFICULTAD_EN: Record<Writeup['data']['dificultad'], string> = { facil: 'easy', media: 'medium', dificil: 'hard', insana: 'insane' };
+export const DIFICULTAD_EN: Record<Writeup['data']['dificultad'], string> = { facil: 'easy', media: 'medium', dificil: 'hard', insana: 'insane' };
 
 const deWriteup = (w: Writeup, idioma: Idioma = 'es'): Publicacion => ({
   titulo: w.data.maquina,
@@ -133,7 +144,7 @@ const deWriteup = (w: Writeup, idioma: Idioma = 'es'): Publicacion => ({
   resumen: extracto(w),
   detalle: `${w.data.plataforma}, ${idioma === 'en' ? DIFICULTAD_EN[w.data.dificultad] : DIFICULTADES[w.data.dificultad].nombre.toLowerCase()}`,
   cadena: cadena(w),
-  idioma: 'es',
+  idioma: idiomaWriteup(w),
   area: w.data.area,
 });
 
@@ -165,10 +176,21 @@ async function postsDe(idioma: Idioma): Promise<Post[]> {
   return [...conTraduccion, ...soloIngles];
 }
 
+// Los write-ups que se enseñan en cada idioma: la traducción si existe, si no la original en español,
+// y además los que solo existen en inglés (mismo criterio que postsDe)
+async function writeupsDe(idioma: Idioma): Promise<Writeup[]> {
+  const espanol = await writeups('es');
+  if (idioma === 'es') return espanol;
+  const ingles = await writeups('en');
+  const conTraduccion = espanol.map((o) => ingles.find((t) => slugWriteup(t) === slugWriteup(o)) ?? o);
+  const soloIngles = ingles.filter((t) => !espanol.some((o) => slugWriteup(o) === slugWriteup(t)));
+  return [...conTraduccion, ...soloIngles];
+}
+
 const masNueva = (a: Publicacion, b: Publicacion) => b.fecha.valueOf() - a.fecha.valueOf();
 
 export async function registro(idioma: Idioma = 'es'): Promise<Publicacion[]> {
-  const deWriteups = (await writeups()).map((w) => deWriteup(w, idioma));
+  const deWriteups = (await writeupsDe(idioma)).map((w) => deWriteup(w, idioma));
   const dePosts = (await postsDe(idioma)).map((p) => dePost(p));
   return [...deWriteups, ...dePosts].sort(masNueva);
 }
@@ -186,11 +208,12 @@ export interface Tema {
 
 export async function temas(idioma: Idioma = 'es'): Promise<Tema[]> {
   const lista = await postsDe(idioma);
-  const todosWriteups = await writeups();
+  const todosWriteups = await writeupsDe(idioma);
   return (Object.keys(AREAS) as string[])
     .filter((a) =>
       idioma === 'en'
-        ? lista.some((p) => p.data.area === a && idiomaPost(p) === 'en')
+        ? lista.some((p) => p.data.area === a && idiomaPost(p) === 'en') ||
+          todosWriteups.some((w) => w.data.area === a && idiomaWriteup(w) === 'en')
         : lista.some((p) => p.data.area === a) || todosWriteups.some((w) => w.data.area === a),
     )
     .map((a) => {
