@@ -351,9 +351,9 @@ Voleur is a good reminder that **a domain without NTLM is not a secure domain, j
 
 - **NTLM disabled ≠ blocked**: you work with tickets. `impacket-getTGT` + `KRB5CCNAME` + `-k`/`--use-kcache` on every tool, and keep the clock synced with the DC (`ntpdate`) to avoid `KRB_AP_ERR_SKEW`.
 - **Loot is not always a hash**: a password-protected Excel is opened with `office2john` + John, and that yields the first service accounts.
-- **WriteSPN = targeted Kerberoasting**: with write access to another account's SPN you make it *kerberoastable* without touching its password (`targetedKerberoast.py`) and crack its TGS offline.
-- **Restoring deleted objects is a vector**: being in a group with that right (`Restore_Users` → `Restore-ADObject`) lets you revive a deleted user; if you also have its old password, you get in without resetting anything.
-- **Offline DPAPI**: with a user's password you decrypt their *masterkey* (`impacket-dpapi masterkey`) and, with it, the Credential Manager blobs (`credential`) — that is how `jeremy.combs` showed up.
+- **WriteSPN = targeted Kerberoasting**: with write access to another account's SPN you make it *kerberoastable* without touching its password (`targetedKerberoast.py`) and crack its TGS offline. ↳ deep dive: [Targeted Kerberoasting (WriteSPN)](/en/blog/targeted-kerberoasting-writespn/).
+- **Restoring deleted objects is a vector**: being in a group with that right (`Restore_Users` → `Restore-ADObject`) lets you revive a deleted user; if you also have its old password, you get in without resetting anything. ↳ deep dive: [Restoring deleted AD objects](/en/blog/restaurar-objetos-borrados-ad/).
+- **Offline DPAPI**: with a user's password you decrypt their *masterkey* (`impacket-dpapi masterkey`) and, with it, the Credential Manager blobs (`credential`) — that is how `jeremy.combs` showed up. ↳ deep dive: [Offline DPAPI](/en/blog/dpapi-offline/).
 - **Chaining group memberships** (First → Second → Third-Line) was the thread to keep gaining access to new share folders.
 - **Backups are the DC on a plate**: a Linux VM with the C: drive mounted and an exposed SSH key led to `ntds.dit` + `SYSTEM`, and with `secretsdump … LOCAL` the whole database is decrypted **without touching the live DC**.
 - **Overpass-the-Hash, not Pass-the-Hash**: since NTLM is disabled, the Administrator NT hash is useless for a classic PtH; it is used to request a TGT (`getTGT -hashes`) and authenticate over Kerberos (`wmiexec -k`). The same gotcha from the start closes the box.
