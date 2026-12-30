@@ -33,12 +33,12 @@ La idea de explotación es que controlamos el valor que se inserta directamente 
 
 ```sql
 SELECT * FROM products
-WHERE category = 'INPUT_USUARIO' AND realised = 1
+WHERE category = 'INPUT_USUARIO' AND released = 1
 ```
 
-El objetivo del laboratorio es mostrar todos los productos, no solo los que pertenecen a una categoría concreta y tienen *realised = 1*.
+El objetivo del laboratorio es mostrar todos los productos, no solo los que pertenecen a una categoría concreta y tienen *released = 1*.
 
-Para entender cómo lograrlo, hay que tener en cuenta cómo se evalúa la cláusula *WHERE*: la base de datos revisa las filas una por una y comprueba si se cumple la condición. Por ejemplo, compara el campo *category* de cada fila con el valor indicado en el *WHERE*, si coinciden, esa comparación devuelve **TRUE**, y si no, **FALSE**. Además, también se comprueba que *realised = 1*. Cada condición se evalúa de forma atómica y después se aplica el operador **AND**, de modo que solo se devuelven las filas en las que ambas condiciones son **TRUE**.
+Para entender cómo lograrlo, hay que tener en cuenta cómo se evalúa la cláusula *WHERE*: la base de datos revisa las filas una por una y comprueba si se cumple la condición. Por ejemplo, compara el campo *category* de cada fila con el valor indicado en el *WHERE*, si coinciden, esa comparación devuelve **TRUE**, y si no, **FALSE**. Además, también se comprueba que *released = 1*. Cada condición se evalúa de forma atómica y después se aplica el operador **AND**, de modo que solo se devuelven las filas en las que ambas condiciones son **TRUE**.
 
 Como atacantes podemos inyectar contenido en la consulta. Por tanto, la pregunta es: ¿qué condición haría que el *WHERE* devolviera **TRUE** siempre, independientemente del valor de los campos? La respuesta es utilizar el operador **OR** junto con una condición que sea siempre verdadera. Así, aunque la comparación de *category* sea falsa, **FALSE OR TRUE** devuelve **TRUE**, y la fila se selecciona.
 
@@ -50,24 +50,24 @@ Una condición siempre verdadera puede ser, por ejemplo, **1=1**. Para que la in
 La consulta resultante quedaría así:
 ```sql
 SELECT * FROM products
-WHERE category = '' OR 1=1 -- -' AND realised = 1
+WHERE category = '' OR 1=1 -- -' AND released = 1
 ```
 
-De este modo, **OR 1=1** hace que la condición sea verdadera para todas las filas, y el comentario `-- -` elimina el resto de la consulta original, incluyendo el **AND realised = 1**. Por eso se devuelven todos los productos, incluso los que tienen *realised = 0*.
+De este modo, **OR 1=1** hace que la condición sea verdadera para todas las filas, y el comentario `-- -` elimina el resto de la consulta original, incluyendo el **AND released = 1**. Por eso se devuelven todos los productos, incluso los que tienen *released = 0*.
 
 Es importante destacar que comentar el resto de la consulta es necesario si queremos obtener todos los productos. Si no se comentara, la consulta quedaría como:
 
 ```sql
-WHERE category = '' OR 1=1 AND realised = 1
+WHERE category = '' OR 1=1 AND released = 1
 ```
 
 y, por la precedencia de operadores, se interpretaría como:
 
 ```sql
-category = '' OR (1=1 AND realised = 1)
+category = '' OR (1=1 AND released = 1)
 ```
 
-Por tanto, no devolvería necesariamente todos los productos, sino solo aquellos que cumplieran *realised = 1*. Al comentar el **AND realised = 1**, eliminamos esa restricción.
+Por tanto, no devolvería necesariamente todos los productos, sino solo aquellos que cumplieran *released = 1*. Al comentar el **AND released = 1**, eliminamos esa restricción.
 
 Por último, la sintaxis del comentario puede variar según el motor de base de datos. En **MySQL**, `-- -` funciona porque `--` requiere un espacio después, también puede usarse `#`. En otros motores suele bastar con `--` seguido de un espacio. Si el payload se envía por URL, además habría que codificar convenientemente espacios y comillas.
 
@@ -96,7 +96,7 @@ La respuesta es el HTML generado en el servidor tras recorrer los productos que 
 La respuesta del servidor es un **500 Internal Server Error**. Esto indica que se ha producido una excepción no controlada en el backend. Concretamente, el error proviene de la base de datos: al inyectar una comilla simple como canario, la consulta queda así:
 
 ```sql
-SELECT * FROM product WHERE category = ''' AND realised = 1
+SELECT * FROM product WHERE category = ''' AND released = 1
 ```
 
 Las tres comillas seguidas rompen la sintaxis: la primera abre el literal, la segunda lo cierra (cadena vacía) y la tercera abre un literal que nunca se cierra. El motor SQL no puede parsear la consulta, lanza un error y el backend, al no manejarlo, devuelve un 500.

@@ -24,6 +24,7 @@ npm run build   # lo mismo que hace GitHub antes de publicar
 | Colores y tipografía | `src/styles/global.css` |
 | Máquina que se recorre en 3D en la portada | `src/data/portada.ts` |
 | Pasos, salidas y red del ataque en directo | `src/data/directos.ts` |
+| Hechizos del blog en acción | `src/data/directos-blog.ts` |
 | Dibujos y entradas de cada técnica del mapa | `src/data/mapa.ts` |
 | Cartas de los write-ups | `src/data/cartas.ts` y `public/cartas/` |
 | Cartas de hechizo del blog | `src/data/hechizos.ts` y `public/hechizos/` |
@@ -57,6 +58,12 @@ mapa de la red va cayendo. `/writeups/voleur/#directo` lo abre directamente. Un 
 `src/data/directos.ts`, y ahí van sus nodos (qué son, dónde están y desde cuál se llega) y sus pasos. En cada comando, `ve` y
 `cae` dicen qué nodos se descubren y cuáles caen; los tiempos se calculan solos (`src/lib/directo.ts`). Las salidas son las de las
 capturas: lo tapado va como `█████` y, si no hay salida, no se pone. Con menos movimiento se pasa de paso en paso, sin reproducción.
+
+En las entradas del blog es «el hechizo en acción» (`/blog/nopac/#directo`): dura menos de un minuto y enseña una sola idea, por qué
+funciona la técnica. Está en `src/data/directos-blog.ts` y la entrada tiene que tener carta, porque al final se gira y muestra cómo se
+rompe. Además de `ve` y `cae`, un comando puede cambiar el nombre de un nodo (`nombra`), sacudirlo (`falla`), elegir a qué mira la
+cámara (`mira`), borrarlo (`quita`) o enseñar una consulta SQL en grande (`consulta`). Un nodo puede convertirse en otro al caer
+(`luego`) o salir de otro sitio (`parte`), y con `descubre` el mapa se enciende en blanco en lugar de caer en rojo.
 
 ## Cartas de los write-ups
 

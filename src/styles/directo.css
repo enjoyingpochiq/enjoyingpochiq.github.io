@@ -125,6 +125,7 @@ html.en-directo {
   margin-top: 0.6rem;
 }
 .directo-paso .directo-texto {
+  font-variant-ligatures: none; /* «--» es SQL, no una raya */
   min-height: 4.8em; /* tres líneas: el título no baila de un paso a otro */
 }
 .directo-final > .directo-botones {
@@ -355,5 +356,164 @@ html.en-directo {
   .directo-terminal {
     border-top: 0;
     border-left: 1px solid var(--color-linea);
+  }
+}
+
+/* Los hechizos del blog. Un nombre que cambia: el $ se cae */
+.directo-nodo .dolar {
+  display: inline-block;
+  color: #fff;
+}
+.directo-nodo.mirado {
+  max-width: 16rem;
+  font-size: 1.25rem;
+}
+.directo-via.caido {
+  color: var(--color-carmesi-claro);
+}
+/* El mapa que se descubre: se enciende en blanco */
+.descubre :is(.directo-nodo, .directo-via).caido,
+.descubre .directo-cuenta b {
+  color: #fff;
+}
+/* La carta sale al final, sobre el mapa, y se gira sola */
+.directo-carta {
+  grid-area: mapa;
+  place-self: start center;
+  z-index: 2;
+  margin-top: clamp(1rem, 6vh, 4rem);
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(3rem) scale(0.8);
+  transition: opacity 0.5s, transform 0.8s cubic-bezier(0.2, 0.9, 0.3, 1), visibility 0s 0.5s;
+}
+.directo-carta.sale {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition-delay: 0s;
+}
+.directo-carta .carta {
+  --w: min(21rem, 38vh, 34vw);
+  view-transition-name: none !important;
+}
+/* La consulta en grande */
+.directo-consulta {
+  position: absolute;
+  inset: 4.5rem 1.75rem auto;
+  z-index: 1;
+  transition: opacity 0.4s;
+}
+.directo-consulta.acabada {
+  opacity: 0;
+}
+.directo-consulta .sql {
+  font-family: var(--font-mono);
+  font-size: clamp(1.1rem, 1.9vw, 1.9rem);
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  color: var(--color-hielo);
+  text-shadow: 0 0 10px var(--escena-inicio), 0 0 4px var(--escena-inicio);
+}
+.sql-dato {
+  color: #fff;
+}
+.sql-codigo {
+  color: var(--color-carmesi-claro);
+  background-color: rgb(229 72 77 / 0.18);
+}
+.sql-despues {
+  transition: opacity 0.4s;
+}
+.comentada .sql-despues {
+  opacity: 0.45;
+  text-decoration: line-through;
+}
+.rota .sql-despues {
+  text-decoration: underline wavy var(--color-carmesi-claro);
+  text-underline-offset: 0.25em;
+}
+.directo-consulta .sql-lee {
+  width: fit-content;
+  margin-top: 0.75rem;
+  padding: 0.1rem 0.5rem;
+  margin-left: -0.5rem;
+  background-color: rgb(18 19 22 / 0.8);
+  border-radius: 6px;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.hecho .sql-lee {
+  opacity: 1;
+}
+.sql-lee b {
+  color: #fff;
+}
+.directo-consulta ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+.directo-consulta li {
+  padding: 0.2rem 0.65rem;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  color: #fff;
+  background-color: #6e1722;
+  border-radius: 6px;
+  opacity: 0;
+  transform: translateY(9rem) scale(0.5);
+}
+.directo-consulta li.sale {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.25s, transform 0.6s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+@media (max-width: 63.99rem) {
+  .directo-carta .carta {
+    --w: min(12rem, 24vh);
+  }
+  .directo-visor[open]:has(.directo-consulta, .directo-final:not([hidden]) ~ .directo-carta) {
+    grid-template-rows: minmax(0, 56fr) auto minmax(0, 24fr) auto;
+  }
+  .directo-nodo.mirado {
+    font-size: 1rem;
+  }
+  .directo-consulta {
+    inset: 2.75rem 1.25rem auto;
+  }
+  .directo-consulta .sql {
+    font-size: 1rem;
+  }
+  .directo-consulta :is(.sql-lee, ul) {
+    margin-top: 0.4rem;
+    font-size: 0.875rem;
+  }
+  .directo-consulta li {
+    font-size: 0.75rem;
+  }
+}
+/* Apaisado no caben ni la carta ni las filas: lo que dicen está en el texto del final y en la terminal */
+@media (max-width: 63.99rem) and (max-height: 32rem) and (orientation: landscape) {
+  .directo-visor[open]:has(.directo-consulta, .directo-final:not([hidden]) ~ .directo-carta) {
+    grid-template-rows: minmax(0, 1fr) auto auto;
+  }
+  .directo-carta,
+  .directo-consulta ul {
+    display: none;
+  }
+}
+/* En móviles bajos las filas taparían el dibujo: se leen en la terminal */
+@media (max-width: 63.99rem) and (max-height: 44rem) {
+  .directo-consulta ul {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .directo-carta,
+  .directo-consulta li.sale {
+    transition: none;
   }
 }

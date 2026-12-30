@@ -33,12 +33,12 @@ The idea behind the exploitation is that we control the value inserted directly 
 
 ```sql
 SELECT * FROM products
-WHERE category = 'USER_INPUT' AND realised = 1
+WHERE category = 'USER_INPUT' AND released = 1
 ```
 
-The goal of the lab is to show all the products, not just those that belong to a specific category and have *realised = 1*.
+The goal of the lab is to show all the products, not just those that belong to a specific category and have *released = 1*.
 
-To understand how to do it, we need to keep in mind how the *WHERE* clause is evaluated: the database goes through the rows one by one and checks whether the condition is met. For example, it compares the *category* field of each row with the value given in the *WHERE*; if they match, that comparison returns **TRUE**, and if not, **FALSE**. It also checks that *realised = 1*. Each condition is evaluated atomically and then the **AND** operator is applied, so only the rows where both conditions are **TRUE** are returned.
+To understand how to do it, we need to keep in mind how the *WHERE* clause is evaluated: the database goes through the rows one by one and checks whether the condition is met. For example, it compares the *category* field of each row with the value given in the *WHERE*; if they match, that comparison returns **TRUE**, and if not, **FALSE**. It also checks that *released = 1*. Each condition is evaluated atomically and then the **AND** operator is applied, so only the rows where both conditions are **TRUE** are returned.
 
 As attackers, we can inject content into the query. So the question is: what condition would make the *WHERE* always return **TRUE**, regardless of the field values? The answer is to use the **OR** operator together with a condition that is always true. That way, even if the *category* comparison is false, **FALSE OR TRUE** returns **TRUE** and the row is selected.
 
@@ -50,24 +50,24 @@ An always-true condition can be, for example, **1=1**. For the injection to be v
 The resulting query would look like this:
 ```sql
 SELECT * FROM products
-WHERE category = '' OR 1=1 -- -' AND realised = 1
+WHERE category = '' OR 1=1 -- -' AND released = 1
 ```
 
-This way, **OR 1=1** makes the condition true for every row, and the `-- -` comment removes the rest of the original query, including **AND realised = 1**. That is why all the products are returned, even those with *realised = 0*.
+This way, **OR 1=1** makes the condition true for every row, and the `-- -` comment removes the rest of the original query, including **AND released = 1**. That is why all the products are returned, even those with *released = 0*.
 
 It is important to note that commenting out the rest of the query is necessary if we want to get all the products. Without the comment, the query would be:
 
 ```sql
-WHERE category = '' OR 1=1 AND realised = 1
+WHERE category = '' OR 1=1 AND released = 1
 ```
 
 and, because of operator precedence, it would be interpreted as:
 
 ```sql
-category = '' OR (1=1 AND realised = 1)
+category = '' OR (1=1 AND released = 1)
 ```
 
-So it wouldn't necessarily return all the products, only those with *realised = 1*. By commenting out **AND realised = 1**, we remove that restriction.
+So it wouldn't necessarily return all the products, only those with *released = 1*. By commenting out **AND released = 1**, we remove that restriction.
 
 Finally, the comment syntax may vary depending on the database engine. In **MySQL**, `-- -` works because `--` requires a space after it; `#` can also be used. In other engines, `--` followed by a space is usually enough. If the payload is sent in the URL, spaces and quotes also have to be encoded properly.
 
@@ -96,7 +96,7 @@ The response is the HTML generated on the server after looping through the produ
 The server responds with a **500 Internal Server Error**. This indicates that an unhandled exception occurred in the backend. Specifically, the error comes from the database: when we inject a single quote as a canary, the query looks like this:
 
 ```sql
-SELECT * FROM product WHERE category = ''' AND realised = 1
+SELECT * FROM product WHERE category = ''' AND released = 1
 ```
 
 The three quotes in a row break the syntax: the first opens the literal, the second closes it (empty string) and the third opens a literal that is never closed. The SQL engine can't parse the query and throws an error, and the backend, which doesn't handle it, returns a 500.
