@@ -3,6 +3,7 @@
 // se usan y, al final, sus write-ups. Cada fase es un apartado con su id (#escalada-de-privilegios), que es
 // a donde lleva la fase que sale en cada entrada.
 import Base from '../layouts/Base.astro';
+import Titular from './Titular.astro';
 import Migas from './Migas.astro';
 import ListaPublicaciones from './ListaPublicaciones.astro';
 import { nombreArea, nombreFase, textosArea, urlTemas, type Tema, type Idioma } from '../lib/contenido';
@@ -36,11 +37,11 @@ const hayEspanol = en && apartados.some((a) => a.publicaciones.some((p) => p.idi
   idioma={idioma}
   alternativas={alternativas}
 >
-  <div class="mx-auto max-w-6xl px-5 pt-10 sm:px-8 sm:pt-14">
+  <div class="mx-auto max-w-7xl px-5 pt-10 sm:px-8 sm:pt-14">
     <Migas migas={[{ texto: t.temas, href: urlTemas(idioma) }]} actual={nombre} idioma={idioma} />
-    <header class="mt-6 max-w-3xl">
-      <h1 class="text-[clamp(2.5rem,6vw,4rem)] font-extrabold leading-none tracking-[-0.03em] text-white">{nombre}</h1>
-      <p class="mt-5 text-lg leading-relaxed text-tenue">{descripcion}</p>
+    <header class="mt-6">
+      <Titular titulo={nombre} />
+      <p class="mt-5 max-w-3xl text-lg leading-relaxed text-tenue">{descripcion}</p>
       {apartados.length > 1 && (
         <nav aria-label={t.apartados} class="mt-7">
           <ul class="flex flex-wrap gap-2">

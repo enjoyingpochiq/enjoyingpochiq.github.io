@@ -1,9 +1,10 @@
 ---
 // La lista de write-ups: /writeups/ y /en/writeups/. En inglés salen solo los traducidos.
 import Base from '../layouts/Base.astro';
+import Titular from './Titular.astro';
 import Icono from './Icono.astro';
 import Cadena from './Cadena.astro';
-import { writeups, DIFICULTADES, DIFICULTAD_EN, extracto, fecha, urlWriteup, cadena, type Idioma } from '../lib/contenido';
+import { writeups, DIFICULTADES, DIFICULTAD_EN, extracto, fecha, urlWriteup, palabraWriteup, cadena, type Idioma } from '../lib/contenido';
 
 interface Props {
   idioma?: Idioma;
@@ -49,10 +50,10 @@ const conFiltros = todos.length > 3;
 ---
 
 <Base titulo="Write-ups | Alejandro Hervás" imagen={en ? '/og/en/writeups.png' : '/og/writeups.png'} descripcion={t.descripcion} idioma={idioma} alternativas={{ es: '/writeups/', en: '/en/writeups/' }}>
-  <div class="mx-auto max-w-6xl px-5 pt-14 sm:px-8 sm:pt-20">
-    <header class="max-w-3xl">
-      <h1 class="text-[clamp(2.5rem,6vw,4rem)] font-extrabold leading-none tracking-[-0.03em] text-white">Write-ups</h1>
-      <p class="mt-5 text-lg leading-relaxed text-tenue">
+  <div class="mx-auto max-w-7xl px-5 pt-14 sm:px-8 sm:pt-20">
+    <header>
+      <Titular titulo="Write-ups" />
+      <p class="mt-5 max-w-3xl text-lg leading-relaxed text-tenue">
         {t.entradilla}
       </p>
       {en && (
@@ -69,7 +70,7 @@ const conFiltros = todos.length > 3;
           id="buscar"
           type="search"
           placeholder={t.ejemplo}
-          class="h-11 rounded-lg border border-linea bg-superficie px-4 text-texto placeholder:text-tenue/70 focus:border-carmesi-claro focus:outline-none"
+          class="h-11 rounded-lg border border-linea bg-superficie px-4 text-texto placeholder:text-tenue/70 focus:border-hielo focus:outline-none"
         />
         {[
           { id: 'plataforma', nombre: t.plataforma, opciones: plataformas.map((p) => [p, p]) },
@@ -78,7 +79,7 @@ const conFiltros = todos.length > 3;
         ].map((f) => (
           <>
             <label class="sr-only" for={f.id}>{f.nombre}</label>
-            <select id={f.id} data-filtro={f.id} class="h-11 rounded-lg border border-linea bg-superficie px-3 text-texto focus:border-carmesi-claro focus:outline-none">
+            <select id={f.id} data-filtro={f.id} class="h-11 rounded-lg border border-linea bg-superficie px-3 text-texto focus:border-hielo focus:outline-none">
               <option value="">{f.nombre}: {t.todas}</option>
               {f.opciones.map(([valor, texto]) => <option value={valor}>{texto}</option>)}
             </select>
@@ -90,36 +91,37 @@ const conFiltros = todos.length > 3;
     {todos.length === 0 ? (
       <p class="mt-12 text-tenue">{t.vacio}</p>
     ) : (
-      <ul class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3" id="lista">
+      <ul class="con-palabra mt-10 border-t border-linea" id="lista">
         {todos.map((w) => {
           const d = DIFICULTADES[w.data.dificultad];
           const windows = w.data.so.toLowerCase().includes('windows');
           return (
             <li
-              class="group relative flex flex-col gap-4 rounded-xl border border-linea bg-superficie p-6 hover:border-tenue/60"
+              class="group relative flex flex-col gap-4 border-b border-linea py-9"
+              data-w={palabraWriteup(w)}
               data-url={urlWriteup(w)}
               data-plataforma={w.data.plataforma}
               data-so={w.data.so}
               data-dificultad={w.data.dificultad}
               data-texto={[w.data.maquina, ...w.data.tags, ...w.data.cadena, extracto(w)].join(' ')}
             >
-              <div class="flex items-center justify-between gap-3 text-sm text-tenue">
+              <h2 class="text-[clamp(2rem,4.4vw,3.75rem)]">
+                <a href={urlWriteup(w)} class="after:absolute after:inset-0 group-hover:text-hielo">{w.data.maquina}</a>
+              </h2>
+              <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-tenue">
                 <span class="inline-flex items-center gap-1.5">
                   <Icono nombre={windows ? 'windows' : 'linux'} tam={15} />
                   {w.data.plataforma}, {w.data.so}
                 </span>
-                <span class={`rounded-md border px-2 py-0.5 font-semibold ${d.clase}`}>{nombreDificultad(w.data.dificultad)}</span>
+                <span class={`rounded-md border px-2 py-0.5 text-sm font-semibold ${d.clase}`}>{nombreDificultad(w.data.dificultad)}</span>
+                <time datetime={w.data.fecha.toISOString()}>{fecha(w.data.fecha, idioma)}</time>
               </div>
-              <h2 class="text-2xl font-bold tracking-tight text-texto">
-                <a href={urlWriteup(w)} class="after:absolute after:inset-0 group-hover:text-carmesi-claro">{w.data.maquina}</a>
-              </h2>
-              <p class="flex-1 text-tenue">{extracto(w, 150)}</p>
+              <p class="max-w-[62ch] text-tenue">{extracto(w, 150)}</p>
               {w.data.cadena.length > 0 ? (
-                <div class="border-t border-linea pt-4"><Cadena pasos={cadena(w)} compacta /></div>
+                <Cadena pasos={cadena(w)} compacta />
               ) : (
                 w.data.tags.length > 0 && <p class="text-sm text-tenue">{w.data.tags.slice(0, 3).join(', ')}</p>
               )}
-              <p class="text-sm text-tenue"><time datetime={w.data.fecha.toISOString()}>{fecha(w.data.fecha, idioma)}</time></p>
             </li>
           );
         })}

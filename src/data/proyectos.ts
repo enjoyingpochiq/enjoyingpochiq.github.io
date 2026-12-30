@@ -5,6 +5,8 @@ type Texto = { es: string; en: string };
 
 export interface Proyecto {
   nombre: string;
+  // La que escriben las partículas en la portada
+  palabra: string;
   url: string;
   destacado?: Texto;
   descripcion: Texto;
@@ -14,8 +16,9 @@ export interface Proyecto {
 export const proyectos: Proyecto[] = [
   {
     nombre: 'nmap-llm-assistant',
+    palabra: 'nmap',
     url: 'https://github.com/enjoyingpochiq/nmap-llm-assistant',
-    destacado: { es: 'TFG · nota 9,8', en: 'Final-year project · graded 9.8/10' },
+    destacado: { es: 'Es mi TFG, con un 9,8', en: 'My final-year project, graded 9.8/10' },
     descripcion: {
       es: 'Asistente que lanza escaneos de Nmap a partir de instrucciones en lenguaje natural, con un LLM en local que valida cada comando antes de ejecutarlo e interpreta los resultados.',
       en: 'Assistant that turns natural-language instructions into Nmap scans, with a local LLM that validates each command before running it and explains the results.',
@@ -24,6 +27,7 @@ export const proyectos: Proyecto[] = [
   },
   {
     nombre: 'DNSEnumerator',
+    palabra: 'DNS',
     url: 'https://github.com/enjoyingpochiq/DNSEnumerator',
     descripcion: {
       es: 'Herramienta para enumerar servidores DNS.',
@@ -33,6 +37,7 @@ export const proyectos: Proyecto[] = [
   },
   {
     nombre: 'pentesting',
+    palabra: 'root',
     url: 'https://github.com/enjoyingpochiq/pentesting',
     descripcion: {
       es: 'Mi ruta de aprendizaje: apuntes, write-ups y preparación de certificaciones.',

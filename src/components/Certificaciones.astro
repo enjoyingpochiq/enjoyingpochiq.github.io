@@ -1,16 +1,26 @@
 ---
 // Tus certificaciones, de src/data/certificaciones.ts: primero la que preparas, luego las que tienes y
-// al final las pendientes. Cabe en una columna estrecha (la portada la pone al lado de «Lo último»).
+// al final las pendientes. En la portada, en español y en inglés.
 import Icono from './Icono.astro';
 import { certificaciones } from '../data/certificaciones';
-import { posts, mismaCert } from '../lib/contenido';
+import { posts, mismaCert, type Idioma } from '../lib/contenido';
 
-const todos = await posts();
+interface Props {
+  idioma?: Idioma;
+}
+const { idioma = 'es' } = Astro.props;
+const en = idioma === 'en';
+const todos = await posts(idioma);
 const ESTADOS = {
-  'en-curso': { texto: 'En curso', clase: 'text-carmesi-claro', orden: 0 },
-  obtenida: { texto: 'Obtenida', clase: 'text-emerald-300', orden: 1 },
-  pendiente: { texto: 'Pendiente', clase: 'text-tenue', orden: 2 },
+  'en-curso': { texto: en ? 'In progress' : 'En curso', orden: 0 },
+  obtenida: { texto: en ? 'Earned' : 'Obtenida', orden: 1 },
+  pendiente: { texto: en ? 'Planned' : 'Pendiente', orden: 2 },
 } as const;
+const t = en
+  ? { de: 'by', en: 'in', modulos: (h: number, n: number) => `${h} of ${n} modules`, ver: 'See the modules', hecho: '(done)', falta: '(to do)', credencial: 'View credential',
+      apuntes: (n: number) => (n === 1 ? '1 post' : `${n} posts`), blog: '/en/blog/' }
+  : { de: 'de', en: 'en', modulos: (h: number, n: number) => `${h} de ${n} módulos`, ver: 'Ver los módulos', hecho: '(terminado)', falta: '(pendiente)', credencial: 'Ver la credencial',
+      apuntes: (n: number) => (n === 1 ? '1 apunte publicado' : `${n} apuntes publicados`), blog: '/blog/' };
 
 const filas = certificaciones
   .map((c, i) => {
@@ -20,62 +30,34 @@ const filas = certificaciones
     return { ...c, total, hechos, apuntes, i };
   })
   .sort((a, b) => ESTADOS[a.estado].orden - ESTADOS[b.estado].orden || a.i - b.i);
+const enlace = 'text-hielo underline decoration-1 underline-offset-4 hover:text-white';
 ---
 
-<ol class="border-t border-linea">
+<ol class="mt-6">
   {filas.map((c) => (
-    <li class="flex flex-col gap-3 border-b border-linea py-5">
-      <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h3 class="text-lg font-semibold text-texto">
-          {c.nombre} <span class="font-normal text-tenue">de {c.emisor}</span>
-        </h3>
-        <p class={`text-sm font-semibold ${ESTADOS[c.estado].clase}`}>
-          {ESTADOS[c.estado].texto}{c.año && <span class="font-normal text-tenue"> en {c.año}</span>}
-        </p>
-      </div>
-
+    <li class="entrada" data-w={c.total ? `${c.hechos}/${c.total}` : c.nombre.split(' ')[0]}>
+      <h3>{c.nombre}</h3>
+      <p class="mt-3 text-lg text-tenue">{ESTADOS[c.estado].texto}{c.año && ` ${t.en} ${c.año}`}, {t.de} {c.emisor}{c.total > 0 && `. ${t.modulos(c.hechos, c.total)}`}.</p>
       {c.total > 0 && (
-        <div>
-          <div class="flex items-center gap-3">
-            <div
-              class="h-2 flex-1 overflow-hidden rounded-full bg-superficie ring-1 ring-linea"
-              role="progressbar"
-              aria-label={`Módulos de ${c.nombre} terminados`}
-              aria-valuemin="0"
-              aria-valuemax={c.total}
-              aria-valuenow={c.hechos}
-            >
-              <div class="h-full rounded-full bg-carmesi" style={`width: ${(c.hechos / c.total) * 100}%`}></div>
-            </div>
-            <p class="shrink-0 text-sm tabular-nums text-tenue">{c.hechos} de {c.total} módulos</p>
-          </div>
-          <details class="mt-3">
-            <summary class="cursor-pointer text-sm text-tenue hover:text-texto">Ver los módulos</summary>
-            <ul class="mt-3 flex flex-col gap-1.5 text-sm">
-              {c.modulos!.map((m) => (
-                <li class={`flex items-start gap-2 ${m.hecho ? 'text-texto' : 'text-tenue'}`}>
-                  <span aria-hidden="true" class={m.hecho ? 'text-emerald-300' : 'text-tenue/60'}>{m.hecho ? '✓' : '○'}</span>
-                  <span>{m.nombre}<span class="sr-only">{m.hecho ? ' (terminado)' : ' (pendiente)'}</span></span>
-                </li>
-              ))}
-            </ul>
-          </details>
-        </div>
+        <details class="mt-3">
+          <summary class="cursor-pointer text-hielo hover:text-white">{t.ver}</summary>
+          <ul class="mt-3 grid gap-x-8 gap-y-1.5 sm:grid-cols-2">
+            {c.modulos!.map((m) => (
+              <li class={`flex items-start gap-2 ${m.hecho ? 'text-texto' : 'text-tenue'}`}>
+                <span aria-hidden="true">{m.hecho ? '✓' : '○'}</span>
+                <span>{m.nombre}<span class="sr-only"> {m.hecho ? t.hecho : t.falta}</span></span>
+              </li>
+            ))}
+          </ul>
+        </details>
       )}
-
       {(c.apuntes > 0 || c.credencial) && (
-        <div class="flex flex-wrap gap-x-5 gap-y-1 text-sm">
-          {c.apuntes > 0 && (
-            <a href={`/blog/?cert=${c.id}`} class="text-carmesi-claro underline decoration-1 underline-offset-4 hover:text-white">
-              {c.apuntes === 1 ? '1 apunte publicado' : `${c.apuntes} apuntes publicados`}
-            </a>
-          )}
+        <p class="mt-3 flex flex-wrap gap-x-5 gap-y-1">
+          {c.apuntes > 0 && <a href={`${t.blog}?cert=${c.id}`} class={enlace}>{t.apuntes(c.apuntes)}</a>}
           {c.credencial && (
-            <a href={c.credencial} rel="noopener" class="inline-flex items-center gap-1.5 text-carmesi-claro underline decoration-1 underline-offset-4 hover:text-white">
-              Ver la credencial <Icono nombre="externo" tam={14} />
-            </a>
+            <a href={c.credencial} rel="noopener" class={`inline-flex items-center gap-1.5 ${enlace}`}>{t.credencial} <Icono nombre="externo" tam={14} /></a>
           )}
-        </div>
+        </p>
       )}
     </li>
   ))}

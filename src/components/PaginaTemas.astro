@@ -1,8 +1,9 @@
 ---
 // /temas/: una tarjeta por área con lo que hay en cada una, ordenado por fase
 import Base from '../layouts/Base.astro';
+import Titular from './Titular.astro';
 import Migas from './Migas.astro';
-import { nombreArea, nombreFase, textosArea, urlArea, type Tema, type Idioma } from '../lib/contenido';
+import { PALABRAS_AREA, nombreArea, nombreFase, textosArea, urlArea, type Tema, type Idioma } from '../lib/contenido';
 import { perfil } from '../data/perfil';
 
 interface Props {
@@ -45,25 +46,25 @@ const resumen = (tm: Tema) => [
   alternativas={alternativas}
 >
   <Migas migas={[]} actual={t.titulo} idioma={idioma} visibles={false} />
-  <div class="mx-auto max-w-6xl px-5 pt-14 sm:px-8 sm:pt-20">
-    <header class="max-w-3xl">
-      <h1 class="text-[clamp(2.5rem,6vw,4rem)] font-extrabold leading-none tracking-[-0.03em] text-white">{t.titulo}</h1>
-      <p class="mt-5 text-lg leading-relaxed text-tenue">{t.entradilla}</p>
+  <div class="mx-auto max-w-7xl px-5 pt-14 sm:px-8 sm:pt-20">
+    <header>
+      <Titular titulo={t.titulo} />
+      <p class="mt-5 max-w-3xl text-lg leading-relaxed text-tenue">{t.entradilla}</p>
     </header>
 
     {temas.length === 0 ? (
       <p class="mt-12 text-tenue">{t.vacio}</p>
     ) : (
-      <ul class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <ul class="con-palabra mt-10 border-t border-linea">
         {temas.map((tm) => (
-          <li class="group relative flex flex-col gap-4 rounded-xl border border-linea bg-superficie p-6 hover:border-tenue/60">
-            <h2 class="text-2xl font-bold tracking-tight text-texto">
-              <a href={urlArea(tm.area, idioma)} class="after:absolute after:inset-0 group-hover:text-carmesi-claro">
+          <li class="group relative flex flex-col gap-4 border-b border-linea py-9" data-w={PALABRAS_AREA[tm.area] ?? nombreArea(tm.area, idioma)}>
+            <h2 class="text-[clamp(2rem,4.4vw,3.75rem)]">
+              <a href={urlArea(tm.area, idioma)} class="after:absolute after:inset-0 group-hover:text-hielo">
                 {nombreArea(tm.area, idioma)}
               </a>
             </h2>
-            <p class="flex-1 text-tenue">{textosArea(tm.area, idioma).descripcion}</p>
-            <ul class="flex flex-wrap gap-x-4 gap-y-1 border-t border-linea pt-4 text-sm text-tenue">
+            <p class="max-w-[62ch] text-tenue">{textosArea(tm.area, idioma).descripcion}</p>
+            <ul class="flex flex-wrap gap-x-4 gap-y-1 text-tenue">
               {resumen(tm).map((r) => (
                 <li>{r.texto} <span class="font-mono text-xs">{r.n}</span></li>
               ))}

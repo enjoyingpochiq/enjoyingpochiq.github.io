@@ -120,6 +120,21 @@ export const urlWriteup = (w: Writeup) =>
   idiomaWriteup(w) === 'en' ? `/en/writeups/${slugWriteup(w)}/` : `/writeups/${w.id}/`;
 export const urlPost = (p: Post) => (idiomaPost(p) === 'en' ? `/en/blog/${slugPost(p)}/` : `/blog/${p.id}/`);
 
+// La palabra que escriben las partículas al lado de cada publicación (src/scripts/escena.ts): corta y técnica.
+// En una entrada, el nombre de la técnica si es corto, la etiqueta que sale en su título o la primera que quepa
+export const PALABRAS_AREA: Record<string, string> = { 'active-directory': 'AD', infraestructura: 'Infra' };
+const CABE = 13;
+export function palabraPost(p: Post) {
+  const titulo = p.data.titulo.toLowerCase();
+  const inicio = p.data.titulo.split(/[:(]/)[0].trim();
+  const areas = Object.values(AREAS).flatMap((a) => [a.es, a.en]);
+  const etiquetas = p.data.tags.filter((e) => e.length <= CABE && !areas.includes(e));
+  if (inicio.length <= 10) return inicio;
+  return etiquetas.find((e) => titulo.includes(e.toLowerCase())) ?? etiquetas[0] ?? (p.data.area ? (PALABRAS_AREA[p.data.area] ?? nombreArea(p.data.area)) : 'Blog');
+}
+// En un write-up, el último paso de su cadena que quepa
+export const palabraWriteup = (w: Writeup) => w.data.cadena.findLast((paso) => paso.length <= CABE) ?? w.data.maquina;
+
 // Todo lo publicado junto, de lo más nuevo a lo más antiguo: es «Lo último» de la portada y el RSS
 export interface Publicacion {
   titulo: string;
@@ -128,6 +143,7 @@ export interface Publicacion {
   tipo: string;
   resumen: string;
   detalle?: string;
+  palabra: string;
   cadena?: string[];
   idioma: Idioma;
   area?: string;
@@ -144,6 +160,7 @@ const deWriteup = (w: Writeup, idioma: Idioma = 'es'): Publicacion => ({
   resumen: extracto(w),
   detalle: `${w.data.plataforma}, ${idioma === 'en' ? DIFICULTAD_EN[w.data.dificultad] : DIFICULTADES[w.data.dificultad].nombre.toLowerCase()}`,
   cadena: cadena(w),
+  palabra: palabraWriteup(w),
   idioma: idiomaWriteup(w),
   area: w.data.area,
 });
@@ -158,7 +175,8 @@ const dePost = (p: Post, conArea = true): Publicacion => {
     fecha: p.data.fecha,
     tipo: (idioma === 'en' ? TIPOS_EN : TIPOS)[p.data.tipo].una,
     resumen: extracto(p),
-    detalle: [area, p.data.certificacion].filter(Boolean).join(' · ') || undefined,
+    detalle: [area, p.data.certificacion].filter(Boolean).join(', ') || undefined,
+    palabra: palabraPost(p),
     idioma,
     area: p.data.area,
     fase: p.data.fase,

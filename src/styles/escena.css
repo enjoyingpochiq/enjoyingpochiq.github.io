@@ -1,0 +1,241 @@
+/* La escena 3D (src/scripts/escena.ts) y la maquetación de la portada.
+   Todo se ve también sin ella: .tres-d la pone public/preparar.js solo si el navegador puede y no se ha pedido
+   menos movimiento, y .escena-lista llega cuando las partículas ya se dibujan. */
+#escena {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100lvh;
+  display: none;
+}
+.tres-d #escena {
+  display: block;
+}
+
+/* Título en partículas: el texto de verdad ocupa la misma caja y se funde cuando llega la escena */
+.titular {
+  display: flex;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+.titular :is(h1, p) {
+  font-size: clamp(3rem, 11vw, 9rem);
+  line-height: 0.96;
+  letter-spacing: -0.04em;
+  transition: opacity 0.6s;
+}
+.tres-d .titular {
+  height: clamp(9rem, 34svh, 20rem);
+}
+.escena-lista .titular :is(h1, p) {
+  opacity: 0;
+}
+/* Una palabra de adorno al lado de un título que ya se lee */
+.adorno {
+  display: none;
+}
+.tres-d .adorno {
+  display: block;
+  height: 8rem;
+}
+
+/* ── Portada ── */
+.portada .titular :is(h1, p) {
+  width: 100%;
+  font-size: clamp(3rem, 12vw, 11rem);
+}
+.portada .margen {
+  padding-inline: clamp(1.25rem, 4vw, 4rem);
+}
+.tres-d .portada #inicio {
+  position: relative;
+  height: 120svh;
+  margin-top: -4rem;
+}
+.tres-d .portada #inicio .titular {
+  position: absolute;
+  inset: 11svh 4vw auto;
+  height: 58svh;
+  text-align: center;
+}
+.portada .intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1.25rem 3rem;
+  padding-block: 2rem;
+}
+.tres-d .portada .intro {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 20svh;
+  padding-block: 0 2rem;
+}
+.pista {
+  display: none;
+}
+.tres-d .pista {
+  display: block;
+}
+.pasos > li {
+  padding-block: 2rem;
+}
+.pasos h3 {
+  font-size: clamp(2.1rem, 5vw, 4.75rem);
+}
+.pasos p {
+  margin-block: 1.1rem 1.25rem;
+  max-width: 30em;
+  font-size: 1.2rem;
+}
+.pasos code {
+  display: block;
+  min-height: 3em;
+  font-size: 1rem;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.tres-d .pasos code::after {
+  content: '';
+  display: inline-block;
+  width: 0.6em;
+  height: 1.1em;
+  margin-left: 0.15em;
+  vertical-align: -0.2em;
+  background: currentColor;
+}
+.tres-d #cadena {
+  height: 1000svh;
+}
+.tres-d .fijo {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  pointer-events: none;
+}
+.tres-d .pasos {
+  height: 100%;
+}
+.tres-d .pasos > li {
+  position: absolute;
+  left: 0;
+  bottom: 7svh;
+  width: min(50vw, 760px);
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.tres-d .pasos > li.activo {
+  visibility: visible;
+  opacity: 1;
+}
+.portada #final {
+  padding-block: 3rem;
+}
+.tres-d .portada #final {
+  display: flex;
+  align-items: end;
+  height: 190svh;
+  padding-block: 0;
+}
+.tres-d .portada #final > div {
+  position: sticky;
+  bottom: 7svh;
+}
+
+/* Listas grandes de la portada: la entrada que tienes delante se enciende y su palabra sale a la derecha */
+.bloque {
+  padding-block: 4rem;
+}
+.tres-d .bloque {
+  padding-block: 18svh 4svh;
+}
+.bloque > h2 {
+  font-size: 1.6rem;
+}
+.entrada {
+  position: relative;
+  display: block;
+  padding-block: 2rem;
+}
+.entrada h3 {
+  font-size: clamp(1.75rem, 3.6vw, 3.4rem);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.tres-d .entrada {
+  width: min(50vw, 760px);
+  padding-block: 4svh;
+  opacity: 0.55;
+  transition: opacity 0.3s, transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.tres-d .entrada:is(.activo, :hover, :focus-within) {
+  opacity: 1;
+}
+.tres-d .entrada.activo {
+  transform: translateX(16px);
+}
+
+/* Listas de las demás páginas: a la derecha queda sitio para la palabra */
+@media (min-width: 64rem) {
+  .tres-d .con-palabra {
+    width: 56%;
+  }
+  .tres-d .con-palabra > li {
+    transition: opacity 0.3s;
+  }
+}
+
+@media (max-width: 47.49rem) {
+  .tres-d .titular {
+    height: 9rem;
+  }
+  .tres-d .pasos > li {
+    bottom: 4svh;
+    width: 100%;
+  }
+  .pasos p {
+    margin-block: 0.75rem;
+    font-size: 1.1rem;
+  }
+  .pasos code {
+    font-size: 0.875rem;
+  }
+  .tres-d .bloque {
+    padding-block: 6svh 2svh;
+  }
+  .tres-d .entrada {
+    width: 100%;
+    padding-block: 42svh 0;
+  }
+  .tres-d .entrada.activo {
+    transform: none;
+  }
+  /* Sitio para la palabra del pie, que en el móvil sale encima */
+  .tres-d body:has(.portada) .pie {
+    margin-top: 45svh;
+  }
+}
+
+/* Artículos: el título se lee y, al lado, su técnica en partículas */
+.con-adorno {
+  display: flex;
+  flex-direction: column-reverse;
+}
+@media (min-width: 64rem) {
+  .tres-d .con-adorno {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 36%;
+    align-items: center;
+    gap: 3rem;
+  }
+  .tres-d .adorno {
+    height: 13rem;
+  }
+}
+.escena-lista .pie [data-w] {
+  position: relative;
+}

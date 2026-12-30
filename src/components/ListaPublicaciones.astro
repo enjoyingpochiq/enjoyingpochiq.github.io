@@ -15,11 +15,11 @@ const { publicaciones, vacio = 'Todavía no hay nada publicado.', idioma = 'es' 
 {publicaciones.length === 0 ? (
   <p class="border-t border-linea py-6 text-tenue">{vacio}</p>
 ) : (
-  <ol class="border-t border-linea">
+  <ol class="con-palabra border-t border-linea">
     {publicaciones.map((p) => {
       const otroIdioma = p.idioma !== idioma;
       return (
-        <li class="group relative grid gap-x-8 gap-y-1 border-b border-linea py-5 sm:grid-cols-[8.5rem_1fr]">
+        <li data-w={p.palabra} class="group relative grid gap-x-8 gap-y-1 border-b border-linea py-5 sm:grid-cols-[8.5rem_1fr]">
           <div class="flex gap-3 text-sm text-tenue sm:flex-col sm:gap-0.5">
             <time datetime={p.fecha.toISOString()} class="tabular-nums">{fecha(p.fecha, idioma)}</time>
             <span>{p.tipo}{p.detalle && <span class="sm:block"><span class="sm:hidden">, </span>{p.detalle}</span>}</span>
@@ -30,7 +30,7 @@ const { publicaciones, vacio = 'Todavía no hay nada publicado.', idioma = 'es' 
                 href={p.url}
                 hreflang={otroIdioma ? p.idioma : undefined}
                 lang={otroIdioma ? p.idioma : undefined}
-                class="after:absolute after:inset-0 group-hover:text-carmesi-claro"
+                class="after:absolute after:inset-0 group-hover:text-hielo"
               >
                 {p.titulo}
               </a>
