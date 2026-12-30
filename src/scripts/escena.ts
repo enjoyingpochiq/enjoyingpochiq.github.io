@@ -5,6 +5,7 @@
 //  - #pasos > li     el recorrido de la portada: cada paso con su data-objeto, su <h3> y su <code>;
 //  - #final          la palabra del final del recorrido (data-palabra);
 //  - [data-w]        entradas de una lista: la que está delante (o bajo el ratón) escribe su palabra a la derecha;
+//                    si está vacío, no escribe ninguna;
 //  - [data-lectura]  un artículo: sin partículas detrás del texto, y el fondo va de --escena-inicio a --escena-despues.
 // El buscador cambia la palabra del título con data-consulta en esa misma caja.
 import { puntosDe } from './objetos';
@@ -368,7 +369,7 @@ function iniciar(lienzo: HTMLCanvasElement, gl: WebGLRenderingContext) {
       el = conPalabras() ? elegido() : null;
       q = SALTOS + 1;
       if (el?.dataset.w) cambiar('lista', el.dataset.w);
-      else if (modo !== 'lista' || !conPalabras()) cambiar('nada');
+      else if (el || modo !== 'lista' || !conPalabras()) cambiar('nada');
     }
     if (el !== marcado) {
       marcado?.classList.remove('activo');

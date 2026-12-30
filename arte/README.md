@@ -1,7 +1,7 @@
 # Las ilustraciones de las cartas
 
 Cada una es una escena 3D escrita en Python y dibujada con Blender, sin abrirlo: `voleur.py`, `forest.py` y
-`administrator.py`. Lo común (materiales, el encapuchado, la niebla, la cámara) está en `comun.py`. La web no necesita nada
+`administrator.py` para los write-ups, y `ejpt.py`, `cpts.py`, `bscp.py` y `sellada.py` para las certificaciones. Lo común (materiales, el encapuchado, la niebla, la cámara) está en `comun.py`. La web no necesita nada
 de esta carpeta para construirse.
 
 ```bash
@@ -19,6 +19,10 @@ El encapuchado va en su propia imagen (`figura.webp`) para que se mueva por dela
 
 Con las dos imágenes en `public/cartas/<write-up>/`, su entrada en `src/data/cartas.ts` y la web construida,
 `node arte/compartir.mjs <write-up>` hace la imagen que se ve al compartir el enlace.
+
+Las de las certificaciones van en `public/certificaciones/<id>/` y no tienen imagen para compartir. En `sellada.py`, que vale
+para cualquiera que esté pendiente, lo que se mueve por delante son las cadenas y el sello: su recorte es `.1,.9,.36,.86`, y
+en `componer.py`, `.1 .86`.
 
 ## Los hechizos del blog
 

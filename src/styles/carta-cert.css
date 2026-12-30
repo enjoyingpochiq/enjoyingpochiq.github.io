@@ -1,0 +1,136 @@
+/* El acabado de las cartas de certificaciones, sobre carta.css */
+
+/* Los colores de la lámina: apagados, para que sobre el grafito parezca metal y no un arcoíris */
+.carta.cert {
+  --lamina: #6fb9c4, #7f8cd0, #b07cc0, #cf7c84, #cfb283, #86b99a, #6fb9c4;
+}
+.carta.cert .nivel {
+  line-height: 1.25;
+  gap: 0;
+}
+.carta.cert .nivel > span {
+  font-weight: 400;
+  color: #d5d9e2;
+}
+
+/* Obtenida: la lámina cubre la ilustración y se mueve al contrario que la carta */
+.carta .lamina,
+.carta .lamina i {
+  position: absolute;
+  inset: 0;
+}
+.carta .lamina {
+  overflow: hidden;
+  mix-blend-mode: color-dodge;
+  opacity: calc(.16 + var(--luz)*.36);
+}
+.carta .lamina i {
+  inset: -60%;
+  background: repeating-linear-gradient(118deg, var(--lamina) 34%);
+  transform: translate(calc((50 - var(--mx))*.45%), calc((50 - var(--my))*.3%));
+}
+/* El grabado: rombos, como los de la dificultad, que solo se ven donde da la luz */
+.carta .lamina::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: conic-gradient(from 45deg, #000 25%, #0000 0 50%, #000 0 75%, #0000 0) 0 0/calc(var(--u)*1.8) calc(var(--u)*1.8);
+  opacity: .3;
+}
+.carta.holo .foil {
+  mix-blend-mode: screen;
+  opacity: calc(.1 + var(--luz)*.3);
+  background: linear-gradient(118deg, var(--lamina)) calc(var(--mx)*1%) calc(var(--my)*1%)/300% 300%;
+  -webkit-mask: radial-gradient(circle at calc(var(--mx)*1%) calc(var(--my)*1%), #000, #0004 38%, #0000 66%);
+  mask: radial-gradient(circle at calc(var(--mx)*1%) calc(var(--my)*1%), #000, #0004 38%, #0000 66%);
+}
+.carta.holo .sombra {
+  background: linear-gradient(118deg, #35707a, #55509a 35%, #8a3f7a 60%, #7a2a34);
+}
+.carta.holo .golpe svg {
+  stroke: #c9d6f2;
+}
+.carta.holo .dorso {
+  background: linear-gradient(118deg, #7fd6e01f, #8fa0f529 30%, #d58be624 55%, #f3cf8a1f 80%), radial-gradient(ellipse at 50% 0, #2a2d3a, #121316 65%);
+}
+.carta.holo .dorso .ojo {
+  fill: #c9d6f2;
+}
+
+/* El marco holográfico: entero si la tienes y, si la preparas, el tramo que llevas (--p), desde arriba */
+@supports (mask-composite: exclude) {
+  .carta.cert .marco::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: calc(var(--u)*2.5);
+    /* Los tramos oscuros entre color y color son los que lo hacen parecer metal */
+    background: conic-gradient(from calc(var(--mx)*3.6deg), #8fdbe6, #35424d, #97a5ee, #dfe4ee, #7a5f9a, #cf93dc, #4a3440, #ef9a9d, #ecd3a0, #4d4636, #a5dcb6, #dfe9ee, #8fdbe6);
+    mask: conic-gradient(#000 calc(var(--p)*1%), #0000 0), linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: intersect, exclude;
+    opacity: calc(.7 + var(--luz)*.3);
+  }
+}
+
+/* Dorso: los módulos, encendidos los terminados, y en hueco los pasos que faltan */
+.carta .sellos {
+  display: grid;
+  grid-template-columns: repeat(14, 1fr);
+  gap: calc(var(--u)*2.6) 0;
+  margin-top: calc(var(--u)*5);
+}
+.carta .sellos i {
+  width: calc(var(--u)*2.8);
+  height: calc(var(--u)*2.8);
+  rotate: 45deg;
+  border: calc(var(--u)*.35) solid #8b909b;
+}
+.carta .sellos .si {
+  background: #e5484d;
+  border-color: #ff8c8f;
+  box-shadow: 0 0 calc(var(--u)*2) #e5484d;
+}
+.carta .pasos-carta:not(.listo) .paso::before,
+.carta.cert:not(.holo) .paso:last-child::before {
+  background: #121316;
+  box-shadow: inset 0 0 0 calc(var(--u)*.35) #c3c8d2;
+}
+.carta.cert:not(.holo) .paso:last-child {
+  color: #c3c8d2;
+}
+.carta.holo .paso::before {
+  background: #c9d6f2;
+  box-shadow: 0 0 calc(var(--u)*2) #8fa0f5;
+}
+.carta.holo .paso:not(:last-child)::after {
+  background: #c9d6f280;
+}
+.carta.holo .paso:last-child {
+  color: #fff;
+}
+
+/* En la portada: las que tienes, en grande con sus datos al lado; debajo, las demás */
+.cert-obtenidas > li {
+  display: grid;
+  gap: 2.5rem 5rem;
+  justify-items: center;
+}
+.cert-obtenidas > li + li {
+  margin-top: 5rem;
+}
+.cert-obtenidas .carta {
+  --w: min(25rem, 82vw);
+}
+.cert-obtenidas .datos-cert {
+  width: 100%;
+}
+@media (min-width: 56rem) {
+  .cert-obtenidas > li {
+    grid-template-columns: auto minmax(0, 34rem);
+    justify-content: start;
+    align-items: center;
+    padding-left: 1rem;
+  }
+}
