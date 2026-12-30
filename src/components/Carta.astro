@@ -1,6 +1,6 @@
 ---
 // La carta coleccionable de un write-up. Se inclina con el puntero o el dedo y se gira al pulsarla
-// (src/scripts/carta.ts). Todo lo que dice está también en el texto de la página.
+// (src/scripts/carta.ts); en la lista de write-ups, con «url», lleva a la página. Todo lo que dice está también en el texto de la página.
 import { cadena, idiomaWriteup, nombreArea, slugWriteup, DIFICULTADES, DIFICULTAD_EN, type Writeup } from '../lib/contenido';
 import { cartas } from '../data/cartas';
 import { omitir } from '../data/mapa';
@@ -8,8 +8,9 @@ import '../styles/carta.css';
 
 interface Props {
   w: Writeup;
+  url?: string;
 }
-const { w } = Astro.props;
+const { w, url } = Astro.props;
 const idioma = idiomaWriteup(w);
 const en = idioma === 'en';
 const slug = slugWriteup(w);
@@ -20,9 +21,16 @@ const dificultad = en ? DIFICULTAD_EN[w.data.dificultad].replace(/^./, (c) => c.
 // Sin lo que va entre paréntesis ni el punto de partida, como en el mapa de técnicas
 const pasos = cadena(w).filter((p) => !omitir.includes(p)).map((p) => p.replace(/\s*\([^)]*\)/g, ''));
 const final = pasos.at(-1);
-const etiqueta = en
-  ? `${w.data.maquina} card: ${datos?.escena.en}. Press to turn it over`
-  : `Carta de ${w.data.maquina}: ${datos?.escena.es}. Pulsa para darle la vuelta`;
+const Caja = url ? 'a' : 'button';
+const atributos = url
+  ? { href: url, draggable: 'false', 'aria-label': `${w.data.maquina}, ${en ? `${w.data.plataforma} write-up` : `write-up de ${w.data.plataforma}`}` }
+  : {
+      type: 'button' as const,
+      'aria-pressed': 'false' as const,
+      'aria-label': en
+        ? `${w.data.maquina} card: ${datos?.escena.en}. Press to turn it over`
+        : `Carta de ${w.data.maquina}: ${datos?.escena.es}. Pulsa para darle la vuelta`,
+    };
 const ICONOS = {
   diana: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
   usuario: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.5-7 8-7s8 2.500 8 7M12 14v7M9 18l3 3 3-3"/>',
@@ -34,9 +42,9 @@ const ICONOS = {
 ---
 
 {datos && (
-  <div class="carta" data-carta={slug} data-frase={datos.frase[idioma]}>
+  <div class="carta" data-carta={slug} data-frase={datos.frase[idioma]} style={`view-transition-name: carta-${slug}`}>
     <span class="sombra"></span>
-    <button class="giro" type="button" aria-pressed="false" aria-label={etiqueta}>
+    <Caja class="giro" {...atributos}>
       <span class="cara frente">
         <img class="capa fondo" src={`/cartas/${slug}/fondo.webp`} width="1008" height="1408" alt="" draggable="false" />
         <span class="latido"></span>
@@ -64,7 +72,7 @@ const ICONOS = {
         <span class="marco"></span>
         <span class="brillo"></span>
       </span>
-      <span class="cara dorso">
+      {!url && <span class="cara dorso">
         <svg class="ojo" viewBox="0 0 100 108"><path d="M50 8a27 27 0 0 0-14.500 49.800L25 100h50L64.500 57.800A27 27 0 0 0 50 8z" /></svg>
         <span class="camino">
           <strong>{en ? `The path to ${final}` : `El camino hasta ${final}`}</strong>
@@ -72,8 +80,8 @@ const ICONOS = {
         </span>
         <span class="marco"></span>
         <span class="brillo"></span>
-      </span>
-    </button>
+      </span>}
+    </Caja>
   </div>
 )}
 

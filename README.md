@@ -47,8 +47,8 @@ y, después, el número de partículas.
 
 ## Cartas de los write-ups
 
-Cada write-up que esté en `src/data/cartas.ts` lleva su carta al lado del título (`src/components/Carta.astro`), y es lo que se
-ve al compartir el enlace. La dificultad y los pasos salen de la cabecera del write-up. Si cambias algo que salga en la carta,
+Cada write-up que esté en `src/data/cartas.ts` lleva su carta en la lista y al lado del título (`src/components/Carta.astro`), y es
+lo que se ve al compartir el enlace. La dificultad y los pasos salen de la cabecera del write-up. Si cambias algo que salga en la carta,
 repite la imagen para compartir con `node arte/compartir.mjs`. Un write-up sin carta se publica igual, con la imagen de
 siempre. Cómo se hacen las ilustraciones: `arte/README.md`.
 
