@@ -35,10 +35,11 @@ const tx = en
       soloCert: 'Only the notes for the',
       verTodo: 'See all',
       buscar: 'Search the blog',
-      ejemplo: 'Search by title, tag or topic',
+      ejemplo: 'Search the full text of the posts',
       vacio: 'There are no posts in English yet.',
       borrador: '(draft)',
-      sinResultados: 'Nothing matches that search.',
+      sinResultados: 'Nothing in the blog matches that search.',
+      enTodo: 'Search the whole site',
     }
   : {
       descripcion: 'Técnicas, investigaciones y apuntes de seguridad ofensiva, y cómo preparo cada certificación.',
@@ -49,10 +50,11 @@ const tx = en
       soloCert: 'Solo los apuntes de la',
       verTodo: 'Ver todo',
       buscar: 'Buscar en el blog',
-      ejemplo: 'Busca por título, etiqueta o tema',
+      ejemplo: 'Busca en el texto de todas las entradas',
       vacio: 'Todavía no hay nada publicado en el blog.',
       borrador: '(borrador)',
-      sinResultados: 'Nada coincide con esa búsqueda.',
+      sinResultados: 'Nada coincide con esa búsqueda en el blog.',
+      enTodo: 'Buscar en toda la web',
     };
 
 const todos = await posts(idioma);
@@ -119,6 +121,7 @@ const certDe = (p: (typeof todos)[number]) =>
             <li
               class="group relative grid gap-x-8 gap-y-1 border-b border-linea py-5 sm:grid-cols-[8.5rem_1fr]"
               data-tipo={p.data.tipo}
+              data-url={urlPost(p)}
               data-cert={cert?.id ?? ''}
               data-texto={[
                 p.data.titulo,
@@ -126,7 +129,7 @@ const certDe = (p: (typeof todos)[number]) =>
                 p.data.area ? nombreArea(p.data.area, idioma) : '',
                 p.data.fase ? nombreFase(p.data.fase, idioma) : '',
                 extracto(p),
-              ].join(' ').toLowerCase()}
+              ].join(' ')}
             >
               <div class="flex gap-3 text-sm text-tenue sm:flex-col sm:gap-0.5">
                 <time datetime={p.data.fecha.toISOString()}>{fecha(p.data.fecha, idioma)}</time>
@@ -144,12 +147,15 @@ const certDe = (p: (typeof todos)[number]) =>
         })}
       </ol>
     )}
-    <p id="sin-resultados" class="mt-8 hidden text-tenue">{tx.sinResultados}</p>
+    <p id="sin-resultados" class="mt-8 hidden text-tenue">
+      {tx.sinResultados} <a href={en ? '/en/search/' : '/buscar/'} id="buscar-en-todo" class="text-texto underline decoration-carmesi decoration-2 underline-offset-4 hover:text-white">{tx.enTodo}</a>
+    </p>
   </div>
 </Base>
 
 <script>
   import { certificaciones } from '../data/certificaciones';
+  import { contiene, urlsCon } from '../scripts/buscador';
 
   const botones = [...document.querySelectorAll<HTMLButtonElement>('button[data-tipo]')];
   const buscar = document.querySelector<HTMLInputElement>('#buscar');
@@ -165,18 +171,27 @@ const certDe = (p: (typeof todos)[number]) =>
     document.querySelector('#filtro-cert')?.classList.remove('hidden');
   }
 
-  function filtrar() {
-    const texto = (buscar?.value ?? '').trim().toLowerCase();
+  const idioma = document.documentElement.lang === 'en' ? 'en' : 'es';
+  const enTodo = document.querySelector<HTMLAnchorElement>('#buscar-en-todo');
+  let turno = 0;
+
+  async function filtrar() {
+    const texto = (buscar?.value ?? '').trim();
+    const mio = ++turno;
+    // Las entradas que lo llevan en cualquier parte del texto; si no se puede saber, vale el título y el resumen
+    const urls = texto ? await urlsCon(texto, idioma) : null;
+    if (mio !== turno) return;
     let visibles = 0;
     for (const f of filas) {
       const ok =
         (!tipo || f.dataset.tipo === tipo) &&
         (!cert || f.dataset.cert === cert) &&
-        (!texto || (f.dataset.texto ?? '').includes(texto));
+        (!texto || (urls ? urls.has(f.dataset.url ?? '') : contiene(f.dataset.texto ?? '', texto)));
       f.hidden = !ok;
       if (ok) visibles++;
     }
     for (const b of botones) b.setAttribute('aria-pressed', String(b.dataset.tipo === tipo));
+    if (enTodo) enTodo.search = texto ? `?q=${encodeURIComponent(texto)}` : '';
     sinResultados?.classList.toggle('hidden', visibles > 0 || filas.length === 0);
   }
 
