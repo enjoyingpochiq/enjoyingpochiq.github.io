@@ -19,7 +19,7 @@ export function abrir(caja: HTMLElement) {
 }
 
 function preparar(caja: HTMLElement) {
-  const { duracion, entradas, nodos, pasos } = JSON.parse(caja.dataset.directo!) as LineaTiempo;
+  const { duracion, entradas, nodos, pasos, miradas } = JSON.parse(caja.dataset.directo!) as LineaTiempo;
   const $ = <T extends HTMLElement>(s: string) => caja.querySelector<T>(s)!;
   const visor = $<HTMLDialogElement>('dialog');
   const mapa = $('.directo-mapa');
@@ -32,6 +32,9 @@ function preparar(caja: HTMLElement) {
   const panelFinal = $('.directo-final');
   const relojAhora = $('.directo-reloj span');
   const boton = $('.directo-velocidad');
+  // Solo en los hechizos del blog
+  const carta = caja.querySelector<HTMLElement>('.directo-carta');
+  const consulta = caja.querySelector<HTMLElement>('.directo-consulta');
   const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
   visor.classList.toggle('sin-reproduccion', quieto);
   const FIN = pasos.at(-1)!.fin;
@@ -95,6 +98,38 @@ function preparar(caja: HTMLElement) {
     if (cambio && pegada) terminal.scrollTop = terminal.scrollHeight;
   }
 
+  // ── La consulta SQL en grande ───────────────────────────────────────────────
+  const conConsulta = entradas.filter((e) => e.consulta);
+  let consultaPuesta = '';
+  function pintarConsulta() {
+    if (!consulta) return;
+    const e = conConsulta.findLast((e) => ahora >= e.ini) ?? conConsulta[0], q = e.consulta!;
+    const letras = Math.floor(entre((ahora - e.ini) / e.dura) * q.entra.length), hecho = ahora >= q.efecto_en;
+    // Las filas salen de una en una
+    const filas = hecho ? Math.min(q.filas?.length ?? 0, Math.floor((ahora - q.efecto_en) / 0.16)) : 0;
+    const clave = [conConsulta.indexOf(e), letras, hecho, filas, ahora > FIN].join();
+    if (clave === consultaPuesta) return;
+    consultaPuesta = clave;
+    const pieza = (s: string) => consulta.querySelector<HTMLElement>(s)!;
+    // Hasta la comilla es un dato; desde la comilla, ya es parte de la consulta
+    const entra = q.entra.slice(0, letras), comilla = entra.indexOf("'"), corte = comilla < 0 ? entra.length : comilla;
+    pieza('.sql-antes').textContent = q.antes;
+    pieza('.sql-dato').textContent = entra.slice(0, corte);
+    pieza('.sql-codigo').textContent = entra.slice(corte);
+    pieza('.sql-despues').textContent = q.despues;
+    consulta.classList.toggle('rota', hecho && q.efecto === 'rompe');
+    consulta.classList.toggle('comentada', q.efecto === 'comenta' && letras === q.entra.length);
+    consulta.classList.toggle('hecho', hecho);
+    consulta.classList.toggle('acabada', ahora > FIN);
+    if (hecho) pieza('.sql-lee b').textContent = q.lee;
+    const lista = pieza('ul');
+    if (lista.dataset.de !== String(e.ini)) {
+      lista.dataset.de = String(e.ini);
+      lista.replaceChildren(...(q.filas ?? []).map((f) => crear('', f, 'li')));
+    }
+    [...lista.children].forEach((li, i) => li.classList.toggle('sale', i < filas));
+  }
+
   // ── El paso, la cuenta y la barra ───────────────────────────────────────────
   let barraPuesta = -1, pasoPuesto = -2, segundo = -1, caidosAntes = -1;
   const pasoDe = (t: number) => Math.max(0, pasos.findLastIndex((p) => t >= p.ini));
@@ -129,9 +164,44 @@ function preparar(caja: HTMLElement) {
     }
   }
 
+  // Al acabar sale la carta y se gira sola: en el dorso está cómo se rompe el hechizo
+  let girada = false;
+  function pintarCarta() {
+    if (!carta) return;
+    const desde = ahora - FIN;
+    carta.classList.toggle('sale', desde > (quieto ? 0 : 1.5));
+    const dorso = desde > (quieto ? 0 : 3.2);
+    if (dorso === girada) return;
+    girada = dorso;
+    const giro = carta.querySelector<HTMLElement>('.giro')!;
+    if ((giro.getAttribute('aria-pressed') === 'true') !== dorso) giro.click();
+  }
+
   // ── La red ──────────────────────────────────────────────────────────────────
   const etiquetas = [...caja.querySelectorAll<HTMLElement>('.directo-nodo')];
   const vias = [...caja.querySelectorAll<HTMLElement>('.directo-via')];
+  // Un nodo que cambia de nombre: pierde el $ y se recompone letra a letra
+  const SIGNOS = '#%&/=?*+01$';
+  const nombresPuestos = nodos.map((n) => n.nombre);
+  function pintarNombre(i: number) {
+    const n = nodos[i], c = n.nombres.findLastIndex((x) => ahora >= x.t);
+    const nombre = c < 0 ? n.nombre : n.nombres[c].nombre;
+    const k = c < 0 || quieto ? 1 : entre((ahora - n.nombres[c].t) / 1.8);
+    const antes = c > 0 ? n.nombres[c - 1].nombre : n.nombre;
+    const pierde = antes.endsWith('$') && !nombre.endsWith('$'), corte = pierde ? 0.45 : 0;
+    const el = etiquetas[i];
+    if (k < corte) {
+      const dolar = crear('dolar', '$', 'b'), f = k / corte;
+      dolar.style.transform = `translate(${(f * 14).toFixed(1)}px, ${(f * f * 60).toFixed(1)}px) rotate(${(f * 110).toFixed(0)}deg)`;
+      dolar.style.opacity = String(1 - f ** 3);
+      el.replaceChildren(antes.slice(0, -1), dolar);
+      nombresPuestos[i] = '';
+      return;
+    }
+    const f = (k - corte) / (1 - corte);
+    const texto = [...nombre].map((l, j) => (k >= 1 || j < f * nombre.length ? l : SIGNOS[(j * 7 + Math.floor(k * 40)) % SIGNOS.length])).join('');
+    if (texto !== nombresPuestos[i]) el.textContent = nombresPuestos[i] = texto;
+  }
   const azar = Math.random, tau = Math.PI * 2;
   const FOV = Math.tan((20 * Math.PI) / 180);
   const PASO_X = 4.1, PASO_Y = 3.5;
@@ -146,7 +216,8 @@ function preparar(caja: HTMLElement) {
     const c = control(t);
     return pos[t.de].map((v, i) => v * (1 - k) ** 2 + 2 * c[i] * k * (1 - k) + pos[t.a][i] * k * k) as V3;
   };
-  const lados = (indices: number[]) => {
+  const lados = (todos: number[]) => {
+    const indices = todos.filter((i) => i >= 0);
     const xs = indices.map((i) => pos[i][0]), ys = indices.map((i) => pos[i][1]);
     const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
     return { x: (x0 + x1) / 2, y: (y0 + y1) / 2, w: x1 - x0, h: y1 - y0 };
@@ -280,7 +351,9 @@ function preparar(caja: HTMLElement) {
     return (t: number) => {
       nodos.forEach((n, i) => {
         const cae = n.cae >= 0 ? ahora - n.cae : -1;
-        E.set([n.ve < 0 ? 0 : entre((ahora - n.ve) / 0.9), entre(cae / 0.35), cae < 0 ? -1 : quieto ? 99 : cae, i === 0 ? 1 : 0], i * 4);
+        // También estalla al sacudirse y al cambiar de nombre, sin volver a caer
+        const ultima = Math.max(-1, ...[n.cae, ...n.golpes, ...n.nombres.map((x) => x.t)].filter((x) => x >= 0 && x <= ahora));
+        E.set([n.ve < 0 ? 0 : entre((ahora - n.ve) / 0.9), entre(cae / 0.35), ultima < 0 ? -1 : quieto ? 99 : ahora - ultima, n.desde < 0 && n.cae < 0 ? 1 : 0], i * 4);
       });
       tramos.forEach((k, i) => {
         // El frente sale un segundo antes de que caiga el nodo
@@ -318,18 +391,22 @@ function preparar(caja: HTMLElement) {
     // El texto del paso o del final, sin el degradado que lleva encima
     const texto = (panelFinal.hidden ? panelPaso : panelFinal).offsetHeight - 70;
     const debajo = getComputedStyle(visor).getPropertyValue('--texto-encima').trim() === '1' ? entre(texto / alto, 0.04, 0.5) : 0.04;
-    libre.y = 1 - debajo - 0.08;
-    libre.sube = debajo - 0.08;
+    const arriba = consulta ? 0.36 : 0.08;
+    libre.y = 1 - debajo - arriba;
+    libre.sube = debajo - arriba;
   }
+  const miradaDe = () => miradas.find((m) => ahora >= m.ini && ahora < m.fin)?.nodos;
   function objetivo() {
     let caja = TODO, margen = 2.4;
     if (ahora > 0.9 && ahora < FIN) {
       const orden = nodos.map((n, i) => ({ i, ...n })).filter((n) => n.cae >= 0).sort((a, b) => a.cae - b.cae);
       const n = (quieto ? orden.findLast((n) => ahora >= n.cae) : orden.find((n) => ahora < n.cae + 1.5)) ?? orden.at(quieto ? 0 : -1)!;
-      caja = lados([n.i, n.desde]);
-      margen = 3;
+      const mirada = miradaDe();
+      caja = lados(mirada ?? [n.i, n.desde]);
+      // Al comparar dos, que quepan también sus nombres
+      margen = mirada && mirada.length > 1 ? 4.8 : 3;
     }
-    const h = Math.max(caja.h + margen * 1.6, 6.4) / libre.y, w = Math.max(caja.w + margen * 1.7, 8.5);
+    const h = Math.max(caja.h + margen * 1.6, consulta ? 4.2 : 6.4) / libre.y, w = Math.max(caja.w + margen * 1.7, consulta ? 5.5 : 8.5);
     const lejos = Math.max(h / 2 / FOV, (w / 2 / FOV) * (alto / ancho)) + 1;
     // El texto tapa la parte de abajo: el centro de lo que se mira sube
     return [caja.x, caja.y - libre.sube * FOV * lejos, lejos];
@@ -342,10 +419,13 @@ function preparar(caja: HTMLElement) {
     return [ancho / 2 + x * e, alto / 2 - y * e, e];
   };
   function pintarEtiquetas() {
+    const comparados = miradaDe();
     nodos.forEach((n, i) => {
       const [x, y, e] = proyectar(pos[i]), el = etiquetas[i];
       el.style.transform = `translate(${x.toFixed(1)}px, ${(y + e * 1.05).toFixed(1)}px) translate(-50%, 0)`;
       el.classList.toggle('visto', n.ve >= 0 && ahora >= n.ve);
+      el.classList.toggle('mirado', comparados?.length === 2 && comparados.includes(i));
+      if (n.nombres.length) pintarNombre(i);
     });
     mapa.classList.toggle('lejos', alto / 2 / FOV / cam[2] < 32);
     // De lejos, lo que dice cada tramo no cabe
@@ -418,6 +498,8 @@ function preparar(caja: HTMLElement) {
     }
     pintarTerminal();
     pintarPanel();
+    pintarConsulta();
+    pintarCarta();
     const k = quieto || !colocada ? 1 : 1 - Math.exp(-dt * 2.6);
     colocada = true;
     objetivo().forEach((v, i) => (cam[i] += (v - cam[i]) * k));

@@ -1,25 +1,33 @@
 ---
 // El ataque en directo de un write-up: un botón que abre la reproducción a pantalla completa. Los pasos están en
 // src/data/directos.ts y el reproductor, en src/scripts/directo.ts, que solo se descarga al abrirlo.
+// En una entrada del blog es «el hechizo en acción» (src/data/directos-blog.ts): más corto y, al final, su carta (slot
+// «carta») se gira y enseña cómo se rompe.
 import { directos } from '../data/directos';
+import { directosBlog } from '../data/directos-blog';
+import { hechizos } from '../data/hechizos';
 import { lineaTiempo, reloj } from '../lib/directo';
-import { idiomaWriteup, slugWriteup, type Writeup } from '../lib/contenido';
+import { idiomaPost, idiomaWriteup, slugPost, slugWriteup, type Post, type Writeup } from '../lib/contenido';
 import '../styles/directo.css';
 
 interface Props {
-  w: Writeup;
+  // Uno de los dos
+  w?: Writeup;
+  p?: Post;
 }
-const { w } = Astro.props;
-const idioma = idiomaWriteup(w);
-const slug = slugWriteup(w);
-const datos = directos[slug];
-const linea = datos && lineaTiempo(datos, idioma, slug);
-const total = datos ? Object.keys(datos.nodos).length - 1 : 0;
+const { w, p } = Astro.props;
+const idioma = p ? idiomaPost(p) : idiomaWriteup(w!);
+const slug = p ? slugPost(p) : slugWriteup(w!);
+const datos = (p ? directosBlog : directos)[slug];
+const linea = datos && lineaTiempo(datos, idioma, slug, p ? 8 : 4);
+const maquina = w?.data.maquina;
+const hayConsulta = linea?.entradas.some((e) => e.consulta);
+const total = linea ? linea.nodos.filter((n) => n.cae >= 0).length : 0;
 const t = idioma === 'en'
   ? {
       abrir: 'Watch the attack live',
       detalle: datos?.soloComandos ? 'with the commands from the write-up' : 'with the real terminal output',
-      titulo: `Live attack on ${w.data.maquina}`,
+      titulo: `Live attack on ${maquina}`,
       cerrar: 'Close',
       anterior: 'Previous step',
       siguiente: 'Next step',
@@ -33,14 +41,14 @@ const t = idioma === 'en'
       terminal: 'Terminal',
       aviso: 'This write-up includes the commands but not their output.',
       final: datos?.final.en,
-      resumen: `${w.data.maquina} fell in ${datos?.pasos.length} steps, from the first credentials to the whole domain.`,
+      resumen: `${maquina} fell in ${datos?.pasos.length} steps, from the first credentials to the whole domain.`,
       repetir: 'Watch again',
       leer: 'Read the write-up',
     }
   : {
       abrir: 'Ver el ataque en directo',
       detalle: datos?.soloComandos ? 'con los comandos del write-up' : 'con las salidas reales de la terminal',
-      titulo: `Ataque en directo a ${w.data.maquina}`,
+      titulo: `Ataque en directo a ${maquina}`,
       cerrar: 'Cerrar',
       anterior: 'Paso anterior',
       siguiente: 'Paso siguiente',
@@ -54,11 +62,16 @@ const t = idioma === 'en'
       terminal: 'Terminal',
       aviso: 'Este write-up recoge los comandos, pero no su salida.',
       final: datos?.final.es,
-      resumen: `${w.data.maquina} cayó en ${datos?.pasos.length} pasos, de las primeras credenciales al dominio entero.`,
+      resumen: `${maquina} cayó en ${datos?.pasos.length} pasos, de las primeras credenciales al dominio entero.`,
       repetir: 'Verlo otra vez',
       leer: 'Leer el write-up',
     };
-if (datos?.soloComandos) t.resumen = idioma === 'en' ? `${w.data.maquina} fell in ${datos.pasos.length} steps.` : `${w.data.maquina} cayó en ${datos.pasos.length} pasos.`;
+if (p && datos) {
+  const { nombre, defensa } = hechizos[slug];
+  Object.assign(t, idioma === 'en'
+    ? { abrir: 'Watch the spell in action', detalle: 'with real output from the lab', titulo: `${nombre.en} in action`, momento: 'Moment of the spell', caidos: 'Gained', rompe: 'How it is broken', resumen: defensa.en, leer: 'Read the post' }
+    : { abrir: 'Ver el hechizo en acción', detalle: 'con las salidas reales del laboratorio', titulo: `${nombre.es} en acción`, momento: 'Momento del hechizo', caidos: 'Conseguido', rompe: 'Cómo se rompe', resumen: defensa.es, leer: 'Leer la entrada' });
+} else if (datos?.soloComandos) t.resumen = idioma === 'en' ? `${maquina} fell in ${datos.pasos.length} steps.` : `${maquina} cayó en ${datos.pasos.length} pasos.`;
 ---
 
 {linea && (
@@ -77,6 +90,13 @@ if (datos?.soloComandos) t.resumen = idioma === 'en' ? `${w.data.maquina} fell i
           {linea.nodos.map((n) => n.desde >= 0 && <span class="directo-via">{n.via}</span>)}
           {linea.nodos.map((n) => <span class="directo-nodo">{n.nombre}</span>)}
         </div>
+        {hayConsulta && (
+          <div class="directo-consulta">
+            <p class="sql"><span class="sql-antes"></span><span class="sql-dato"></span><span class="sql-codigo"></span><span class="sql-despues"></span></p>
+            <p class="sql-lee">{idioma === 'en' ? 'The database reads: ' : 'La base de datos entiende: '}<b></b></p>
+            <ul></ul>
+          </div>
+        )}
         <p class="directo-cuenta">{t.caidos} <b>0</b> <span>{`${t.de} ${total}`}</span></p>
       </div>
       <div class="directo-paso" aria-live="polite">
@@ -86,12 +106,13 @@ if (datos?.soloComandos) t.resumen = idioma === 'en' ? `${w.data.maquina} fell i
       </div>
       <div class="directo-final" hidden>
         <h2>{t.final}</h2>
-        <p>{t.resumen}</p>
+        <p>{'rompe' in t && <strong class="block">{t.rompe}</strong>}{t.resumen}</p>
         <p class="directo-botones">
           <button type="button" class="boton directo-repetir">{t.repetir}</button>
           <button type="button" class="boton-linea directo-leer">{t.leer}</button>
         </p>
       </div>
+      {p && <div class="directo-carta"><slot name="carta" /></div>}
       <div class="directo-terminal" role="region" aria-label={t.terminal} tabindex="0">
         {datos.soloComandos && <p class="directo-aviso">{t.aviso}</p>}
       </div>

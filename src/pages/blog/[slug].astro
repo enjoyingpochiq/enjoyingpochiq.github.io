@@ -2,9 +2,11 @@
 import { render } from 'astro:content';
 import Lectura from '../../layouts/Lectura.astro';
 import Hechizo from '../../components/Hechizo.astro';
+import Directo from '../../components/Directo.astro';
 import Proximamente from '../../components/Proximamente.astro';
 import { posts, TIPOS, minutos, extracto, traduccion, urlPost, palabraPost, nombreArea, nombreFase, urlArea, urlFase, urlTemas } from '../../lib/contenido';
 import { hechizos } from '../../data/hechizos';
+import { directosBlog } from '../../data/directos-blog';
 import { certificaciones } from '../../data/certificaciones';
 import { mismaCert } from '../../lib/contenido';
 
@@ -58,6 +60,7 @@ const ruta = area ? [{ texto: 'Temas', href: urlTemas() }, { texto: nombreArea(a
     )}
   </Fragment>
   {conCarta && <Hechizo slot="carta" p={p} />}
+  {p.id in directosBlog && <Directo slot="cabecera" p={p}><Hechizo slot="carta" p={p} /></Directo>}
   <Content />
   {p.data.proximamente.length > 0 && (
     <Proximamente slot="despues" partes={p.data.proximamente} publicadas={p.data.publicadas} />
