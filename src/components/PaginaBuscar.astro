@@ -3,13 +3,15 @@
 // compartir y el botón de volver funciona.
 import Base from '../layouts/Base.astro';
 import Titular from './Titular.astro';
-import type { Idioma } from '../lib/contenido';
+import { registro, type Idioma } from '../lib/contenido';
 
 interface Props {
   idioma?: Idioma;
 }
 const { idioma = 'es' } = Astro.props;
 const en = idioma === 'en';
+// El aviso de «ES» solo sale si queda algo sin traducir
+const hayEspanol = en && (await registro('en')).some((p) => p.idioma === 'es');
 const t = en
   ? {
       titulo: 'Search',
@@ -41,7 +43,7 @@ const t = en
     <header>
       <Titular titulo={t.titulo} />
       <p class="mt-5 max-w-3xl text-lg leading-relaxed text-tenue">{t.descripcion}</p>
-      {t.aviso && <p class="mt-3 text-sm text-tenue">{t.aviso}</p>}
+      {hayEspanol && <p class="mt-3 text-sm text-tenue">{t.aviso}</p>}
     </header>
 
     <form class="mt-10" role="search" id="formulario">

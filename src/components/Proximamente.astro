@@ -107,7 +107,7 @@ const unidades = ['dias', 'horas', 'minutos', 'segundos'].map((id, i) => ({ id, 
     {t.avisa}{' '}
     <a href={perfil.linkedin} class="text-texto underline decoration-carmesi decoration-2 underline-offset-4 hover:text-white">LinkedIn</a>
     {' '}{t.o}{' '}
-    <a href="/rss.xml" class="text-texto underline decoration-carmesi decoration-2 underline-offset-4 hover:text-white">RSS</a>.
+    <a href={en ? '/en/rss.xml' : '/rss.xml'} class="text-texto underline decoration-carmesi decoration-2 underline-offset-4 hover:text-white">RSS</a>.
   </p>
 </aside>
 

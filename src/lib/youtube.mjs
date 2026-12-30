@@ -21,7 +21,7 @@ const TEXTOS = {
     aviso: 'Clicking loads it from YouTube: Google will receive your IP address and may store data in your browser.',
     ver: 'Watch on YouTube',
     privacidad: 'Privacy',
-    enlacePrivacidad: '/privacidad/#in-english',
+    enlacePrivacidad: '/en/privacy/#videos',
     video: 'YouTube video',
     lista: 'YouTube playlist',
   },

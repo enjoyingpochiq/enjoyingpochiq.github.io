@@ -4,6 +4,8 @@ import Base from '../layouts/Base.astro';
 import Titular from './Titular.astro';
 import {
   posts,
+  postsDe,
+  idiomaPost,
   temas,
   TIPOS,
   TIPOS_EN,
@@ -26,6 +28,8 @@ interface Props {
 
 const { idioma = 'es' } = Astro.props;
 const en = idioma === 'en';
+// El enlace a las que solo están en español sale solo si queda alguna sin traducir
+const faltan = en && (await postsDe('en')).some((p) => idiomaPost(p) === 'es');
 const nombresTipo = en ? TIPOS_EN : TIPOS;
 const tx = en
   ? {
@@ -84,7 +88,7 @@ const certDe = (p: (typeof todos)[number]) =>
           ))}
         </p>
       )}
-      {en && (
+      {faltan && (
         <p class="mt-4 text-tenue">
           These are the ones translated into English. <a href="/blog/" hreflang="es" class="text-texto underline decoration-linea decoration-1 underline-offset-4 hover:decoration-carmesi">See the whole blog in Spanish</a>.
         </p>

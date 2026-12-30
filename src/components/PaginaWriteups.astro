@@ -4,7 +4,7 @@ import Base from '../layouts/Base.astro';
 import Titular from './Titular.astro';
 import Icono from './Icono.astro';
 import Cadena from './Cadena.astro';
-import { writeups, DIFICULTADES, DIFICULTAD_EN, extracto, fecha, urlWriteup, palabraWriteup, cadena, type Idioma } from '../lib/contenido';
+import { writeups, writeupsDe, idiomaWriteup, DIFICULTADES, DIFICULTAD_EN, extracto, fecha, urlWriteup, palabraWriteup, cadena, type Idioma } from '../lib/contenido';
 
 interface Props {
   idioma?: Idioma;
@@ -41,6 +41,8 @@ const nombreDificultad = (d: keyof typeof DIFICULTADES) =>
   en ? DIFICULTAD_EN[d].replace(/^./, (c) => c.toUpperCase()) : DIFICULTADES[d].nombre;
 
 const todos = await writeups(idioma);
+// El enlace a los que solo están en español sale solo si queda alguno sin traducir
+const faltan = en && (await writeupsDe('en')).some((w) => idiomaWriteup(w) === 'es');
 const plataformas = [...new Set(todos.map((w) => w.data.plataforma))].sort();
 const sistemas = [...new Set(todos.map((w) => w.data.so))].sort();
 const dificultades = (Object.keys(DIFICULTADES) as (keyof typeof DIFICULTADES)[]).filter((d) =>
@@ -57,7 +59,7 @@ const conFiltros = todos.length > 3;
         {t.entradilla}
       </p>
       <p class="mt-6"><a href={en ? '/en/map/' : '/mapa/'} class="boton-linea">{en ? 'See where they cross on the map' : 'Ver en el mapa dónde se cruzan'}</a></p>
-      {en && (
+      {faltan && (
         <p class="mt-4 text-tenue">
           These are the ones translated into English. <a href="/writeups/" hreflang="es" class="text-texto underline decoration-linea decoration-1 underline-offset-4 hover:decoration-carmesi">See all of them in Spanish</a>.
         </p>

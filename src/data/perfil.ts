@@ -12,6 +12,8 @@ export const perfil = {
   // Lo que sale en Google y al compartir un enlace en LinkedIn
   descripcion:
     'Alejandro Hervás Vogt, pentester en EY (Málaga). Write-ups, técnicas y apuntes de seguridad ofensiva: web, APIs y Active Directory.',
+  descripcionEn:
+    'Alejandro Hervás Vogt, penetration tester at EY (Málaga, Spain). Write-ups, techniques and notes on offensive security: web, APIs and Active Directory.',
 };
 
 // Las herramientas que más usas y para qué («usoEn» es lo que sale en la página en inglés)

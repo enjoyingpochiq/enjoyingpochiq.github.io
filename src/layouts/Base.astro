@@ -20,11 +20,11 @@ interface Props {
 
 const {
   titulo,
-  descripcion = perfil.descripcion,
   imagen = '/og/inicio.png',
   articulo,
   idioma = 'es',
   alternativas,
+  descripcion = idioma === 'en' ? perfil.descripcionEn : perfil.descripcion,
 } = Astro.props;
 const canonica = new URL(Astro.url.pathname, Astro.site);
 const imagenUrl = new URL(imagen, Astro.site);
@@ -51,7 +51,7 @@ const imagenUrl = new URL(imagen, Astro.site);
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    <link rel="alternate" type="application/rss+xml" title={`Publicaciones de ${perfil.nombreCorto}`} href="/rss.xml" />
+    <link rel="alternate" type="application/rss+xml" title={idioma === 'en' ? `Posts by ${perfil.nombreCorto}` : `Publicaciones de ${perfil.nombreCorto}`} href={idioma === 'en' ? '/en/rss.xml' : '/rss.xml'} />
     <meta name="theme-color" content="#121316" />
     <!-- Las partículas no empiezan hasta tener esta letra: se pide cuanto antes -->
     <link rel="preload" href={letraTitulares} as="font" type="font/woff2" crossorigin />

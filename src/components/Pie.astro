@@ -14,12 +14,14 @@ const textos = {
     palabra: 'Hola',
     texto: 'Si quieres comentar algo de lo que publico o proponerme algo, escríbeme.',
     privacidad: { href: '/privacidad/', texto: 'Privacidad' },
+    rss: '/rss.xml',
   },
   en: {
     titulo: 'Get in touch',
     palabra: 'Hello',
     texto: 'If you want to talk about something I have published or have a proposal, drop me a line.',
-    privacidad: { href: '/privacidad/#in-english', texto: 'Privacy' },
+    privacidad: { href: '/en/privacy/', texto: 'Privacy' },
+    rss: '/en/rss.xml',
   },
 }[idioma];
 ---
@@ -49,7 +51,7 @@ const textos = {
         </a>
       </li>
       <li>
-        <a href="/rss.xml" class="inline-flex items-center gap-2 hover:text-texto">
+        <a href={textos.rss} class="inline-flex items-center gap-2 hover:text-texto">
           <Icono nombre="rss" /> RSS
         </a>
       </li>

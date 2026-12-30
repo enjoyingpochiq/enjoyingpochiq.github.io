@@ -17,7 +17,7 @@ const en = idioma === 'en';
 const t = en
   ? {
       titulo: `${perfil.nombre}, Penetration Tester at EY`,
-      descripcion: 'Alejandro Hervás Vogt, penetration tester at EY (Málaga, Spain). Write-ups, techniques and notes on offensive security: web, APIs and Active Directory.',
+      descripcion: undefined,
       intro: 'Penetration tester at EY. I test web applications and infrastructure, and here I publish what I learn on my own.',
       pista: 'Scroll down to break into the domain. Click anywhere to shake it.',
       cadena: `Attack chain of ${recorrido.maquina}`,
@@ -64,6 +64,8 @@ const t = en
       id: { certs: 'certificaciones', proyectos: 'proyectos', sobre: 'sobre-mi' },
     };
 const ultimas = (await registro(idioma)).slice(0, 6);
+// El aviso de «ES» solo sale si alguna de esas entradas no está traducida
+const hayEspanol = en && ultimas.some((p) => p.idioma === 'es');
 const deIdioma = (await writeups(idioma)).find((w) => slugWriteup(w) === recorrido.writeup);
 const maquina = deIdioma ?? (await writeups('es')).find((w) => slugWriteup(w) === recorrido.writeup);
 if (!maquina) throw new Error(`src/data/portada.ts: no existe el write-up «${recorrido.writeup}»`);
@@ -106,7 +108,7 @@ const enlace = 'underline decoration-1 underline-offset-4 hover:text-white';
 
     <section class="bloque margen" aria-labelledby="lo-ultimo">
       <h2 id="lo-ultimo">{t.ultimo}</h2>
-      {t.aviso && <p class="mt-2 text-tenue">{t.aviso}</p>}
+      {hayEspanol && <p class="mt-2 text-tenue">{t.aviso}</p>}
       <ol class="mt-6">
         {ultimas.map((p) => (
           <li class="entrada" data-w={p.palabra}>

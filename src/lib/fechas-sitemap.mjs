@@ -79,10 +79,10 @@ export function fechasSitemap() {
   return fechas;
 }
 
-// /temas/ ↔ /en/topics/, /buscar/ ↔ /en/search/, /mapa/ ↔ /en/map/ y /temas/<área>/ ↔ /en/topics/<área>/ cuando existe la versión en inglés
+// /temas/ ↔ /en/topics/, /buscar/ ↔ /en/search/, /mapa/ ↔ /en/map/, /privacidad/ ↔ /en/privacy/ y /temas/<área>/ ↔ /en/topics/<área>/ cuando existe la versión en inglés
 export function alternativasSitemap() {
   const { en } = temas(publicado());
-  const pares = [['/temas/', '/en/topics/'], ['/buscar/', '/en/search/'], ['/mapa/', '/en/map/'], ...[...en.keys()].map((a) => [`/temas/${a}/`, `/en/topics/${a}/`])];
+  const pares = [['/temas/', '/en/topics/'], ['/buscar/', '/en/search/'], ['/mapa/', '/en/map/'], ['/privacidad/', '/en/privacy/'], ...[...en.keys()].map((a) => [`/temas/${a}/`, `/en/topics/${a}/`])];
   const alternativas = new Map();
   for (const [es, ingles] of pares) {
     const links = [
