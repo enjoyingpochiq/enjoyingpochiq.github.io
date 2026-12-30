@@ -1,0 +1,165 @@
+/* Las cartas de hechizo del blog: la carta de carta.css con luz de hielo en vez de brasas. El rojo queda en el dibujo */
+.hechizo {
+  --hielo: #a9c8ff;
+}
+.hechizo .sombra {
+  background: #27457d;
+}
+.hechizo .latido {
+  background: radial-gradient(ellipse 30% 26% at 50% 40%, rgb(110 160 255 / 0.2), transparent);
+}
+.hechizo .velo {
+  background: linear-gradient(#08090dd9, transparent 21%), linear-gradient(transparent 62%, #0a0b0fe0 76%, #0a0b0ff7);
+}
+.hechizo .foil {
+  background: repeating-linear-gradient(115deg, transparent 0 3%, #c3c8d21f 4%, #7fa8ff33 5.5%, transparent 8%) calc(var(--mx)*1%) 0/220% 220%, radial-gradient(circle at calc(var(--mx)*1%) calc(var(--my)*1%), #c3d4f266, #7fa8ff1f 30%, transparent 58%);
+}
+.hechizo .marco::before {
+  background: radial-gradient(circle at calc(var(--mx)*1%) calc(var(--my)*1%), #fff 0, #cfdcf5 9%, #6f9bf066 26%, transparent 52%);
+}
+/* Un filo interior con las esquinas cortadas: a primera vista, otra clase de carta */
+.hechizo .marco::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--u)*2.8);
+  --c: calc(var(--u)*5);
+  --g: calc(var(--u)*.35);
+  background: color-mix(in srgb, var(--hielo) 55%, transparent);
+  clip-path: polygon(evenodd,
+    var(--c) 0, calc(100% - var(--c)) 0, 100% var(--c), 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, var(--c) 100%, 0 calc(100% - var(--c)), 0 var(--c), var(--c) 0,
+    calc(var(--c) + var(--g)*.4) var(--g), var(--g) calc(var(--c) + var(--g)*.4), var(--g) calc(100% - var(--c) - var(--g)*.4), calc(var(--c) + var(--g)*.4) calc(100% - var(--g)), calc(100% - var(--c) - var(--g)*.4) calc(100% - var(--g)), calc(100% - var(--g)) calc(100% - var(--c) - var(--g)*.4), calc(100% - var(--g)) calc(var(--c) + var(--g)*.4), calc(100% - var(--c) - var(--g)*.4) var(--g), calc(var(--c) + var(--g)*.4) var(--g));
+}
+.hechizo .cabeza {
+  top: calc(var(--u)*6.6);
+  left: calc(var(--u)*8);
+  right: calc(var(--u)*8);
+  flex-direction: column;
+  gap: calc(var(--u)*1.5);
+}
+.hechizo .nombre {
+  white-space: nowrap;
+}
+.hechizo .nombre.largo {
+  font-size: calc(var(--u)*7.4);
+}
+.hechizo .nombre.muy-largo {
+  font-size: calc(var(--u)*5.4);
+}
+.hechizo .clase {
+  font-size: calc(var(--u)*3.7);
+  font-weight: 600;
+  color: var(--hielo);
+  text-shadow: 0 0 calc(var(--u)*2) #000;
+}
+.hechizo .datos-carta {
+  left: calc(var(--u)*8);
+  right: calc(var(--u)*8);
+  bottom: calc(var(--u)*6);
+}
+.hechizo .golpe svg {
+  stroke: var(--hielo);
+  stroke-width: 1.5;
+}
+
+/* Dorso */
+.hechizo .dorso {
+  background: radial-gradient(ellipse at 50% 0, #1a2740, #121316 62%);
+}
+.hechizo .sello {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 120%;
+  translate: -50% -50%;
+  fill: none;
+  stroke: var(--hielo);
+  stroke-width: .5;
+  opacity: .16;
+}
+.hechizo .camino {
+  inset: calc(var(--u)*9);
+}
+.hechizo .paso::before {
+  background: var(--hielo);
+  box-shadow: 0 0 calc(var(--u)*2) #5b8cf5;
+}
+.hechizo .paso:not(:last-child)::after {
+  background: color-mix(in srgb, var(--hielo) 45%, transparent);
+}
+.hechizo .sueltos .paso::after {
+  display: none;
+}
+.hechizo .paso:last-child {
+  font: inherit;
+  font-size: calc(var(--u)*4.1);
+  font-weight: 700;
+  line-height: 1.25;
+  color: #fff;
+}
+.hechizo .sueltos .paso:last-child {
+  font-weight: inherit;
+}
+.hechizo .defensa {
+  margin-top: calc(var(--u)*5);
+  padding-top: calc(var(--u)*3);
+  border-top: 1px solid #ffffff59;
+  font-size: calc(var(--u)*3.8);
+  line-height: 1.35;
+  color: #d5d9e2;
+}
+.hechizo .defensa b {
+  display: block;
+  font-size: calc(var(--u)*4.3);
+  color: #fff;
+}
+
+/* En la lista del blog: la cuadrícula de los write-ups y, en el móvil, la carta en pequeño al lado del título */
+/* Con su clase, porque detrás de la primera carta Astro mete el <script> y «.carta + *» no lo alcanza */
+.mazo .texto {
+  max-width: 23rem;
+  margin-inline: auto;
+}
+.mazo h2 {
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.375;
+  text-wrap: balance;
+}
+.mazo .sin-carta span {
+  font: 800 1.75rem/1 var(--font-titular);
+  font-stretch: 125%;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 39.99rem) {
+  .mazo {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+  }
+  .mazo > li:not([hidden]) {
+    display: grid;
+    grid-template-columns: 8.5rem minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: start;
+  }
+  .mazo .carta {
+    --w: 8.5rem;
+    margin: 0;
+  }
+  .mazo .texto {
+    margin: 0;
+  }
+  .mazo .sin-carta {
+    width: 100%;
+    padding: 0.9rem;
+  }
+  .mazo .sin-carta span {
+    font-size: 1rem;
+  }
+  /* A este tamaño no se lee: lo cuenta el texto de al lado */
+  .mazo :is(.cabeza, .datos-carta, canvas, .foil) {
+    display: none;
+  }
+  .mazo .velo {
+    background: none;
+  }
+}

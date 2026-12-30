@@ -19,3 +19,17 @@ El encapuchado va en su propia imagen (`figura.webp`) para que se mueva por dela
 
 Con las dos imágenes en `public/cartas/<write-up>/`, su entrada en `src/data/cartas.ts` y la web construida,
 `node arte/compartir.mjs <write-up>` hace la imagen que se ve al compartir el enlace.
+
+## Los hechizos del blog
+
+Cada entrada tiene la suya: una escena con el nombre de la entrada (`nopac.py`, `dpapi-offline.py`…) y lo común a todas (la
+luz de hielo, el círculo, la nave, el cementerio) en `hechizo.py`. Aquí no hay encapuchado: flota el objeto. El rojo queda
+solo para lo comprometido. Necesitan `npm ci` hecho, porque cogen de ahí la letra.
+
+```bash
+v/bin/python nopac.py $PWD/prueba.png 360 503 20                    # un boceto, unos segundos
+./hechizo.sh nopac                                                  # la buena, a public/hechizos/nopac/
+```
+
+Después, su entrada en `src/data/hechizos.ts`, `npm run build` y `node arte/compartir.mjs nopac`, que rehace también la
+imagen de la lista.

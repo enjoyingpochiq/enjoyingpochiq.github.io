@@ -1,0 +1,93 @@
+---
+// La carta de hechizo de una entrada del blog. Se mueve y se gira como las de los write-ups (src/scripts/carta.ts); en
+// la lista, con «url», lleva a la entrada. Todo lo que dice está también en el texto de la página.
+import { idiomaPost, nombreArea, nombreFase, slugPost, TIPOS, TIPOS_EN, type Post } from '../lib/contenido';
+import { hechizos } from '../data/hechizos';
+import '../styles/carta.css';
+import '../styles/hechizo.css';
+
+interface Props {
+  p: Post;
+  url?: string;
+}
+const { p, url } = Astro.props;
+const idioma = idiomaPost(p);
+const en = idioma === 'en';
+const slug = slugPost(p);
+const datos = hechizos[slug];
+const nombre = datos?.nombre[idioma];
+const { area, fase, tipo, certificacion } = p.data;
+const clase = fase
+  ? en ? `${nombreFase(fase, 'en')} spell` : `Hechizo de ${nombreFase(fase).toLowerCase()}`
+  : en ? 'Spell' : 'Hechizo';
+const Caja = url ? 'a' : 'button';
+// En la lista, el enlace que se lee y se recorre con el teclado es el del título, que va al lado
+const atributos = url
+  ? { href: url, draggable: 'false', tabindex: -1, 'aria-hidden': 'true' as const }
+  : {
+      type: 'button' as const,
+      'aria-pressed': 'false' as const,
+      'aria-label': en ? `${nombre} card: ${datos?.escena.en}. Press to turn it over` : `Carta de ${nombre}: ${datos?.escena.es}. Pulsa para darle la vuelta`,
+    };
+const imagen = (capa: 'fondo' | 'figura') => ({
+  src: `/hechizos/${slug}/${capa}.webp`,
+  srcset: `/hechizos/${slug}/${capa}-504.webp 504w, /hechizos/${slug}/${capa}.webp 1008w`,
+  sizes: url ? '(min-width: 40rem) 23rem, 9rem' : '23rem',
+  loading: url ? ('lazy' as const) : ('eager' as const),
+  width: 1008,
+  height: 1408,
+  alt: '',
+  draggable: 'false' as const,
+});
+---
+
+{datos && (
+  <div class="carta hechizo" data-frase={datos.frase[idioma]} style={`view-transition-name: hechizo-${slug}`}>
+    <span class="sombra"></span>
+    <Caja class="giro" {...atributos}>
+      <span class="cara frente">
+        <img class="capa fondo" {...imagen('fondo')} />
+        <span class="latido"></span>
+        <canvas></canvas>
+        <img class="capa figura" {...imagen('figura')} />
+        <span class="velo"></span>
+        <span class="foil"></span>
+        <span class="cabeza">
+          <span class:list={['nombre', { largo: nombre.length > 12, 'muy-largo': nombre.length > 17 }]}>{nombre}</span>
+          <span class="clase">{clase}</span>
+        </span>
+        <span class="datos-carta">
+          <span class="golpe">
+            <svg viewBox="0 0 24 24"><path d="M12 2.500 20 9l-8 12.500L4 9zM4 9h16M9 9l3 12.500L15 9l-3-6.500z" /></svg>
+            <span><b>{en ? 'You need' : 'Necesitas'}</b><span>{datos.necesitas[idioma]}</span></span>
+          </span>
+          <span class="golpe">
+            <svg viewBox="0 0 24 24"><path d="M12 2c.8 6 4 9.200 10 10-6 .8-9.200 4-10 10-.8-6-4-9.200-10-10 6-.8 9.200-4 10-10z" /></svg>
+            <span><b>{en ? 'You get' : 'Consigues'}</b><span>{datos.consigues[idioma]}</span></span>
+          </span>
+          <span class="linea">
+            <span>{(en ? TIPOS_EN : TIPOS)[tipo].una}</span>
+            {area && <span>{nombreArea(area, idioma)}</span>}
+            {certificacion && <span>{certificacion}</span>}
+          </span>
+        </span>
+        <span class="marco"></span>
+        <span class="brillo"></span>
+      </span>
+      {!url && <span class="cara dorso">
+        <svg class="sello" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" /><circle cx="50" cy="50" r="41" /><circle cx="50" cy="50" r="17" /><path d="M50 9 67.800 86.900 18 24.400 90 59.100 10 59.100 82 24.400 32.200 86.900z" /></svg>
+        <span class="camino">
+          <strong>{datos.caminos?.[idioma] ?? (en ? 'How it is cast' : 'Cómo se lanza')}</strong>
+          <span class:list={['pasos-carta', { sueltos: datos.caminos }]}>{datos.pasos[idioma].map((paso) => <span class="paso">{paso}</span>)}</span>
+          <span class="defensa"><b>{en ? 'How it is broken' : 'Cómo se rompe'}</b>{datos.defensa[idioma]}</span>
+        </span>
+        <span class="marco"></span>
+        <span class="brillo"></span>
+      </span>}
+    </Caja>
+  </div>
+)}
+
+<script>
+  import '../scripts/carta';
+</script>

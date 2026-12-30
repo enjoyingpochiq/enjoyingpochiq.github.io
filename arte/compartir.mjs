@@ -1,36 +1,49 @@
 #!/usr/bin/env node
-// Hace la imagen que se ve al compartir cada write-up con carta: public/cartas/<write-up>/compartir-<idioma>.jpg
-// Y la de la lista, con las tres últimas: public/cartas/lista-<idioma>.jpg
+// Hace la imagen que se ve al compartir cada página con carta: public/cartas/<write-up>/compartir-<idioma>.jpg en los
+// write-ups y public/hechizos/<entrada>/compartir-<idioma>.jpg en el blog.
+// Y las de las listas, con las tres últimas: lista-<idioma>.jpg en cada carpeta
 // Son las propias cartas de la página, así que hay que repetirlo si cambia. Con la web construida (npm run build):
 //   npx astro preview &
-//   node arte/compartir.mjs [voleur …]
+//   node arte/compartir.mjs [voleur nopac …]
 // Necesita Playwright (npm i -g playwright && npx playwright install chromium), que no va en package.json.
 import { createRequire } from 'node:module';
-import { readdirSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 import { join, resolve } from 'node:path';
 
 const RAIZ = resolve(import.meta.dirname, '..');
 const { chromium } = createRequire(join(execSync('npm root -g', { encoding: 'utf8' }).trim(), 'x.js'))('playwright');
 const WEB = process.env.WEB ?? 'http://localhost:4321';
-const maquinas = process.argv.length > 2 ? process.argv.slice(2) : readdirSync(join(RAIZ, 'public/cartas'), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
+// Cada serie: su carpeta en public, su sección de la web, los dos tonos del fondo y el texto de la lista
+const SERIES = [
+  { carpeta: 'cartas', seccion: 'writeups', tonos: ['#7a1a24', '#2a1015'], titulo: 'Write-ups', es: 'Máquinas retiradas, de la enumeración a root.', en: 'Retired machines, from enumeration to root.' },
+  { carpeta: 'hechizos', seccion: 'blog', tonos: ['#2b4a86', '#141d30'], titulo: 'Blog', es: 'Técnicas y apuntes de seguridad ofensiva.', en: 'Offensive security techniques and notes.' },
+];
+const pedidas = process.argv.slice(2);
+const cartasDe = (carpeta) =>
+  readdirSync(join(RAIZ, 'public', carpeta), { withFileTypes: true })
+    .filter((d) => d.isDirectory() && existsSync(join(RAIZ, 'public', carpeta, d.name, 'fondo.webp')))
+    .map((d) => d.name)
+    .filter((n) => !pedidas.length || pedidas.includes(n));
 
 const navegador = await chromium.launch();
 const pagina = await navegador.newPage({ viewport: { width: 1200, height: 630 }, reducedMotion: 'reduce' });
-for (const m of maquinas) {
+for (const { carpeta, seccion, tonos } of SERIES) for (const m of cartasDe(carpeta)) {
   for (const idioma of ['es', 'en']) {
-    const r = await pagina.goto(`${WEB}${idioma === 'en' ? '/en' : ''}/writeups/${m}/`);
+    const r = await pagina.goto(`${WEB}${idioma === 'en' ? '/en' : ''}/${seccion}/${m}/`);
     if (!r?.ok()) {
       console.log(`${m}: no está en «${idioma}»`);
       continue;
     }
     const frase = await pagina.locator('.carta').getAttribute('data-frase');
-    await pagina.evaluate(({ frase, idioma }) => {
+    await pagina.evaluate(({ frase, idioma, tonos }) => {
       const carta = document.querySelector('.carta');
       const nombre = carta.querySelector('.nombre').textContent;
       const plataforma = carta.querySelector('.linea span').textContent.split(',')[0];
+      // De un write-up se dice de dónde es la máquina; de un hechizo, de qué clase es
+      const clase = carta.querySelector('.clase')?.textContent;
       document.body.innerHTML = `<style>
-        body{width:1200px;height:630px;min-height:0;overflow:hidden;position:relative;background:linear-gradient(90deg,#0c0c0eb0,transparent 60%),radial-gradient(ellipse 48% 75% at 76% 50%,#7a1a24,#2a1015 55%,#121316)}
+        body{width:1200px;height:630px;min-height:0;overflow:hidden;position:relative;background:linear-gradient(90deg,#0c0c0eb0,transparent 60%),radial-gradient(ellipse 48% 75% at 76% 50%,${tonos[0]},${tonos[1]} 55%,#121316)}
         .carta{--w:421px!important;position:absolute!important;right:92px;top:21px;--ry:-13!important;--rx:3!important;--luz:.5!important;--mx:30!important;--my:22!important}
         .t{position:absolute;left:72px;top:0;height:630px;width:580px;display:flex;flex-direction:column;justify-content:center}
         .t b{font:800 116px/1 var(--font-titular);font-stretch:125%;letter-spacing:-.04em;margin-left:-5px;white-space:nowrap;align-self:flex-start}
@@ -42,22 +55,22 @@ for (const m of maquinas) {
       // Los nombres largos, más pequeños para que no toquen la carta
       if (b.offsetWidth > 560) b.style.fontSize = `${Math.floor((116 * 560) / b.offsetWidth)}px`;
       const [uno, dos] = document.querySelectorAll('.t p');
-      uno.textContent = idioma === 'en' ? `${plataforma} write-up.` : `Write-up de ${plataforma}.`;
+      uno.textContent = clase ? `${clase}.` : idioma === 'en' ? `${plataforma} write-up.` : `Write-up de ${plataforma}.`;
       dos.textContent = frase;
       document.body.append(carta);
-    }, { frase, idioma });
-    await pagina.evaluate(() => document.fonts.ready);
+    }, { frase, idioma, tonos });
+    await pagina.evaluate(() => Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode())]));
     await pagina.waitForTimeout(300);
-    await pagina.screenshot({ path: join(RAIZ, `public/cartas/${m}/compartir-${idioma}.jpg`), type: 'jpeg', quality: 88 });
+    await pagina.screenshot({ path: join(RAIZ, `public/${carpeta}/${m}/compartir-${idioma}.jpg`), type: 'jpeg', quality: 88 });
     console.log(`${m} (${idioma})`);
   }
 }
-for (const idioma of ['es', 'en']) {
-  await pagina.goto(`${WEB}${idioma === 'en' ? '/en' : ''}/writeups/`);
-  await pagina.evaluate((idioma) => {
+for (const { carpeta, seccion, tonos, titulo, ...texto } of SERIES) for (const idioma of ['es', 'en']) {
+  await pagina.goto(`${WEB}${idioma === 'en' ? '/en' : ''}/${seccion}/`);
+  await pagina.evaluate(({ tonos, titulo, texto }) => {
     const cartas = [...document.querySelectorAll('.carta')].slice(0, 3);
     document.body.innerHTML = `<style>
-      body{width:1200px;height:630px;min-height:0;overflow:hidden;position:relative;background:linear-gradient(90deg,#0c0c0eb0,transparent 55%),radial-gradient(ellipse 55% 80% at 70% 52%,#7a1a24,#2a1015 55%,#121316)}
+      body{width:1200px;height:630px;min-height:0;overflow:hidden;position:relative;background:linear-gradient(90deg,#0c0c0eb0,transparent 55%),radial-gradient(ellipse 55% 80% at 70% 52%,${tonos[0]},${tonos[1]} 55%,#121316)}
       .carta{--w:306px!important;position:absolute!important;left:655px;top:88px;margin:0!important;transform-origin:50% 130%;--luz:.4!important;filter:drop-shadow(0 12px 26px #000b)}
       .carta .sombra{display:none}
       .carta:nth-of-type(2){z-index:3}
@@ -67,13 +80,13 @@ for (const idioma of ['es', 'en']) {
       .t b{font:800 60px/1 var(--font-titular);font-stretch:125%;letter-spacing:-.04em;margin-left:-3px;white-space:nowrap}
       .t p{font-size:30px;line-height:1.35;margin:20px 0 0;max-width:345px;color:#d5d9e2}
       .t small{position:absolute;bottom:50px;font-size:27px;font-weight:600}
-    </style><div class="t"><b>Write-ups</b><p></p><small>alexherv.com</small></div>`;
-    document.querySelector('.t p').textContent = idioma === 'en' ? 'Retired machines, from enumeration to root.' : 'Máquinas retiradas, de la enumeración a root.';
+    </style><div class="t"><b>${titulo}</b><p></p><small>alexherv.com</small></div>`;
+    document.querySelector('.t p').textContent = texto;
     document.body.append(...cartas);
-  }, idioma);
+  }, { tonos, titulo, texto: texto[idioma] });
   await pagina.evaluate(() => Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode())]));
   await pagina.waitForTimeout(300);
-  await pagina.screenshot({ path: join(RAIZ, `public/cartas/lista-${idioma}.jpg`), type: 'jpeg', quality: 88 });
-  console.log(`lista (${idioma})`);
+  await pagina.screenshot({ path: join(RAIZ, `public/${carpeta}/lista-${idioma}.jpg`), type: 'jpeg', quality: 88 });
+  console.log(`lista de ${seccion} (${idioma})`);
 }
 await navegador.close();

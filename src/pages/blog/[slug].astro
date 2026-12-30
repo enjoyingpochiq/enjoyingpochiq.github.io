@@ -1,8 +1,10 @@
 ---
 import { render } from 'astro:content';
 import Lectura from '../../layouts/Lectura.astro';
+import Hechizo from '../../components/Hechizo.astro';
 import Proximamente from '../../components/Proximamente.astro';
 import { posts, TIPOS, minutos, extracto, traduccion, urlPost, palabraPost, nombreArea, nombreFase, urlArea, urlFase, urlTemas } from '../../lib/contenido';
+import { hechizos } from '../../data/hechizos';
 import { certificaciones } from '../../data/certificaciones';
 import { mismaCert } from '../../lib/contenido';
 
@@ -12,6 +14,8 @@ export async function getStaticPaths() {
 
 const { p } = Astro.props;
 const { Content, headings } = await render(p);
+// Al compartirla se ve su carta, si la tiene
+const conCarta = p.id in hechizos;
 // Si está traducida (src/content/blog/en/), cada versión enlaza a la otra
 const ingles = await traduccion(p);
 const alternativas = ingles ? { es: urlPost(p), en: urlPost(ingles) } : undefined;
@@ -33,11 +37,11 @@ const ruta = area ? [{ texto: 'Temas', href: urlTemas() }, { texto: nombreArea(a
   fecha={p.data.fecha}
   actualizado={p.data.actualizado}
   minutos={minutos(p.body)}
-  palabra={palabraPost(p)}
+  palabra={conCarta ? undefined : palabraPost(p)}
   etiquetas={p.data.tags}
   headings={headings}
   borrador={p.data.borrador}
-  imagen={`/og/blog/${p.id}.png`}
+  imagen={conCarta ? `/hechizos/${p.id}/compartir-es.jpg` : `/og/blog/${p.id}.png`}
   alternativas={alternativas}
 >
   <Fragment slot="meta">
@@ -53,6 +57,7 @@ const ruta = area ? [{ texto: 'Temas', href: urlTemas() }, { texto: nombreArea(a
       )
     )}
   </Fragment>
+  {conCarta && <Hechizo slot="carta" p={p} />}
   <Content />
   {p.data.proximamente.length > 0 && (
     <Proximamente slot="despues" partes={p.data.proximamente} publicadas={p.data.publicadas} />
