@@ -1,6 +1,7 @@
 ---
 // Privacidad y cookies. Si cambias la analítica o añades algo que guarde datos en el navegador
-// (contenido incrustado que no sea de YouTube, comentarios, formularios…), actualiza esta página y la fecha.
+// (contenido incrustado que no sea de YouTube, comentarios, formularios…), actualiza esta página, la inglesa
+// (en/privacy.astro) y la fecha de las dos.
 import Base from '../layouts/Base.astro';
 import { perfil } from '../data/perfil';
 
@@ -11,6 +12,7 @@ const enlace = 'text-hielo underline decoration-1 underline-offset-4 hover:text-
 <Base
   titulo="Privacidad y cookies | Alejandro Hervás"
   descripcion="Qué datos trata alexherv.com: no usa cookies propias, cuenta las visitas con Cloudflare Web Analytics sin guardar nada en tu navegador y solo carga los vídeos de YouTube si pulsas para verlos."
+  alternativas={{ es: '/privacidad/', en: '/en/privacy/' }}
 >
   <div class="mx-auto max-w-3xl px-5 pt-20 sm:px-8 sm:pt-28">
     <h1 class="text-[clamp(2.5rem,6vw,4rem)] font-extrabold leading-none tracking-[-0.03em] text-white">
@@ -118,22 +120,6 @@ const enlace = 'text-hielo underline decoration-1 underline-offset-4 hover:text-
           escribiendo a <a href={`mailto:${perfil.correo}`} class={enlace}>{perfil.correo}</a>. Si crees que no he
           atendido bien tu petición, puedes reclamar ante la
           <a href="https://www.aepd.es/" rel="noopener" class={enlace}>Agencia Española de Protección de Datos</a>.
-        </p>
-      </section>
-
-      <section id="in-english" lang="en" aria-labelledby="titulo-in-english" class="border-t border-linea pt-12">
-        <h2 id="titulo-in-english" class="text-2xl font-bold tracking-tight text-texto">In English</h2>
-        <p class="mt-4">
-          This site sets no cookies of its own. Visits are counted with Cloudflare Web Analytics, which stores nothing in
-          your browser and only reports aggregated figures: pages viewed, referring pages, country, device type, browser
-          and load time. Embedded YouTube videos load nothing from YouTube or Google until you click to play them; once
-          you do, Google receives your IP address and YouTube (in its privacy-enhanced mode,
-          <code class="font-mono text-base text-texto">youtube-nocookie.com</code>) may store cookies or other data in
-          your browser. Your choice is not remembered, so each video needs its own click. If Cloudflare ever has to
-          check that a visitor is not a bot, it may set the strictly necessary
-          <code class="font-mono text-base text-texto">cf_clearance</code> security cookie. If you email me, I only use
-          your address to reply. For any request about your data, write to
-          <a href={`mailto:${perfil.correo}`} class={enlace}>{perfil.correo}</a>.
         </p>
       </section>
     </div>

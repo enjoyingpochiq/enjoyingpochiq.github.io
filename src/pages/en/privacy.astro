@@ -1,0 +1,127 @@
+---
+// La versión en inglés de /privacidad/. Si cambias una, cambia la otra y la fecha de las dos.
+import Base from '../../layouts/Base.astro';
+import { perfil } from '../../data/perfil';
+
+const actualizada = 'December 2, 2026';
+const enlace = 'text-hielo underline decoration-1 underline-offset-4 hover:text-white';
+---
+
+<Base
+  titulo="Privacy and cookies | Alejandro Hervás"
+  descripcion="What data alexherv.com processes: it sets no cookies of its own, counts visits with Cloudflare Web Analytics without storing anything in your browser, and only loads YouTube videos if you click to watch them."
+  idioma="en"
+  alternativas={{ es: '/privacidad/', en: '/en/privacy/' }}
+>
+  <div class="mx-auto max-w-3xl px-5 pt-20 sm:px-8 sm:pt-28">
+    <h1 class="text-[clamp(2.5rem,6vw,4rem)] font-extrabold leading-none tracking-[-0.03em] text-white">
+      Privacy and cookies
+    </h1>
+    <p class="mt-6 text-tenue">Last updated: {actualizada}</p>
+
+    <div class="mt-12 flex flex-col gap-12 text-lg leading-relaxed text-tenue">
+      <section aria-labelledby="controller">
+        <h2 id="controller" class="text-2xl font-bold tracking-tight text-texto">Who is responsible</h2>
+        <p class="mt-4">
+          This is a personal website and I run it myself, {perfil.nombre}. For anything related to your data, write to me
+          at <a href={`mailto:${perfil.correo}`} class={enlace}>{perfil.correo}</a>.
+        </p>
+      </section>
+
+      <section aria-labelledby="cookies">
+        <h2 id="cookies" class="text-2xl font-bold tracking-tight text-texto">Cookies</h2>
+        <p class="mt-4">
+          This website sets no cookies of its own, neither for analytics nor for advertising, so you won't see a cookie
+          banner when you visit.
+        </p>
+        <p class="mt-4">
+          There can only be cookies in two cases. The first is if you decide to watch a YouTube video: until you click to
+          play it, the page loads nothing from YouTube (I explain it in
+          <a href="#videos" class={enlace}>YouTube videos</a>).
+        </p>
+        <p class="mt-4">
+          The second is for security: if Cloudflare, the service that protects the website, had to check that a visitor
+          is not a bot, it could store the <code class="font-mono text-base text-texto">cf_clearance</code> cookie. It is
+          a technical cookie, strictly necessary for that check, and does not require consent.
+        </p>
+      </section>
+
+      <section aria-labelledby="statistics">
+        <h2 id="statistics" class="text-2xl font-bold tracking-tight text-texto">Visit statistics</h2>
+        <p class="mt-4">
+          To know what gets read I use Cloudflare Web Analytics, which stores nothing in your browser: no cookies and no
+          local storage. It only gives aggregated figures on which pages are visited, which page you come from, the
+          country, the type of device and browser, and how long each page takes to load. It doesn't build profiles,
+          doesn't follow you from one website to another and isn't used for advertising.
+        </p>
+        <p class="mt-4">
+          It is the kind of audience measurement that the Spanish Data Protection Agency (AEPD) considers exempt from
+          consent in its guide on the use of cookies for audience measurement tools, “Uso de cookies para herramientas de
+          medición de audiencia” (January 2024). Cloudflare processes this data on my behalf, as a data processor, under
+          its data processing addendum (DPA).
+        </p>
+        <p class="mt-4">
+          If you would rather not have your visit counted, block <code class="font-mono text-base text-texto">static.cloudflareinsights.com</code>
+          with any content blocker. The website works just the same.
+        </p>
+      </section>
+
+      <section aria-labelledby="videos">
+        <h2 id="videos" class="text-2xl font-bold tracking-tight text-texto">YouTube videos</h2>
+        <p class="mt-4">
+          Some posts include YouTube videos. At first you don't see the player, but a box from this website with a button
+          to play the video: until you click it, your browser doesn't connect to YouTube or Google and nothing is stored.
+        </p>
+        <p class="mt-4">
+          If you click it, the YouTube player loads in its privacy-enhanced mode
+          (<code class="font-mono text-base text-texto">youtube-nocookie.com</code>). From then on, Google receives your
+          IP address and technical data about your browser, and YouTube may store cookies or other data in it (in local
+          storage, for example) to play the video, remember settings such as the volume and measure views. I only load it
+          with your consent, which you give by clicking. The website doesn't store your choice: each video needs its own
+          click and, if you reload the page, you will see the box again.
+        </p>
+        <p class="mt-4">
+          What YouTube does with that data is up to Google. In the European Economic Area, the controller is Google
+          Ireland Limited, which may transfer it to the United States, where Google LLC participates in the EU-U.S. Data
+          Privacy Framework. It is explained in its
+          <a href="https://policies.google.com/privacy?hl=en" rel="noopener" class={enlace}>privacy policy</a> and on the
+          page about
+          <a href="https://policies.google.com/technologies/partner-sites?hl=en" rel="noopener" class={enlace}>how Google uses information from sites that use its services</a>.
+        </p>
+        <p class="mt-4">
+          If you don't want anything to load, don't click; if you prefer to watch it on YouTube, there is a link below
+          each video. And if you have already played it and want to delete what it stored, clear the data for
+          <code class="font-mono text-base text-texto">youtube-nocookie.com</code> in your browser settings.
+        </p>
+      </section>
+
+      <section aria-labelledby="hosting">
+        <h2 id="hosting" class="text-2xl font-bold tracking-tight text-texto">Where it is hosted</h2>
+        <p class="mt-4">
+          The website is hosted on GitHub Pages and served through Cloudflare. Like any server, these services may log
+          technical connection data, such as the IP address, to deliver the pages and protect them from attacks. I don't
+          use that data to identify you.
+        </p>
+      </section>
+
+      <section aria-labelledby="email">
+        <h2 id="email" class="text-2xl font-bold tracking-tight text-texto">If you write to me</h2>
+        <p class="mt-4">
+          Email sent to {perfil.correo} goes through Cloudflare Email Routing and reaches my Gmail inbox. I use your
+          address and what you tell me only to reply to you, I don't share it with anyone and I delete it when it is no
+          longer needed.
+        </p>
+      </section>
+
+      <section aria-labelledby="rights">
+        <h2 id="rights" class="text-2xl font-bold tracking-tight text-texto">Your rights</h2>
+        <p class="mt-4">
+          You can ask me for access to your data, or for its rectification or erasure, or object to my processing it, by
+          writing to <a href={`mailto:${perfil.correo}`} class={enlace}>{perfil.correo}</a>. If you think I haven't
+          handled your request properly, you can lodge a complaint with the
+          <a href="https://www.aepd.es/" rel="noopener" class={enlace}>Spanish Data Protection Agency</a>.
+        </p>
+      </section>
+    </div>
+  </div>
+</Base>
