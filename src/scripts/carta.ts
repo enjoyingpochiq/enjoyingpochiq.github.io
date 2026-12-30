@@ -2,14 +2,15 @@
 // Con menos movimiento pedido se quedan quietas, pero se les puede dar la vuelta.
 import { ligero, resolucion } from './ritmo';
 
-function mover(carta: HTMLElement) {
-  const giro = carta.querySelector<HTMLButtonElement>('.giro')!;
+function mover(carta: HTMLElement, i: number) {
+  const giro = carta.querySelector<HTMLElement>('.giro')!;
   const lienzo = carta.querySelector('canvas')!;
   const g = lienzo.getContext('2d')!;
   const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
   // Inclinación, luz y giro: dónde están y a dónde van
   let x = 0, y = 0, luz = 0, vuelta = 0;
   let tx = 0, ty = 0, tluz = 0, tvuelta = 0;
+  // Cada una a su aire: «i» desfasa el vaivén cuando hay varias
   let encima = false, arrastre = false, x0 = 0, antes = 0, cuadro = 0, visible = false;
 
   carta.addEventListener('pointerdown', (e) => {
@@ -27,9 +28,15 @@ function mover(carta: HTMLElement) {
     encima = true;
   });
   for (const n of ['pointerleave', 'pointercancel']) carta.addEventListener(n, () => (encima = false));
-  giro.addEventListener('click', () => {
-    // Arrastrarla para verla brillar no le da la vuelta
-    if (arrastre) return void (arrastre = false);
+  giro.addEventListener('click', (e) => {
+    // Arrastrarla para verla brillar no cuenta como pulsarla
+    if (arrastre) {
+      arrastre = false;
+      e.preventDefault();
+      return;
+    }
+    // En la lista es un enlace y no tiene dorso
+    if (giro instanceof HTMLAnchorElement) return;
     tvuelta = tvuelta ? 0 : 180;
     giro.setAttribute('aria-pressed', String(!!tvuelta));
     if (quieto) {
@@ -81,8 +88,8 @@ function mover(carta: HTMLElement) {
     antes = t;
     const ms = Math.min(50, dt);
     if (!encima) {
-      tx = Math.sin(t * 0.0007) * 9;
-      ty = Math.sin(t * 0.00053 + 1) * 5;
+      tx = Math.sin(t * 0.0007 + i * 1.9) * 9;
+      ty = Math.sin(t * 0.00053 + 1 + i * 1.3) * 5;
       tluz = 0.35;
     }
     const k = 1 - Math.exp(-ms * 0.009);

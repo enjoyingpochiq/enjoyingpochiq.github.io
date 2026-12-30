@@ -4,7 +4,9 @@ import Base from '../layouts/Base.astro';
 import Titular from './Titular.astro';
 import Icono from './Icono.astro';
 import Cadena from './Cadena.astro';
-import { writeups, writeupsDe, idiomaWriteup, DIFICULTADES, DIFICULTAD_EN, extracto, fecha, urlWriteup, palabraWriteup, cadena, type Idioma } from '../lib/contenido';
+import Carta from './Carta.astro';
+import { cartas } from '../data/cartas';
+import { writeups, writeupsDe, idiomaWriteup, DIFICULTADES, DIFICULTAD_EN, extracto, fecha, urlWriteup, slugWriteup, cadena, type Idioma } from '../lib/contenido';
 
 interface Props {
   idioma?: Idioma;
@@ -94,37 +96,41 @@ const conFiltros = todos.length > 3;
     {todos.length === 0 ? (
       <p class="mt-12 text-tenue">{t.vacio}</p>
     ) : (
-      <ul class="con-palabra mt-10 border-t border-linea" id="lista">
+      <ul class="baraja mt-14" id="lista">
         {todos.map((w) => {
-          const d = DIFICULTADES[w.data.dificultad];
           const windows = w.data.so.toLowerCase().includes('windows');
           return (
             <li
-              class="group relative flex flex-col gap-4 border-b border-linea py-9"
-              data-w={palabraWriteup(w)}
               data-url={urlWriteup(w)}
               data-plataforma={w.data.plataforma}
               data-so={w.data.so}
               data-dificultad={w.data.dificultad}
               data-texto={[w.data.maquina, ...w.data.tags, ...w.data.cadena, extracto(w)].join(' ')}
             >
-              <h2 class="text-[clamp(2rem,4.4vw,3.75rem)]">
-                <a href={urlWriteup(w)} class="after:absolute after:inset-0 group-hover:text-hielo">{w.data.maquina}</a>
-              </h2>
-              <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-tenue">
-                <span class="inline-flex items-center gap-1.5">
-                  <Icono nombre={windows ? 'windows' : 'linux'} tam={15} />
-                  {w.data.plataforma}, {w.data.so}
-                </span>
-                <span class={`rounded-md border px-2 py-0.5 text-sm font-semibold ${d.clase}`}>{nombreDificultad(w.data.dificultad)}</span>
-                <time datetime={w.data.fecha.toISOString()}>{fecha(w.data.fecha, idioma)}</time>
-              </div>
-              <p class="max-w-[62ch] text-tenue">{extracto(w, 150)}</p>
-              {w.data.cadena.length > 0 ? (
-                <Cadena pasos={cadena(w)} compacta />
+              {slugWriteup(w) in cartas ? (
+                <>
+                  <h2 class="sr-only">{w.data.maquina}</h2>
+                  <Carta w={w} url={urlWriteup(w)} />
+                </>
               ) : (
-                w.data.tags.length > 0 && <p class="text-sm text-tenue">{w.data.tags.slice(0, 3).join(', ')}</p>
+                <a href={urlWriteup(w)} class="sin-carta">
+                  <h2>{w.data.maquina}</h2>
+                  <span class="inline-flex items-center gap-1.5 text-tenue">
+                    <Icono nombre={windows ? 'windows' : 'linux'} tam={15} />
+                    {w.data.plataforma}, {w.data.so}
+                  </span>
+                  <span class="text-tenue">{t.dificultad}: {nombreDificultad(w.data.dificultad).toLowerCase()}</span>
+                </a>
               )}
+              <div class="mt-9 flex flex-col gap-3">
+                <time class="text-sm text-tenue" datetime={w.data.fecha.toISOString()}>{fecha(w.data.fecha, idioma)}</time>
+                <p>{extracto(w, 150)}</p>
+                {w.data.cadena.length > 0 ? (
+                  <Cadena pasos={cadena(w)} compacta />
+                ) : (
+                  w.data.tags.length > 0 && <p class="text-sm text-tenue">{w.data.tags.slice(0, 3).join(', ')}</p>
+                )}
+              </div>
             </li>
           );
         })}

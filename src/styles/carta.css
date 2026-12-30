@@ -311,3 +311,57 @@
 .carta.parada .latido {
   animation-play-state: paused;
 }
+
+/* En la lista de write-ups: tres por fila en pantallas anchas y una en el móvil */
+.baraja {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: 4.5rem 2.5rem;
+}
+.baraja > li {
+  container-type: inline-size;
+}
+.baraja .carta {
+  --w: min(23rem, 100cqw);
+  margin-inline: auto;
+}
+.baraja .carta + *,
+.baraja .sin-carta + * {
+  max-width: 23rem;
+  margin-inline: auto;
+}
+.baraja .carta .sombra {
+  transition: opacity 0.4s;
+}
+.baraja .carta:not(:hover, :focus-within) .sombra {
+  opacity: 0.22;
+}
+.baraja .sin-carta {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  max-width: 23rem;
+  margin-inline: auto;
+  aspect-ratio: 63 / 88;
+  padding: 1.75rem;
+  border: 1px solid var(--color-linea);
+  border-radius: 1.1rem;
+  background: linear-gradient(var(--color-superficie), var(--color-fondo));
+}
+.baraja .sin-carta h2 {
+  font-size: 2rem;
+  overflow-wrap: anywhere;
+}
+
+/* Al entrar en un write-up, su carta viaja de la lista a la página (view-transition-name, en Carta.astro) */
+::view-transition-group(*) {
+  animation-duration: 0.45s;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
