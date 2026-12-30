@@ -57,10 +57,11 @@ const conFiltros = todos.length > 3;
           return (
             <li
               class="group relative flex flex-col gap-4 rounded-xl border border-linea bg-superficie p-6 hover:border-tenue/60"
+              data-url={urlWriteup(w)}
               data-plataforma={w.data.plataforma}
               data-so={w.data.so}
               data-dificultad={w.data.dificultad}
-              data-texto={[w.data.maquina, ...w.data.tags, ...w.data.cadena, extracto(w)].join(' ').toLowerCase()}
+              data-texto={[w.data.maquina, ...w.data.tags, ...w.data.cadena, extracto(w)].join(' ')}
             >
               <div class="flex items-center justify-between gap-3 text-sm text-tenue">
                 <span class="inline-flex items-center gap-1.5">
@@ -89,17 +90,25 @@ const conFiltros = todos.length > 3;
 </Base>
 
 <script>
+  import { contiene, urlsCon } from '../../scripts/buscador';
+
   const buscar = document.querySelector<HTMLInputElement>('#buscar');
   const filtros = [...document.querySelectorAll<HTMLSelectElement>('[data-filtro]')];
   const tarjetas = [...document.querySelectorAll<HTMLLIElement>('#lista > li')];
   const sinResultados = document.querySelector('#sin-resultados');
 
-  function filtrar() {
-    const texto = (buscar?.value ?? '').trim().toLowerCase();
+  let turno = 0;
+
+  async function filtrar() {
+    const texto = (buscar?.value ?? '').trim();
+    const mio = ++turno;
+    // Los que lo llevan en cualquier parte del texto; si no se puede saber, vale lo que se ve en la tarjeta
+    const urls = texto ? await urlsCon(texto) : null;
+    if (mio !== turno) return;
     let visibles = 0;
     for (const t of tarjetas) {
       const ok =
-        (!texto || (t.dataset.texto ?? '').includes(texto)) &&
+        (!texto || (urls ? urls.has(t.dataset.url ?? '') : contiene(t.dataset.texto ?? '', texto))) &&
         filtros.every((f) => !f.value || t.dataset[f.dataset.filtro!] === f.value);
       t.hidden = !ok;
       if (ok) visibles++;

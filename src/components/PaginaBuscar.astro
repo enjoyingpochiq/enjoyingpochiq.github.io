@@ -1,0 +1,187 @@
+---
+// El buscador de toda la web (/buscar/ y /en/search/). La búsqueda va en la dirección (?q=…), así que se puede
+// compartir y el botón de volver funciona.
+import Base from '../layouts/Base.astro';
+import type { Idioma } from '../lib/contenido';
+
+interface Props {
+  idioma?: Idioma;
+}
+const { idioma = 'es' } = Astro.props;
+const en = idioma === 'en';
+const t = en
+  ? {
+      titulo: 'Search',
+      descripcion: 'Search the full text of the write-ups, posts, topics and projects.',
+      aviso: 'Results marked ES are only available in Spanish.',
+      campo: 'Search the whole site',
+      ejemplo: 'A technique, a tool, a command…',
+      sinJs: 'The search needs JavaScript. You can also browse the',
+      otroIdioma: 'In Spanish',
+    }
+  : {
+      titulo: 'Buscar',
+      descripcion: 'Busca en el texto completo de los write-ups, el blog, los temas y los proyectos.',
+      aviso: '',
+      campo: 'Buscar en toda la web',
+      ejemplo: 'Una técnica, una herramienta, un comando…',
+      sinJs: 'El buscador necesita JavaScript. También puedes ver los',
+      otroIdioma: 'En inglés',
+    };
+---
+
+<Base
+  titulo={`${t.titulo} | Alejandro Hervás`}
+  descripcion={t.descripcion}
+  idioma={idioma}
+  alternativas={{ es: '/buscar/', en: '/en/search/' }}
+>
+  <div class="mx-auto max-w-6xl px-5 pt-14 sm:px-8 sm:pt-20">
+    <header class="max-w-3xl">
+      <h1 class="text-[clamp(2.5rem,6vw,4rem)] font-extrabold leading-none tracking-[-0.03em] text-white">{t.titulo}</h1>
+      <p class="mt-5 text-lg leading-relaxed text-tenue">{t.descripcion}</p>
+      {t.aviso && <p class="mt-3 text-sm text-tenue">{t.aviso}</p>}
+    </header>
+
+    <form class="mt-10" role="search" id="formulario">
+      <label class="sr-only" for="consulta">{t.campo}</label>
+      <input
+        id="consulta"
+        name="q"
+        type="search"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder={t.ejemplo}
+        class="h-11 w-full max-w-xl rounded-lg border border-linea bg-superficie px-4 text-texto placeholder:text-tenue/70 focus:border-carmesi-claro focus:outline-none"
+      />
+    </form>
+    <noscript>
+      <p class="mt-6 text-tenue">
+        {t.sinJs} <a href="/writeups/" class="text-texto underline underline-offset-4">write-ups</a> {en ? 'and the' : 'y el'} <a href="/blog/" class="text-texto underline underline-offset-4">blog</a>.
+      </p>
+    </noscript>
+
+    <p id="estado" class="mt-6 text-tenue" role="status"></p>
+    <ol id="resultados" class="mt-4 border-t border-linea" hidden></ol>
+  </div>
+
+  <template id="fila">
+    <li class="group relative grid gap-x-8 gap-y-1 border-b border-linea py-5 sm:grid-cols-[8.5rem_1fr]">
+      <div class="flex flex-wrap gap-x-3 text-sm text-tenue sm:flex-col sm:gap-0.5">
+        <span data-fecha class="tabular-nums"></span>
+        <span data-tipo></span>
+        <span data-detalle></span>
+      </div>
+      <div class="min-w-0">
+        <h2 class="text-lg font-semibold leading-snug text-texto">
+          <a data-enlace class="after:absolute after:inset-0 group-hover:text-carmesi-claro"></a>
+          <span data-idioma class="ml-2 font-mono text-xs font-normal text-tenue" title={t.otroIdioma}></span>
+        </h2>
+        <p data-texto class="mt-1 max-w-[68ch] text-tenue [overflow-wrap:anywhere]"></p>
+        <a data-apartado class="relative z-10 mt-1.5 inline-block text-sm text-tenue underline decoration-linea underline-offset-4 hover:text-texto hover:decoration-carmesi"></a>
+      </div>
+    </li>
+  </template>
+</Base>
+
+<script>
+  import { buscar, fragmento, resaltar, terminos, type Resultado } from '../scripts/buscador';
+
+  const idioma = document.documentElement.lang === 'en' ? 'en' : 'es';
+  const TEXTO =
+    idioma === 'en'
+      ? {
+          cuantos: (n: number) => (n === 1 ? '1 result' : `${n} results`),
+          nada: (q: string) => `Nothing matches “${q}”.`,
+          error: 'The search could not be loaded. Check your connection and try again.',
+          apartado: 'Go to section:',
+        }
+      : {
+          cuantos: (n: number) => (n === 1 ? '1 resultado' : `${n} resultados`),
+          nada: (q: string) => `Nada coincide con «${q}».`,
+          error: 'No se ha podido cargar el buscador. Comprueba la conexión y vuelve a intentarlo.',
+          apartado: 'Ir al apartado:',
+        };
+  const campo = document.querySelector<HTMLInputElement>('#consulta')!;
+  const estado = document.querySelector<HTMLElement>('#estado')!;
+  const lista = document.querySelector<HTMLOListElement>('#resultados')!;
+  const plantilla = document.querySelector<HTMLTemplateElement>('#fila')!;
+
+  function fila({ documento: d, seccion }: Resultado, palabras: string[]) {
+    const li = plantilla.content.firstElementChild!.cloneNode(true) as HTMLElement;
+    const parte = (nombre: string) => li.querySelector<HTMLElement>(`[data-${nombre}]`)!;
+    const poner = (nombre: string, texto = '') => (texto ? (parte(nombre).textContent = texto) : parte(nombre).remove());
+    poner('fecha', d.fecha);
+    poner('tipo', d.tipo);
+    poner('detalle', d.detalle);
+    const otro = d.idioma !== idioma;
+    poner('idioma', otro ? d.idioma.toUpperCase() : '');
+    const enlace = parte('enlace') as HTMLAnchorElement;
+    enlace.href = d.url;
+    resaltar(enlace, d.titulo, palabras);
+    // El trozo del texto donde está lo buscado o, si solo está en el título o las etiquetas, el resumen
+    const texto = parte('texto');
+    resaltar(texto, seccion?.texto ? fragmento(seccion.texto, palabras) : d.resumen, palabras);
+    if (otro) enlace.lang = texto.lang = enlace.hreflang = d.idioma;
+    const apartado = parte('apartado') as HTMLAnchorElement;
+    if (seccion?.id) {
+      apartado.href = `${d.url}#${seccion.id}`;
+      apartado.textContent = `${TEXTO.apartado} ${seccion.titulo}`;
+    } else apartado.remove();
+    return li;
+  }
+
+  let turno = 0;
+  async function mostrar() {
+    const consulta = campo.value.trim();
+    const mio = ++turno;
+    if (consulta.length < 2) {
+      estado.textContent = '';
+      lista.hidden = true;
+      return;
+    }
+    let resultados: Resultado[];
+    try {
+      resultados = await buscar(consulta, idioma);
+    } catch {
+      if (mio !== turno) return;
+      estado.textContent = TEXTO.error;
+      lista.hidden = true;
+      return;
+    }
+    // Mientras se descargaba el índice se ha seguido escribiendo: manda la última búsqueda
+    if (mio !== turno) return;
+    const palabras = terminos(consulta);
+    lista.replaceChildren(...resultados.map((r) => fila(r, palabras)));
+    lista.hidden = resultados.length === 0;
+    estado.textContent = resultados.length ? TEXTO.cuantos(resultados.length) : TEXTO.nada(consulta);
+  }
+
+  function apuntar() {
+    const url = new URL(location.href);
+    const consulta = campo.value.trim();
+    if (consulta) url.searchParams.set('q', consulta);
+    else url.searchParams.delete('q');
+    history.replaceState(null, '', url);
+  }
+
+  campo.addEventListener('input', () => {
+    apuntar();
+    mostrar();
+  });
+  document.querySelector('#formulario')!.addEventListener('submit', (e) => {
+    e.preventDefault();
+    mostrar();
+  });
+  campo.value = new URLSearchParams(location.search).get('q') ?? campo.value;
+  if (campo.value) mostrar();
+  else campo.focus();
+</script>
+
+<style is:global>
+  #resultados mark {
+    background-color: rgb(225 29 72 / 0.25);
+    color: var(--color-texto);
+    border-radius: 3px;
+  }
+</style>

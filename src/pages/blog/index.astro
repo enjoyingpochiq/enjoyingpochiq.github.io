@@ -47,7 +47,7 @@ const certDe = (p: (typeof todos)[number]) =>
         <input
           id="buscar"
           type="search"
-          placeholder="Busca por título, etiqueta o tema"
+          placeholder="Busca en el texto de todas las entradas"
           class="h-11 max-w-xl rounded-lg border border-linea bg-superficie px-4 text-texto placeholder:text-tenue/70 focus:border-carmesi-claro focus:outline-none"
         />
       </div>
@@ -63,6 +63,7 @@ const certDe = (p: (typeof todos)[number]) =>
             <li
               class="group relative grid gap-x-8 gap-y-1 border-b border-linea py-5 sm:grid-cols-[8.5rem_1fr]"
               data-tipo={p.data.tipo}
+              data-url={urlPost(p)}
               data-cert={cert?.id ?? ''}
               data-texto={[
                 p.data.titulo,
@@ -70,7 +71,7 @@ const certDe = (p: (typeof todos)[number]) =>
                 p.data.area ? nombreArea(p.data.area) : '',
                 p.data.fase ? nombreFase(p.data.fase) : '',
                 extracto(p),
-              ].join(' ').toLowerCase()}
+              ].join(' ')}
             >
               <div class="flex gap-3 text-sm text-tenue sm:flex-col sm:gap-0.5">
                 <time datetime={p.data.fecha.toISOString()}>{fecha(p.data.fecha)}</time>
@@ -88,12 +89,15 @@ const certDe = (p: (typeof todos)[number]) =>
         })}
       </ol>
     )}
-    <p id="sin-resultados" class="mt-8 hidden text-tenue">Nada coincide con esa búsqueda.</p>
+    <p id="sin-resultados" class="mt-8 hidden text-tenue">
+      Nada coincide con esa búsqueda en el blog. <a href="/buscar/" id="buscar-en-todo" class="text-texto underline decoration-carmesi decoration-2 underline-offset-4 hover:text-white">Buscar en toda la web</a>
+    </p>
   </div>
 </Base>
 
 <script>
   import { certificaciones } from '../../data/certificaciones';
+  import { contiene, urlsCon } from '../../scripts/buscador';
 
   const botones = [...document.querySelectorAll<HTMLButtonElement>('button[data-tipo]')];
   const buscar = document.querySelector<HTMLInputElement>('#buscar');
@@ -109,18 +113,26 @@ const certDe = (p: (typeof todos)[number]) =>
     document.querySelector('#filtro-cert')?.classList.remove('hidden');
   }
 
-  function filtrar() {
-    const texto = (buscar?.value ?? '').trim().toLowerCase();
+  const enTodo = document.querySelector<HTMLAnchorElement>('#buscar-en-todo');
+  let turno = 0;
+
+  async function filtrar() {
+    const texto = (buscar?.value ?? '').trim();
+    const mio = ++turno;
+    // Las entradas que lo llevan en cualquier parte del texto; si no se puede saber, vale el título y el resumen
+    const urls = texto ? await urlsCon(texto) : null;
+    if (mio !== turno) return;
     let visibles = 0;
     for (const f of filas) {
       const ok =
         (!tipo || f.dataset.tipo === tipo) &&
         (!cert || f.dataset.cert === cert) &&
-        (!texto || (f.dataset.texto ?? '').includes(texto));
+        (!texto || (urls ? urls.has(f.dataset.url ?? '') : contiene(f.dataset.texto ?? '', texto)));
       f.hidden = !ok;
       if (ok) visibles++;
     }
     for (const b of botones) b.setAttribute('aria-pressed', String(b.dataset.tipo === tipo));
+    if (enTodo) enTodo.href = texto ? `/buscar/?q=${encodeURIComponent(texto)}` : '/buscar/';
     sinResultados?.classList.toggle('hidden', visibles > 0 || filas.length === 0);
   }
 

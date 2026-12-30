@@ -23,6 +23,13 @@ npm run build   # lo mismo que hace GitHub antes de publicar
 | Blog: técnicas, investigaciones, apuntes y certificaciones | `src/content/blog/` |
 | Colores y tipografía | `src/styles/global.css` |
 
+## Buscador
+
+`/buscar/` (y `/en/search/`) busca en el texto completo de los write-ups, el blog, los temas, los proyectos, las
+certificaciones y las herramientas, sin distinguir tildes ni mayúsculas. El índice se genera solo al construir la web
+(`src/lib/indice.ts`) y los borradores no entran. La búsqueda se hace en el navegador, sin servicios externos
+(`src/scripts/buscador.ts`), y la usan también las cajas del blog y de los write-ups.
+
 ## Publicar desde la bóveda de Obsidian
 
 ```bash
