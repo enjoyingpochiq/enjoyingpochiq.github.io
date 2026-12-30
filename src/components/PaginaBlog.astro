@@ -1,6 +1,7 @@
 ---
 // La lista del blog: /blog/ y /en/blog/. En inglés salen solo las entradas traducidas.
 import Base from '../layouts/Base.astro';
+import Titular from './Titular.astro';
 import {
   posts,
   temas,
@@ -9,6 +10,7 @@ import {
   extracto,
   fecha,
   urlPost,
+  palabraPost,
   nombreArea,
   nombreFase,
   urlArea,
@@ -65,10 +67,10 @@ const certDe = (p: (typeof todos)[number]) =>
 ---
 
 <Base titulo="Blog | Alejandro Hervás" imagen={en ? '/og/en/blog.png' : '/og/blog.png'} descripcion={tx.descripcion} idioma={idioma} alternativas={{ es: '/blog/', en: '/en/blog/' }}>
-  <div class="mx-auto max-w-6xl px-5 pt-14 sm:px-8 sm:pt-20">
-    <header class="max-w-3xl">
-      <h1 class="text-[clamp(2.5rem,6vw,4rem)] font-extrabold leading-none tracking-[-0.03em] text-white">Blog</h1>
-      <p class="mt-5 text-lg leading-relaxed text-tenue">
+  <div class="mx-auto max-w-7xl px-5 pt-14 sm:px-8 sm:pt-20">
+    <header>
+      <Titular titulo="Blog" />
+      <p class="mt-5 max-w-3xl text-lg leading-relaxed text-tenue">
         {tx.entradilla}
       </p>
       {porTemas.length > 0 && (
@@ -99,14 +101,14 @@ const certDe = (p: (typeof todos)[number]) =>
         </div>
         <p id="filtro-cert" class="hidden text-tenue">
           {tx.soloCert} <strong id="nombre-cert" class="text-texto"></strong>.
-          <a href={en ? '/en/blog/' : '/blog/'} class="text-carmesi-claro underline decoration-1 underline-offset-4 hover:text-white">{tx.verTodo}</a>
+          <a href={en ? '/en/blog/' : '/blog/'} class="text-hielo underline decoration-1 underline-offset-4 hover:text-white">{tx.verTodo}</a>
         </p>
         <label class="sr-only" for="buscar">{tx.buscar}</label>
         <input
           id="buscar"
           type="search"
           placeholder={tx.ejemplo}
-          class="h-11 max-w-xl rounded-lg border border-linea bg-superficie px-4 text-texto placeholder:text-tenue/70 focus:border-carmesi-claro focus:outline-none"
+          class="h-11 max-w-xl rounded-lg border border-linea bg-superficie px-4 text-texto placeholder:text-tenue/70 focus:border-hielo focus:outline-none"
         />
       </div>
     )}
@@ -114,13 +116,14 @@ const certDe = (p: (typeof todos)[number]) =>
     {todos.length === 0 ? (
       <p class="mt-12 text-tenue">{tx.vacio}</p>
     ) : (
-      <ol class="mt-8 border-t border-linea" id="lista">
+      <ol class="con-palabra mt-8 border-t border-linea" id="lista">
         {todos.map((p) => {
           const cert = certDe(p);
           return (
             <li
               class="group relative grid gap-x-8 gap-y-1 border-b border-linea py-5 sm:grid-cols-[8.5rem_1fr]"
               data-tipo={p.data.tipo}
+              data-w={palabraPost(p)}
               data-url={urlPost(p)}
               data-cert={cert?.id ?? ''}
               data-texto={[
@@ -137,7 +140,7 @@ const certDe = (p: (typeof todos)[number]) =>
               </div>
               <div>
                 <h2 class="text-lg font-semibold leading-snug text-texto">
-                  <a href={urlPost(p)} class="after:absolute after:inset-0 group-hover:text-carmesi-claro">{p.data.titulo}</a>
+                  <a href={urlPost(p)} class="after:absolute after:inset-0 group-hover:text-hielo">{p.data.titulo}</a>
                   {p.data.borrador && <span class="ml-2 text-sm font-normal text-amber-300">{tx.borrador}</span>}
                 </h2>
                 <p class="mt-1 max-w-[68ch] text-tenue">{extracto(p)}</p>
@@ -222,8 +225,8 @@ const certDe = (p: (typeof todos)[number]) =>
     border-color: var(--color-tenue);
   }
   .filtro[aria-pressed='true'] {
-    color: #fff;
-    background-color: var(--color-carmesi);
-    border-color: var(--color-carmesi);
+    color: var(--escena-inicio);
+    background-color: #fff;
+    border-color: #fff;
   }
 </style>

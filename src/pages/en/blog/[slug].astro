@@ -10,7 +10,7 @@ import {
   extracto,
   slugPost,
   traduccion,
-  urlPost,
+  urlPost, palabraPost,
   mismaCert,
   nombreArea,
   nombreFase,
@@ -46,6 +46,7 @@ const ruta = area ? [{ texto: 'Topics', href: urlTemas('en') }, { texto: nombreA
   fecha={p.data.fecha}
   actualizado={p.data.actualizado}
   minutos={minutos(p.body)}
+  palabra={palabraPost(p)}
   etiquetas={p.data.tags}
   headings={headings}
   borrador={p.data.borrador}

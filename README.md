@@ -22,6 +22,14 @@ npm run build   # lo mismo que hace GitHub antes de publicar
 | Write-ups | `src/content/writeups/` |
 | Blog: técnicas, investigaciones, apuntes y certificaciones | `src/content/blog/` |
 | Colores y tipografía | `src/styles/global.css` |
+| Máquina que se recorre en 3D en la portada | `src/data/portada.ts` |
+
+## Escena 3D
+
+Los títulos, la portada y las palabras de las listas están hechos de partículas (`src/scripts/escena.ts`, WebGL sin
+librerías). Gris es lo que sigue intacto y rojo, lo que ya ha
+caído; los colores son las variables `--escena-…` de `src/styles/global.css`. La palabra de cada publicación sale sola de su título, sus etiquetas o su cadena (`palabraPost` y `palabraWriteup`
+en `src/lib/contenido.ts`). Si el navegador no tiene WebGL o se ha pedido menos movimiento, sale el mismo diseño, quieto.
 
 ## Buscador
 

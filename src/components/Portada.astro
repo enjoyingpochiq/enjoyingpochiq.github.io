@@ -1,0 +1,170 @@
+---
+// La portada, en español (/) y en inglés (/en/): el nombre en partículas, el recorrido en 3D de una máquina
+// (src/data/portada.ts) y, después, lo último, certificaciones, proyectos y sobre mí.
+import Base from '../layouts/Base.astro';
+import Icono from './Icono.astro';
+import Certificaciones from './Certificaciones.astro';
+import { perfil, herramientas } from '../data/perfil';
+import { proyectos } from '../data/proyectos';
+import { recorrido } from '../data/portada';
+import { registro, fecha, writeups, slugWriteup, urlWriteup, type Idioma } from '../lib/contenido';
+
+interface Props {
+  idioma?: Idioma;
+}
+const { idioma = 'es' } = Astro.props;
+const en = idioma === 'en';
+const t = en
+  ? {
+      titulo: `${perfil.nombre}, Penetration Tester at EY`,
+      descripcion: 'Alejandro Hervás Vogt, penetration tester at EY (Málaga, Spain). Write-ups, techniques and notes on offensive security: web, APIs and Active Directory.',
+      intro: 'Penetration tester at EY. I test web applications and infrastructure, and here I publish what I learn on my own.',
+      pista: 'Scroll down to break into the domain. Click anywhere to shake it.',
+      cadena: `Attack chain of ${recorrido.maquina}`,
+      final: `Domain compromised in ${recorrido.pasos.length} steps. That is how ${recorrido.maquina}, a ${recorrido.plataforma} machine, fell.`,
+      leer: 'Read the write-up',
+      ultimo: 'Latest posts',
+      aviso: 'Posts marked ES are only available in Spanish.',
+      blog: 'Whole blog',
+      todos: 'All the write-ups',
+      certs: 'Certifications',
+      proyectos: 'Projects',
+      sobre: 'About me',
+      herramientas: 'Tools I use most',
+      parrafos: [
+        "I work on EY's penetration testing team, testing web applications and infrastructure. What I see at clients stays in their reports; what I learn on my own, in labs and retired machines, I publish here.",
+        "Before moving on to the next technique, I want to understand why the previous one works. And if I do something twice, I end up writing a script so I don't have to do it a third time.",
+        "A finding is useless if the person receiving it doesn't understand it, so I care about the report as much as the exploitation.",
+      ],
+      id: { certs: 'certifications', proyectos: 'projects', sobre: 'about' },
+    }
+  : {
+      titulo: `${perfil.nombre}, ${perfil.puesto}`,
+      descripcion: undefined,
+      intro: 'Pentester en EY. Audito aplicaciones web e infraestructuras, y aquí publico lo que aprendo por mi cuenta.',
+      pista: 'Baja para entrar en el dominio. Pulsa en cualquier punto para sacudirlo.',
+      cadena: `Cadena de ataque de ${recorrido.maquina}`,
+      final: `Dominio comprometido en ${recorrido.pasos.length} pasos. Así cayó ${recorrido.maquina}, una máquina de ${recorrido.plataforma}.`,
+      leer: 'Leer el write-up',
+      ultimo: 'Lo último',
+      aviso: '',
+      blog: 'Todo el blog',
+      todos: 'Todos los write-ups',
+      certs: 'Certificaciones',
+      proyectos: 'Proyectos',
+      sobre: 'Sobre mí',
+      herramientas: 'Herramientas que más uso',
+      parrafos: [
+        'Trabajo en el equipo de pentesting de EY, auditando aplicaciones web e infraestructuras. Lo que veo en los clientes se queda en sus informes; lo que aprendo por mi cuenta, en laboratorios y máquinas retiradas, lo publico aquí.',
+        'Antes de pasar a la siguiente técnica, quiero entender por qué funciona la anterior. Y si repito algo dos veces, acabo escribiendo un script para no hacerlo una tercera.',
+        'Un hallazgo no sirve de nada si quien lo recibe no lo entiende, así que cuido tanto el informe como la explotación.',
+      ],
+      id: { certs: 'certificaciones', proyectos: 'proyectos', sobre: 'sobre-mi' },
+    };
+const ultimas = (await registro(idioma)).slice(0, 6);
+const deIdioma = (await writeups(idioma)).find((w) => slugWriteup(w) === recorrido.writeup);
+const maquina = deIdioma ?? (await writeups('es')).find((w) => slugWriteup(w) === recorrido.writeup);
+if (!maquina) throw new Error(`src/data/portada.ts: no existe el write-up «${recorrido.writeup}»`);
+const enlace = 'underline decoration-1 underline-offset-4 hover:text-white';
+---
+
+<Base titulo={t.titulo} descripcion={t.descripcion} idioma={idioma} alternativas={{ es: '/', en: '/en/' }}>
+  <div class="portada">
+    <section id="inicio">
+      <div class="titular margen pt-16" data-titulo="Alejandro|Hervás"><h1 aria-label={perfil.nombre}>Alejandro<br />Hervás</h1></div>
+      <div class="intro margen">
+        <p class="max-w-[27em] text-lg text-texto sm:text-xl">{t.intro}</p>
+        <p class="pista max-w-[19em]">{t.pista}</p>
+      </div>
+    </section>
+
+    <section id="cadena" aria-label={t.cadena}>
+      <div class="fijo">
+        <ol class="pasos" id="pasos">
+          {recorrido.pasos.map((p) => (
+            <li data-objeto={p.objeto} class="margen">
+              <h3>{p.nombre[idioma]}</h3>
+              <p>{p.texto[idioma]}</p>
+              <code>{p.comando}</code>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <section id="final" class="margen" data-palabra={recorrido.final}>
+      <div class="max-w-[26em]">
+        <p class="text-xl">{t.final}</p>
+        <a href={urlWriteup(maquina)} class="boton mt-6">{t.leer}</a>
+      </div>
+    </section>
+
+    <section class="bloque margen" aria-labelledby="lo-ultimo">
+      <h2 id="lo-ultimo">{t.ultimo}</h2>
+      {t.aviso && <p class="mt-2 text-tenue">{t.aviso}</p>}
+      <ol class="mt-6">
+        {ultimas.map((p) => (
+          <li class="entrada" data-w={p.palabra}>
+            <h3>
+              <a href={p.url} class="after:absolute after:inset-0" hreflang={p.idioma !== idioma ? p.idioma : undefined} lang={p.idioma !== idioma ? p.idioma : undefined}>{p.titulo.split(':')[0]}</a>
+              {p.idioma !== idioma && <span class="ml-2 align-middle font-mono text-sm font-normal text-tenue">{p.idioma.toUpperCase()}</span>}
+            </h3>
+            <p class="mt-3 text-lg text-tenue">{p.tipo}{p.detalle && `, ${p.detalle}`}. <time datetime={p.fecha.toISOString()}>{fecha(p.fecha, idioma)}</time></p>
+          </li>
+        ))}
+      </ol>
+      <p class="mt-10 flex flex-wrap gap-3">
+        <a href={en ? '/en/writeups/' : '/writeups/'} class="boton">{t.todos}</a>
+        <a href={en ? '/en/blog/' : '/blog/'} class="boton-linea">{t.blog}</a>
+      </p>
+    </section>
+
+    <section class="bloque margen" id={t.id.certs} aria-labelledby="titulo-certs">
+      <h2 id="titulo-certs">{t.certs}</h2>
+      <Certificaciones idioma={idioma} />
+    </section>
+
+    <section class="bloque margen" id={t.id.proyectos} aria-labelledby="titulo-proyectos">
+      <h2 id="titulo-proyectos">{t.proyectos}</h2>
+      <ul class="mt-6">
+        {proyectos.map((p) => (
+          <li class="entrada" data-w={p.palabra}>
+            <h3><a href={p.url} rel="noopener" class="after:absolute after:inset-0">{p.nombre}</a></h3>
+            <p class="mt-3 max-w-[34em] text-lg text-tenue">{p.descripcion[idioma]}{p.destacado && ` ${p.destacado[idioma]}.`}</p>
+            {p.tecnologias.length > 0 && <p class="mt-2 text-tenue">{p.tecnologias.join(', ')}</p>}
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="bloque margen" id={t.id.sobre} aria-labelledby="titulo-sobre">
+      <h2 id="titulo-sobre" class="sobre">{t.sobre}</h2>
+      <div class="mt-10 grid gap-x-16 gap-y-12 lg:grid-cols-2">
+        <div class="flex max-w-[62ch] flex-col gap-5 text-xl leading-relaxed">
+          {t.parrafos.map((p) => <p>{p}</p>)}
+          <p class="flex flex-wrap gap-6">
+            <a href={perfil.github} rel="me noopener" class={`inline-flex items-center gap-2 ${enlace}`}><Icono nombre="github" /> GitHub</a>
+            <a href={perfil.linkedin} rel="me noopener" class={`inline-flex items-center gap-2 ${enlace}`}><Icono nombre="linkedin" /> LinkedIn</a>
+          </p>
+        </div>
+        <div>
+          <h3 class="text-xl">{t.herramientas}</h3>
+          <dl class="mt-5">
+            {herramientas.map((h) => (
+              <div class="grid gap-1 border-t border-linea py-4 sm:grid-cols-[8.5rem_1fr] sm:gap-6">
+                <dt class="font-semibold text-texto">{h.nombre}</dt>
+                <dd class="text-tenue">{en ? h.usoEn : h.uso}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .sobre {
+    font-size: clamp(2.4rem, 6vw, 5.5rem);
+  }
+</style>

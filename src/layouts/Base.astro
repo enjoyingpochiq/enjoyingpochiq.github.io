@@ -1,6 +1,7 @@
 ---
 import '@fontsource-variable/atkinson-hyperlegible-next';
 import '@fontsource-variable/atkinson-hyperlegible-mono';
+import '@fontsource-variable/archivo/wdth.css';
 import 'rehype-callouts/theme/obsidian';
 import '../styles/global.css';
 import Cabecera from '../components/Cabecera.astro';
@@ -51,7 +52,8 @@ const imagenUrl = new URL(imagen, Astro.site);
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="alternate" type="application/rss+xml" title={`Publicaciones de ${perfil.nombreCorto}`} href="/rss.xml" />
-    <meta name="theme-color" content="#141518" />
+    <meta name="theme-color" content="#121316" />
+    <script is:inline src="/preparar.js"></script>
     <meta name="referrer" content="strict-origin-when-cross-origin" />
 
     <meta property="og:type" content={articulo ? 'article' : 'website'} />
@@ -87,13 +89,17 @@ const imagenUrl = new URL(imagen, Astro.site);
     })} />
   </head>
   <body class="min-h-screen flex flex-col">
-    <a href="#contenido" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-md focus:bg-carmesi focus:text-white">
+    <a href="#contenido" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-md focus:bg-white focus:text-fondo">
       {idioma === 'en' ? 'Skip to content' : 'Saltar al contenido'}
     </a>
+    <canvas id="escena" aria-hidden="true"></canvas>
     <Cabecera idioma={idioma} alternativas={alternativas} />
     <main id="contenido" class="flex-1">
       <slot />
     </main>
     <Pie idioma={idioma} />
+    <script>
+      import '../scripts/escena';
+    </script>
   </body>
 </html>

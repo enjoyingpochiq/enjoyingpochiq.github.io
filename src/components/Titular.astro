@@ -1,0 +1,16 @@
+---
+// El título de una página escrito con partículas (src/scripts/escena.ts). El <h1> de verdad está en la misma
+// caja: es lo que se ve sin 3D y lo que leen los buscadores y los lectores de pantalla.
+interface Props {
+  titulo: string;
+  // Lo que escriben las partículas, si no es el título: «|» parte la línea
+  palabra?: string;
+  centrado?: boolean;
+}
+const { titulo, palabra = partir(titulo), centrado = false } = Astro.props;
+function partir(t: string) {
+  return t.length > 11 && t.includes(' ') ? t.replace(' ', '|') : t;
+}
+---
+
+<div class="titular" data-titulo={palabra} data-alinear={centrado ? 'centro' : 'izquierda'}><h1>{titulo}</h1></div>

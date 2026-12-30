@@ -1,21 +1,38 @@
 @import "tailwindcss";
+@import "./escena.css";
 @plugin "@tailwindcss/typography";
 
 /* Colores y letras de toda la web.
    Atkinson Hyperlegible está hecha para no confundir letras parecidas (0/O, l/1/I),
    justo lo que importa en comandos, hashes e IPs. */
-@theme {
+@theme static {
   --font-sans: "Atkinson Hyperlegible Next Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Atkinson Hyperlegible Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* Los titulares y las palabras de partículas */
+  --font-titular: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
 
-  --color-fondo: #141518;
-  --color-superficie: #1b1d21;
-  --color-linea: #2b2e34;
-  --color-texto: #ecebe8;
-  --color-tenue: #a6a6ad;
-  --color-carmesi: #e11d48;
-  --color-carmesi-oscuro: #be123c;
-  --color-carmesi-claro: #fb7185;
+  /* Gris es lo que sigue intacto y rojo, lo que ya ha caído. La escena 3D lee --escena-… (en hexadecimal) y mueve
+     --color-fondo entre esos fondos; superficies, líneas y texto secundario salen de él para acompañarlo. */
+  --escena-inicio: #121316;
+  --escena-avance: #1a1416;
+  --escena-final: #6e1722;
+  --escena-despues: #121316;
+  --escena-intacto: #c3c8d2;
+  --escena-comprometido: #e5484d;
+  --color-fondo: var(--escena-inicio);
+  --color-superficie: color-mix(in srgb, var(--color-fondo), #fff 8%);
+  --color-linea: color-mix(in srgb, var(--color-fondo), #fff 24%);
+  --color-texto: #fff;
+  --color-tenue: color-mix(in srgb, var(--color-fondo), #fff 76%);
+  --color-hielo: #d5d9e2;
+  --color-carmesi: #e5484d;
+  --color-carmesi-oscuro: #a3242f;
+  --color-carmesi-claro: #f08a8d;
+}
+
+/* De una página a otra, un fundido en vez de un corte */
+@view-transition {
+  navigation: auto;
 }
 
 html {
@@ -25,40 +42,66 @@ html {
 }
 
 body {
-  background-color: var(--color-fondo);
   color: var(--color-texto);
   font-family: var(--font-sans);
-  font-size: 1rem;
+  font-size: 1.0625rem;
   line-height: 1.6;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
 
+@layer base {
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-titular);
+    font-stretch: 125%;
+    font-weight: 800;
+    line-height: 1.06;
+    letter-spacing: -0.03em;
+  }
+}
+
+.boton,
+.boton-linea {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.8rem 1.5rem;
+  font-weight: 700;
+  border: 2px solid #fff;
+  border-radius: 999px;
+}
+.boton {
+  color: var(--escena-inicio);
+  background-color: #fff;
+}
+.boton:hover {
+  background-color: #dfe2e8;
+  border-color: #dfe2e8;
+}
+.boton-linea:hover {
+  color: var(--escena-inicio);
+  background-color: #fff;
+}
+
 ::selection {
-  background-color: var(--color-carmesi);
+  background-color: var(--color-carmesi-oscuro);
   color: #fff;
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-carmesi-claro);
+  outline: 2px solid #fff;
   outline-offset: 3px;
   border-radius: 4px;
 }
 
-/* La cuadrícula de fondo de la cabecera de la portada */
-.cuadricula {
-  background-image:
-    linear-gradient(to right, #24262b 1px, transparent 1px),
-    linear-gradient(to bottom, #24262b 1px, transparent 1px);
-  background-size: 3.5rem 3.5rem;
-  mask-image: linear-gradient(to bottom, rgb(0 0 0 / 0.8), transparent 85%);
-}
-
 /* ── Texto de los write-ups y del blog ─────────────────────────────────────── */
 .prosa {
-  --tw-prose-invert-body: #d9d8d4;
+  --tw-prose-invert-body: color-mix(in srgb, var(--color-fondo), #fff 88%);
   --tw-prose-invert-headings: var(--color-texto);
   --tw-prose-invert-lead: var(--color-tenue);
-  --tw-prose-invert-links: var(--color-carmesi-claro);
+  --tw-prose-invert-links: var(--color-hielo);
   --tw-prose-invert-bold: var(--color-texto);
   --tw-prose-invert-counters: var(--color-tenue);
   --tw-prose-invert-bullets: var(--color-carmesi);
@@ -66,7 +109,7 @@ body {
   --tw-prose-invert-quotes: var(--color-texto);
   --tw-prose-invert-quote-borders: var(--color-carmesi);
   --tw-prose-invert-captions: var(--color-tenue);
-  --tw-prose-invert-code: #f9c0cb;
+  --tw-prose-invert-code: #e4e7ee;
   --tw-prose-invert-pre-code: #e6e6e6;
   --tw-prose-invert-pre-bg: var(--color-superficie);
   --tw-prose-invert-th-borders: var(--color-linea);
@@ -91,6 +134,9 @@ body {
   font-size: 1.6em;
   letter-spacing: -0.01em;
 }
+.prosa h4 {
+  font-family: var(--font-titular);
+}
 .prosa h3 {
   margin-top: 2em;
   font-size: 1.25em;
@@ -113,7 +159,7 @@ body {
 
 /* Bloques de código */
 .prosa pre {
-  background-color: var(--color-superficie) !important;
+  background-color: color-mix(in srgb, var(--color-fondo), #000 38%) !important;
   border: 1px solid var(--color-linea);
   border-radius: 10px;
   padding: 1rem 1.25rem;
@@ -138,7 +184,7 @@ body {
   color: var(--color-tenue);
   background-color: var(--color-superficie);
   border: 1px solid var(--color-linea);
-  border-bottom-color: #23252a;
+  border-bottom-color: transparent;
   border-radius: 10px 10px 0 0;
 }
 .bloque-codigo .barra button {
@@ -199,10 +245,10 @@ html:has(.visor[open]) {
   max-width: none;
   max-height: none;
   color: var(--color-texto);
-  background-color: var(--color-fondo);
+  background-color: #0a0b0d;
 }
 .visor::backdrop {
-  background-color: var(--color-fondo);
+  background-color: #0a0b0d;
 }
 .visor[open] {
   display: flex;
@@ -263,7 +309,7 @@ html:has(.visor[open]) {
 }
 
 .prosa mark {
-  background-color: rgb(225 29 72 / 0.25);
+  background-color: rgb(229 72 77 / 0.25);
   color: var(--color-texto);
   padding: 0 0.15em;
   border-radius: 3px;
@@ -324,7 +370,7 @@ html:has(.visor[open]) {
   color: #fff;
   background-color: var(--color-carmesi);
   border-radius: 999px;
-  box-shadow: 0 0 0 6px rgb(225 29 72 / 0.18);
+  box-shadow: 0 0 0 6px rgb(229 72 77 / 0.18);
   transition: transform 0.2s;
 }
 .video-yt__boton:hover .video-yt__play {
@@ -386,7 +432,7 @@ html:has(.visor[open]) {
   .video-yt__play {
     width: 3rem;
     height: 3rem;
-    box-shadow: 0 0 0 4px rgb(225 29 72 / 0.18);
+    box-shadow: 0 0 0 4px rgb(229 72 77 / 0.18);
   }
   .video-yt__play svg {
     width: 20px;

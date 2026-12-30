@@ -14,13 +14,13 @@ export interface DatosTarjeta {
 }
 
 const COLOR = {
-  fondo: '#141518',
-  superficie: '#1b1d21',
-  linea: '#2b2e34',
-  texto: '#ecebe8',
-  tenue: '#a6a6ad',
-  carmesi: '#e11d48',
-  carmesiClaro: '#fb7185',
+  fondo: '#121316',
+  superficie: '#24262b',
+  linea: '#4b4d53',
+  texto: '#ffffff',
+  tenue: '#c4c7d5',
+  carmesi: '#e5484d',
+  carmesiClaro: '#f08a8d',
 };
 
 const carpeta = join(process.cwd(), 'node_modules/@fontsource/atkinson-hyperlegible-next/files');
@@ -30,6 +30,13 @@ const fuentes = ([400, 700, 800] as const).map((weight) => ({
   weight,
   style: 'normal' as const,
 }));
+
+fuentes.push({
+  name: 'Archivo',
+  data: readFileSync(join(process.cwd(), 'node_modules/@fontsource/archivo/files/archivo-latin-800-normal.woff')),
+  weight: 800,
+  style: 'normal',
+});
 
 type Nodo = { type: string; props: Record<string, unknown> } | string;
 const h = (type: string, style: Record<string, unknown>, ...children: (Nodo | Nodo[] | false | undefined)[]): Nodo => ({
@@ -65,18 +72,16 @@ export async function tarjeta(d: DatosTarjeta): Promise<Uint8Array> {
       justifyContent: 'space-between',
       padding: '64px 72px 56px 88px',
       backgroundColor: COLOR.fondo,
-      backgroundImage: `radial-gradient(circle at 100% 0%, rgba(225, 29, 72, 0.22), rgba(20, 21, 24, 0) 55%)`,
+      backgroundImage: 'linear-gradient(115deg, #121316 45%, #6e1722 125%)',
       fontFamily: 'Atkinson',
       color: COLOR.texto,
       position: 'relative',
     },
-    // La franja carmesí de la izquierda
-    h('div', { position: 'absolute', left: 0, top: 0, bottom: 0, width: 16, backgroundColor: COLOR.carmesi }),
     h(
       'div',
       { flexDirection: 'column', gap: 18 },
       h('div', { fontSize: 30, color: COLOR.tenue }, d.antetitulo),
-      h('div', { fontSize: tamTitulo, fontWeight: 800, lineHeight: 1.02, letterSpacing: -2, color: '#ffffff', maxWidth: 1000 }, d.titulo),
+      h('div', { fontSize: tamTitulo, fontFamily: 'Archivo', fontWeight: 800, lineHeight: 1.02, letterSpacing: -2, color: '#ffffff', maxWidth: 1000 }, d.titulo),
       d.subtitulo ? h('div', { fontSize: 32, color: COLOR.tenue, lineHeight: 1.35, maxWidth: 980, marginTop: 6 }, d.subtitulo) : false,
       d.etiquetas?.length
         ? h(
@@ -100,7 +105,7 @@ export async function tarjeta(d: DatosTarjeta): Promise<Uint8Array> {
                 fontSize: 26,
                 fontWeight: final ? 700 : 400,
                 color: final ? COLOR.carmesiClaro : COLOR.texto,
-                backgroundColor: final ? 'rgba(225, 29, 72, 0.16)' : COLOR.superficie,
+                backgroundColor: final ? 'rgba(229, 72, 77, 0.25)' : COLOR.superficie,
                 border: `2px solid ${final ? 'rgba(251, 113, 133, 0.5)' : COLOR.linea}`,
                 borderRadius: 10,
                 padding: '6px 14px',
