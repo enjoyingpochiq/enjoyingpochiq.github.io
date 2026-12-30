@@ -202,7 +202,8 @@ def resplandor(centro, ancho, alto, fuerza=2.6, radio=11):
     e=cr.color_ramp.elements; e[0].position=.2; e[0].color=(1,.30,.16,1); e[1].position=.95; e[1].color=(.16,.002,.004,1); k=e.new(.45); k.color=(.95,.03,.022,1)
     l.new(cr.outputs[0],em.inputs[0]); em.inputs[1].default_value=fuerza; l.new(em.outputs[0],ou.inputs[0])
     x,y,z=centro; return malla('resplandor',[(x-ancho/2,y,z-alto/2),(x+ancho/2,y,z-alto/2),(x+ancho/2,y,z+alto/2),(x-ancho/2,y,z+alto/2)],[(0,1,2,3)],mi)
-def render(densidad=.0085, expo=-.55, ambiente=.12):
+def render(densidad=.0085, expo=-.55, ambiente=.12, camara=None):
+    # camara: (posición, a dónde mira, focal), si no es la de siempre
 
     w=bpy.data.worlds.new('w'); S.world=w; w.use_nodes=True; w.node_tree.nodes['Background'].inputs[0].default_value=(.05,.06,.08,1); w.node_tree.nodes['Background'].inputs[1].default_value=ambiente
     nb=caja(0,5,9,30,36,26,mat_simple('x',(1,1,1)),0); nb.modifiers.clear()
@@ -213,7 +214,8 @@ def render(densidad=.0085, expo=-.55, ambiente=.12):
     # ── cámara ──
     c=bpy.data.cameras.new('c'); co=bpy.data.objects.new('c',c); col.objects.link(co); S.camera=co
     ANCHO=MODO=='ancho'
-    if ANCHO: co.location=(-1.6,-3.2,1.5); mira=(-2.2,20,8.0); c.lens=24; c.sensor_width=36
+    if camara: co.location,mira,c.lens=camara; c.sensor_fit='VERTICAL'; c.sensor_height=36
+    elif ANCHO: co.location=(-1.6,-3.2,1.5); mira=(-2.2,20,8.0); c.lens=24; c.sensor_width=36
     else: co.location=(0,-4.6,1.35); mira=(0,20,8.35); c.sensor_fit='VERTICAL'; c.sensor_height=36; c.lens=32; c.shift_y=-.085
     co.rotation_euler=(Vector(mira)-co.location).to_track_quat('-Z','Y').to_euler()
 

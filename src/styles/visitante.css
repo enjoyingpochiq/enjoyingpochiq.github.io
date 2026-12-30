@@ -1,0 +1,309 @@
+/* La carta del visitante (/carta/): la de carta.css con el tono de cada especialidad, y el taller donde se hace */
+[data-tono] {
+  --tono: #f08a8d;
+  --vivo: #e5484d;
+  --halo: #6e1722;
+  --noche: #3a1219;
+}
+[data-tono='hielo'] {
+  --tono: #a9c8ff;
+  --vivo: #6f9bf0;
+  --halo: #27457d;
+  --noche: #1a2740;
+}
+[data-tono='vela'] {
+  --tono: #f3c88b;
+  --vivo: #e09a45;
+  --halo: #6b4317;
+  --noche: #35240f;
+}
+.visitante .sombra {
+  background: var(--halo);
+}
+.visitante .latido {
+  background: radial-gradient(ellipse 30% 20% at 50% 48%, color-mix(in srgb, var(--vivo) 22%, transparent), transparent);
+}
+.visitante .velo {
+  background: linear-gradient(#0b0b0dd9, transparent 19%), linear-gradient(transparent 58%, #0c0c0ee0 75%, #0c0c0ef7);
+}
+.visitante .marco::before {
+  background: radial-gradient(circle at calc(var(--mx)*1%) calc(var(--my)*1%), #fff 0, #c3c8d2 9%, color-mix(in srgb, var(--vivo) 40%, transparent) 26%, transparent 52%);
+}
+.visitante .foil {
+  background: repeating-linear-gradient(115deg, transparent 0 3%, #c3c8d21f 4%, color-mix(in srgb, var(--vivo) 20%, transparent) 5.5%, transparent 8%) calc(var(--mx)*1%) 0/220% 220%, radial-gradient(circle at calc(var(--mx)*1%) calc(var(--my)*1%), #c3c8d266, color-mix(in srgb, var(--vivo) 12%, transparent) 30%, transparent 58%);
+}
+/* --n es el tamaño con el que cabe el alias (src/scripts/visitante.ts) */
+.visitante .nombre {
+  font-size: calc(var(--u)*var(--n, 8.6));
+  white-space: pre;
+}
+.visitante .cabeza {
+  gap: calc(var(--u)*3);
+}
+.visitante .golpe svg {
+  stroke: var(--tono);
+}
+.visitante .rombos .si {
+  background: var(--vivo);
+  border-color: var(--tono);
+  box-shadow: 0 0 calc(var(--u)*2) var(--vivo);
+}
+.visitante .dorso {
+  background: radial-gradient(ellipse at 50% 30%, var(--noche), #121316 70%);
+}
+.visitante .sello {
+  position: absolute;
+  left: 10%;
+  top: 11%;
+  width: 80%;
+}
+:is(.visitante .sello, .aura) path {
+  fill: none;
+  stroke: var(--tono);
+  stroke-width: .55;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.visitante .firma {
+  position: absolute;
+  inset: auto calc(var(--u)*8) calc(var(--u)*9);
+  display: grid;
+  justify-items: center;
+  gap: calc(var(--u)*1.4);
+  text-align: center;
+  font-size: calc(var(--u)*4);
+  color: #d5d9e2;
+}
+.visitante .firma strong {
+  font: 800 calc(var(--u)*var(--n, 8.6))/1 var(--font-titular);
+  font-stretch: 125%;
+  letter-spacing: -.035em;
+  white-space: pre;
+  color: #fff;
+}
+.visitante .firma code {
+  font-family: var(--font-mono);
+  letter-spacing: .12em;
+  color: var(--tono);
+}
+
+/* ── El taller ── */
+.taller {
+  display: grid;
+  gap: 1.75rem;
+}
+/* El sello de detrás es más ancho que la pantalla */
+.recorte {
+  overflow-x: clip;
+}
+.mostrador {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding-block: 1rem 2rem;
+}
+.mostrador .carta {
+  --w: min(20rem, 78vw);
+}
+/* El sello del alias, enorme y girando despacio detrás de la carta */
+.aura {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(46rem, 155vw);
+  translate: -50% -50%;
+  opacity: .2;
+  pointer-events: none;
+  animation: aura 160s linear infinite;
+}
+.aura path {
+  stroke-width: .28;
+}
+@keyframes aura {
+  to {
+    rotate: 1turn;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aura {
+    animation: none;
+  }
+}
+.tres-d .taller .titular {
+  height: clamp(6rem, 17svh, 11rem);
+}
+.taller .titular h1 {
+  font-size: clamp(3rem, 8vw, 6.5rem);
+}
+.taller :is(#datos label, legend) {
+  display: block;
+  margin-bottom: 0.6rem;
+  font-weight: 700;
+}
+#alias {
+  width: 100%;
+  max-width: 28rem;
+  padding: 0.7rem 1.1rem;
+  font-size: 1.25rem;
+  color: #fff;
+  background: color-mix(in srgb, var(--color-fondo), #000 30%);
+  border: 1px solid color-mix(in srgb, var(--color-fondo), #fff 45%);
+  border-radius: 12px;
+}
+#alias::placeholder {
+  color: color-mix(in srgb, var(--color-fondo), #fff 55%);
+}
+.opciones {
+  display: grid;
+  gap: 1.5rem;
+}
+.oficios,
+.rangos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+/* Un <fieldset> flexible deja el <legend> en su propia línea */
+.taller legend {
+  float: left;
+  width: 100%;
+}
+.opciones label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 2.75rem;
+  padding: 0.35rem 1.05rem;
+  color: var(--color-tenue);
+  border: 1px solid var(--color-linea);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color 0.2s, background-color 0.2s, border-color 0.2s;
+}
+.opciones label:hover {
+  color: #fff;
+  border-color: var(--color-tenue);
+}
+.opciones input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.opciones label svg {
+  flex: none;
+  width: 1.35rem;
+  fill: none;
+  stroke: var(--tono);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.opciones label:has(:checked) {
+  color: var(--escena-inicio);
+  background: #fff;
+  border-color: #fff;
+}
+.opciones label:has(:checked) svg {
+  stroke: currentColor;
+}
+.opciones label:has(:focus-visible) {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+.salida {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.salida button {
+  cursor: pointer;
+}
+.salida button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.salida [hidden] {
+  display: none;
+}
+.taller .aviso:empty {
+  display: none;
+}
+.taller .nota {
+  color: var(--color-tenue);
+  font-size: 0.9375rem;
+}
+.taller .nota + .nota {
+  margin-top: -0.9rem;
+}
+.taller .nota a {
+  color: var(--color-hielo);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.taller .nota a:hover {
+  color: #fff;
+}
+@media (min-width: 64rem) {
+  .taller {
+    row-gap: 1.5rem;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 30rem);
+    grid-template-rows: auto auto 1fr;
+    column-gap: 4rem;
+  }
+  .taller > * {
+    grid-column: 1;
+  }
+  .taller > .mostrador {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    align-self: start;
+    position: sticky;
+    top: 5rem;
+  }
+  .mostrador .carta {
+    --w: min(27rem, calc((100svh - 10rem)*.716));
+  }
+}
+
+/* El hueco que falta en el álbum de /coleccion/ */
+.hueco-tuyo {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 1.5rem 2.5rem;
+  align-items: center;
+  margin-top: 4.5rem;
+}
+.hueco-tuyo .muestra {
+  position: relative;
+  display: block;
+  width: clamp(7rem, 20vw, 12rem);
+  aspect-ratio: 63/88;
+  border-radius: .6rem;
+  overflow: hidden;
+  outline: 1px solid var(--color-linea);
+  transition: transform 0.4s;
+}
+.hueco-tuyo:hover .muestra {
+  transform: rotate(-3deg) scale(1.03);
+}
+.hueco-tuyo .muestra img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.hueco-tuyo strong {
+  display: block;
+  font: 800 clamp(1.7rem, 4vw, 3rem)/1.05 var(--font-titular);
+  font-stretch: 125%;
+  letter-spacing: -.03em;
+}
+@media (max-width: 26rem) {
+  .hueco-tuyo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

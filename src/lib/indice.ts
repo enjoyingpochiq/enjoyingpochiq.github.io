@@ -91,6 +91,12 @@ export async function indice(idioma: Idioma): Promise<Documento[]> {
       en ? 'All the cards on this site in one album: machines, techniques and certifications.' : 'Todas las cartas de la web en un álbum: máquinas, técnicas y certificaciones.',
     ),
     suelto(
+      en ? 'Make your own card' : 'Crea tu carta',
+      en ? '/en/card/' : '/carta/',
+      en ? 'Cards' : 'Cartas',
+      en ? 'Write your alias, choose your specialty and download your card.' : 'Escribe tu alias, elige tu especialidad y descarga tu carta.',
+    ),
+    suelto(
       en ? 'Command cheat sheet' : 'Chuleta de comandos',
       en ? '/en/cheatsheet/' : '/chuleta/',
       en ? 'Cheat sheet' : 'Chuleta',

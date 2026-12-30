@@ -60,14 +60,21 @@ function mover(carta: HTMLElement, i: number) {
   const ascuas = Array.from({ length: ligero() ? 24 : 40 }, () => ({ x: Math.random(), y: Math.random(), z: 0.3 + Math.random() * 0.7, f: Math.random() * 9 }));
   // El ascua se dibuja una vez y se copia: un degradado por ascua y fotograma se nota en un móvil
   const chispa = Object.assign(document.createElement('canvas'), { width: 32, height: 32 });
-  const c = chispa.getContext('2d')!, d = c.createRadialGradient(16, 16, 0, 16, 16, 16);
+  const c = chispa.getContext('2d')!;
   // Brasas en los write-ups y chispas de hielo en los hechizos
-  const tonos = carta.classList.contains('hechizo')
-    ? ['rgb(235 243 255)', 'rgb(130 170 255 / 0.6)', 'rgb(90 140 255 / 0)']
-    : ['rgb(255 170 150)', 'rgb(229 60 60 / 0.7)', 'rgb(229 40 45 / 0)'];
-  [0, 0.25, 1].forEach((p, n) => d.addColorStop(p, tonos[n]));
-  c.fillStyle = d;
-  c.fillRect(0, 0, 32, 32);
+  const TONOS: Record<string, string[]> = {
+    brasa: ['rgb(255 170 150)', 'rgb(229 60 60 / 0.7)', 'rgb(229 40 45 / 0)'],
+    hielo: ['rgb(235 243 255)', 'rgb(130 170 255 / 0.6)', 'rgb(90 140 255 / 0)'],
+    vela: ['rgb(255 236 200)', 'rgb(255 170 70 / 0.6)', 'rgb(255 130 30 / 0)'],
+  };
+  function encender() {
+    const d = c.createRadialGradient(16, 16, 0, 16, 16, 16);
+    TONOS[carta.dataset.tono ?? (carta.classList.contains('hechizo') ? 'hielo' : 'brasa')].forEach((t, n) => d.addColorStop([0, 0.25, 1][n], t));
+    c.clearRect(0, 0, 32, 32);
+    c.fillStyle = d;
+    c.fillRect(0, 0, 32, 32);
+  }
+  encender();
   function arder(t: number, dt: number) {
     const W = lienzo.width, H = lienzo.height;
     g.clearRect(0, 0, W, H);
@@ -91,6 +98,15 @@ function mover(carta: HTMLElement, i: number) {
   }
   // El álbum lo lanza al sacar una carta y al devolverla
   carta.addEventListener('despertar', despertar);
+  // Una vuelta entera, para cambiarle la ilustración por el camino, y siempre acaba de frente (/carta/)
+  carta.addEventListener('voltear', () => {
+    encender();
+    tvuelta = 0;
+    giro.setAttribute('aria-pressed', 'false');
+    vuelta = quieto ? 0 : (vuelta % 360) - 360;
+    if (quieto) pintar();
+    despertar();
+  });
 
   function paso(t: number) {
     cuadro = visible ? requestAnimationFrame(paso) : 0;
@@ -114,7 +130,7 @@ function mover(carta: HTMLElement, i: number) {
     luz += (tluz - luz) * k;
     vuelta += (tvuelta - vuelta) * (1 - Math.exp(-ms * 0.0065));
     pintar();
-    if (vuelta < 90) arder(t, ms);
+    if (Math.cos((vuelta * Math.PI) / 180) > 0) arder(t, ms);
     if (quieta && Math.abs(x) + Math.abs(y) + Math.abs(tvuelta - vuelta) < 0.05) {
       cancelAnimationFrame(cuadro);
       cuadro = 0;
