@@ -78,6 +78,12 @@ export async function indice(idioma: Idioma): Promise<Documento[]> {
     ...(await temas(idioma)).map((t) =>
       suelto(nombreArea(t.area, idioma), urlArea(t.area, idioma), en ? 'Topic' : 'Tema', textosArea(t.area, idioma).descripcion),
     ),
+    suelto(
+      en ? 'Technique map' : 'Mapa de técnicas',
+      en ? '/en/map/' : '/mapa/',
+      en ? 'Map' : 'Mapa',
+      en ? 'The path of each machine in 3D and where they cross.' : 'El camino de cada máquina en 3D y dónde se cruzan.',
+    ),
     ...proyectos.map((p) =>
       suelto(p.nombre, en ? '/en/#projects' : '/#proyectos', en ? 'Project' : 'Proyecto', p.descripcion[idioma], p.tecnologias),
     ),

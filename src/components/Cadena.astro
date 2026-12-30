@@ -3,8 +3,9 @@
 interface Props {
   pasos: string[];
   compacta?: boolean; // en las tarjetas: una línea de texto, sin cajas
+  mapa?: { texto: string; url: string }; // esta misma cadena en el mapa de técnicas
 }
-const { pasos, compacta = false } = Astro.props;
+const { pasos, compacta = false, mapa } = Astro.props;
 const ultimo = pasos.length - 1;
 ---
 
@@ -40,6 +41,7 @@ const ultimo = pasos.length - 1;
           </li>
         ))}
       </ol>
+      {mapa && <p class="mt-3 text-sm"><a href={mapa.url} class="text-tenue underline decoration-1 underline-offset-4 hover:text-texto">{mapa.texto}</a></p>}
     </div>
   )
 )}

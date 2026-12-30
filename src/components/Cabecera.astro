@@ -10,12 +10,13 @@ interface Props {
 
 const { idioma = 'es', alternativas } = Astro.props;
 const ruta = Astro.url.pathname;
-// En el móvil no cabe todo en una línea: «Contacto» se queda para pantallas anchas (el contacto está al pie de
-// todas las páginas) y el nombre pasa a ser el icono de la web por debajo de 420 px
+// En el móvil no cabe todo en una línea: «Mapa» (enlazado desde la portada, los temas y los write-ups) y «Contacto»
+// (al pie de todas las páginas) se quedan para pantallas anchas, y el nombre pasa a ser el icono de la web por debajo de 420 px
 const enlaces = [
   { href: idioma === 'en' ? '/en/topics/' : '/temas/', texto: idioma === 'en' ? 'Topics' : 'Temas' },
   { href: idioma === 'en' ? '/en/writeups/' : '/writeups/', texto: 'Write-ups' },
   { href: idioma === 'en' ? '/en/blog/' : '/blog/', texto: 'Blog' },
+  { href: idioma === 'en' ? '/en/map/' : '/mapa/', texto: idioma === 'en' ? 'Map' : 'Mapa', soloAncho: true },
   { href: '#contacto', texto: idioma === 'en' ? 'Contact' : 'Contacto', soloAncho: true },
 ];
 // El enlace al otro idioma: la misma página traducida si existe y, si no, la portada en el otro idioma

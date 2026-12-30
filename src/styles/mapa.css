@@ -1,0 +1,203 @@
+/* El mapa de técnicas (src/components/PaginaMapa.astro). Sin 3D queda el título con su texto y, debajo, la lista. */
+#mapa {
+  position: relative;
+}
+#mapa > canvas,
+.mapa-etiquetas,
+.solo-3d {
+  display: none;
+}
+.mapa-panel {
+  max-width: 80rem;
+  margin-inline: auto;
+  padding: 3.5rem clamp(1.25rem, 4vw, 4rem) 0;
+}
+.mapa-panel h1 {
+  font-size: clamp(2.2rem, 4.2vw, 3.9rem);
+}
+.mapa-panel :is(.mapa-intro, .mapa-ficha) {
+  max-width: 27rem;
+}
+
+.tres-d #mapa {
+  height: 100svh;
+  min-height: 34rem;
+  margin-top: -5rem;
+  overflow: hidden;
+  /* Arrastrar de lado gira el mapa; hacia abajo, sigue bajando la página */
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  mask-image: linear-gradient(#000 88%, transparent);
+}
+.tres-d #mapa.arrastrando {
+  cursor: grabbing;
+}
+.tres-d #mapa > canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* Detrás del texto, la red se apaga */
+.tres-d #mapa::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(90deg, var(--escena-inicio) 12%, transparent 44%);
+  opacity: 0;
+  transition: opacity 0.8s;
+  pointer-events: none;
+}
+.tres-d #mapa.mapa-listo::before {
+  opacity: 0.88;
+}
+.tres-d .solo-3d {
+  display: block;
+}
+.tres-d .mapa-etiquetas {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: block;
+  opacity: 0;
+  transition: opacity 0.8s;
+}
+.tres-d .mapa-panel {
+  position: absolute;
+  left: 0;
+  bottom: 13%;
+  z-index: 3;
+  margin: 0;
+  padding-block: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.8s;
+}
+.tres-d .mapa-listo :is(.mapa-etiquetas, .mapa-panel) {
+  opacity: 1;
+}
+.mapa-panel :is(a, button) {
+  pointer-events: auto;
+}
+.mapa-ficha > div {
+  max-height: 52svh;
+  overflow-y: auto;
+  pointer-events: auto;
+  cursor: auto;
+  user-select: text;
+}
+
+/* Cada nodo es un botón: el dibujo lo ponen las partículas y aquí va su nombre */
+.nodo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  --lado: max(3rem, calc(var(--radio, 0px) * 2));
+  width: var(--lado);
+  height: var(--lado);
+  margin: calc(var(--lado) / -2) 0 0 calc(var(--lado) / -2);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.nodo span {
+  position: absolute;
+  top: calc(50% + var(--radio, 0px) + 4px);
+  left: 50%;
+  translate: calc(-50% + var(--dx, 0px)) 0;
+  width: max-content;
+  max-width: 11rem;
+  font-size: 0.875rem;
+  line-height: 1.2;
+  text-align: center;
+  color: var(--color-hielo);
+  text-shadow: 0 0 6px var(--escena-inicio), 0 0 3px var(--escena-inicio), 0 0 2px var(--escena-inicio);
+  transition: opacity 0.25s, color 0.4s;
+}
+.nodo.comun span {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #fff;
+}
+.nodo:is(.maquina, .final) span {
+  font-family: var(--font-titular);
+  font-stretch: 125%;
+  font-weight: 800;
+  font-size: 1.3rem;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+.nodo.caido span {
+  color: var(--color-carmesi-claro);
+}
+.nodo.tapado span {
+  opacity: 0;
+}
+.nodo.apagado span {
+  opacity: 0.3;
+}
+.nodo.apagado.tapado span {
+  opacity: 0;
+}
+.nodo:is(:hover, :focus-visible, .elegido) {
+  z-index: 2;
+}
+.nodo:is(:hover, :focus-visible, .elegido) span {
+  opacity: 1;
+}
+
+.mapa-ficha-boton {
+  min-height: 2.75rem;
+  padding: 0.4rem 1.1rem;
+  font-weight: 700;
+  color: #fff;
+  border: 1px solid var(--color-tenue);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.mapa-ficha-boton:hover {
+  color: var(--escena-inicio);
+  background-color: #fff;
+}
+
+@media (max-width: 63.99rem) {
+  .tres-d .mapa-panel {
+    right: 0;
+    bottom: 0;
+    padding-block: 5rem 2.5rem;
+    background: linear-gradient(transparent, var(--escena-inicio) 5rem);
+  }
+  .mapa-ficha > div {
+    max-height: 36svh;
+    padding-bottom: 1rem;
+    font-size: 1rem;
+    mask-image: linear-gradient(#000 calc(100% - 1.5rem), transparent);
+  }
+  .mapa-ficha > .mapa-volver {
+    margin-top: 0.5rem;
+  }
+  .tres-d #mapa::before {
+    display: none;
+  }
+  .tres-d .mapa-pista {
+    display: none;
+  }
+  .tres-d .mapa-intro p {
+    font-size: 1rem;
+  }
+  .tres-d #mapa {
+    height: max(100svh, 46rem);
+    mask-image: none;
+  }
+  .nodo span {
+    font-size: 0.8125rem;
+  }
+  .nodo.comun span {
+    font-size: 0.9375rem;
+  }
+  .nodo:is(.maquina, .final) span {
+    font-size: 1.05rem;
+  }
+}
