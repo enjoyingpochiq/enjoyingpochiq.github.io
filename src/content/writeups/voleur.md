@@ -359,5 +359,3 @@ Voleur es un buen recordatorio de que **un dominio sin NTLM no es un dominio seg
 - **Encadenar pertenencias de grupo** (First → Second → Third-Line) fue el hilo para ir ganando acceso a nuevas carpetas del *share*.
 - **Las copias de seguridad son el DC en bandeja**: una VM Linux con el disco C: montado y una clave SSH expuesta llevó a `ntds.dit` + `SYSTEM`, y con `secretsdump … LOCAL` se descifra toda la base de datos **sin tocar el DC en caliente**.
 - **Overpass-the-Hash, no Pass-the-Hash**: como NTLM está deshabilitado, el NT hash del Administrator no vale para un PtH clásico; se usa para pedir un TGT (`getTGT -hashes`) y autenticarse por Kerberos (`wmiexec -k`). El mismo gotcha del principio cierra la máquina.
-
-Candidatas a ficha en Metodología: **DPAPI offline** y **restauración de objetos borrados de AD**, que aún no están en el mapa.
