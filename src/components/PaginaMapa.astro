@@ -1,0 +1,177 @@
+---
+// El mapa de técnicas: /mapa/ y /en/map/. Arriba, la red en 3D (src/scripts/mapa.ts); debajo, lo mismo en texto,
+// que es lo que se lee sin 3D y de donde salen las fichas que se abren al pulsar un nodo.
+import Base from '../layouts/Base.astro';
+import { mapa, maquinasDe, type Nodo } from '../lib/mapa';
+import { type Idioma } from '../lib/contenido';
+import { perfil } from '../data/perfil';
+import '../styles/mapa.css';
+
+interface Props {
+  idioma?: Idioma;
+}
+const { idioma = 'es' } = Astro.props;
+const en = idioma === 'en';
+const { nodos, rutas } = await mapa(idioma);
+const lista = new Intl.ListFormat(idioma, { type: 'conjunction' });
+const plural = (n: number, una: string, varias: string) => `${n} ${n === 1 ? una : varias}`;
+
+const tecnicas = nodos.filter((n) => n.tipo === 'tecnica').sort((a, b) => maquinasDe(b) - maquinasDe(a) || a.nombre.localeCompare(b.nombre, idioma));
+const comunes = tecnicas.filter((n) => maquinasDe(n) > 1);
+const resto = tecnicas.filter((n) => maquinasDe(n) === 1);
+const maquinas = nodos.filter((n) => n.tipo === 'maquina');
+const finales = nodos.filter((n) => n.tipo === 'final');
+const hayEspanol = en && (rutas.some((r) => r.enlace.idioma === 'es') || nodos.some((n) => n.entradas.some((e) => e.idioma === 'es')));
+
+const t = en
+  ? {
+      titulo: 'Technique map',
+      palabra: 'Technique|map',
+      descripcion: `Interactive 3D map of the techniques used in ${lista.format(rutas.map((r) => r.maquina))}: the path of each machine and where they cross.`,
+      intro: `${plural(rutas.length, 'machine', 'machines')} and ${plural(tecnicas.length, 'technique', 'techniques')}. Each path is a machine I have compromised, and paths cross where two machines fell to the same technique.`,
+      tirar: 'Take one down:',
+      pista: 'Drag to rotate, or pick a technique to see how to reach it.',
+      volver: 'Back to the whole map',
+      etiquetas: 'Map nodes',
+      comunes: 'Where paths cross',
+      maquinas: 'Machine by machine',
+      resto: 'Used in one machine',
+      final: 'The end',
+      paso: (n: number, de: number) => `step ${n} of ${de}`,
+      antes: 'Before it',
+      despues: 'Next',
+      saber: 'Read more',
+      leer: 'Read the write-up',
+      acaban: (m: string) => `Where the paths of ${m} end.`,
+      aviso: 'Links marked ES are only available in Spanish.',
+    }
+  : {
+      titulo: 'Mapa de técnicas',
+      palabra: 'Mapa de|técnicas',
+      descripcion: `Mapa interactivo en 3D de las técnicas usadas en ${lista.format(rutas.map((r) => r.maquina))}: el camino de cada máquina y dónde se cruzan.`,
+      intro: `${plural(rutas.length, 'máquina', 'máquinas')} y ${plural(tecnicas.length, 'técnica', 'técnicas')}. Cada camino es una máquina que he comprometido, y se cruzan donde dos cayeron con la misma técnica.`,
+      tirar: 'Haz caer una:',
+      pista: 'Arrastra para girarlo, o elige una técnica para ver cómo se llega a ella.',
+      volver: 'Volver al mapa entero',
+      etiquetas: 'Nodos del mapa',
+      comunes: 'Donde se cruzan',
+      maquinas: 'Máquina a máquina',
+      resto: 'En una sola máquina',
+      final: 'El final',
+      paso: (n: number, de: number) => `paso ${n} de ${de}`,
+      antes: 'Antes',
+      despues: 'Después',
+      saber: 'Para saber más',
+      leer: 'Leer el write-up',
+      acaban: (m: string) => `Donde acaban los caminos de ${m}.`,
+      aviso: '',
+    };
+
+// Lo que necesita la escena; los textos ya están en la página
+const datos = JSON.stringify({
+  nodos: nodos.map((n) => ({ id: n.id, tipo: n.tipo, objeto: n.objeto, pos: n.pos, comun: maquinasDe(n) > 1 })),
+  rutas: rutas.map((r) => r.nodos),
+});
+// Las partículas escriben el nombre a la derecha de la lista: en dos líneas si es largo
+const palabra = (n: Nodo) => (n.nombre.length > 12 ? n.nombre.replace(/[ -](?=[^ -]*$)/, '|') : n.nombre);
+const grupos = [
+  { id: 'cruces', titulo: t.comunes, nodos: comunes },
+  { id: 'maquinas', titulo: t.maquinas, nodos: maquinas },
+  { id: 'resto', titulo: t.resto, nodos: resto },
+  { id: 'final', titulo: t.final, nodos: finales },
+].filter((g) => g.nodos.length);
+const enlace = 'text-texto underline decoration-carmesi decoration-2 underline-offset-4 hover:text-white';
+---
+
+<Base
+  titulo={`${t.titulo} | ${perfil.nombreCorto}`}
+  descripcion={t.descripcion}
+  imagen={en ? '/og/en/map.png' : '/og/mapa.png'}
+  idioma={idioma}
+  alternativas={{ es: '/mapa/', en: '/en/map/' }}
+>
+  <section id="mapa" data-mapa={datos} data-palabra={t.palabra}>
+    <canvas aria-hidden="true"></canvas>
+    <div class="mapa-panel">
+      <div class="mapa-intro">
+        <h1>{t.titulo}</h1>
+        <p class="mt-4 text-lg text-tenue">{t.intro}</p>
+        <div class="solo-3d">
+          <p class="mt-5 flex flex-wrap items-center gap-2">
+            <span class="mr-1">{t.tirar}</span>
+            {rutas.map((r) => <button type="button" class="mapa-ficha-boton" data-n={r.nodos[0]}>{r.maquina}</button>)}
+          </p>
+          <p class="mapa-pista mt-4 text-tenue">{t.pista}</p>
+        </div>
+      </div>
+      <div class="mapa-ficha" hidden>
+        <div aria-live="polite"></div>
+        <button type="button" class="mapa-volver mapa-ficha-boton mt-5">{t.volver}</button>
+      </div>
+    </div>
+    <div class="mapa-etiquetas" role="group" aria-label={t.etiquetas}>
+      {nodos.map((n, i) => (
+        <button type="button" data-n={i} class:list={['nodo', n.tipo, { comun: maquinasDe(n) > 1 }]}><span>{n.nombre}</span></button>
+      ))}
+    </div>
+  </section>
+
+  <div class="mx-auto max-w-7xl px-5 pt-14 sm:px-8">
+    {hayEspanol && <p class="text-tenue">{t.aviso}</p>}
+    {grupos.map((g) => (
+      <section aria-labelledby={`grupo-${g.id}`} class="mb-16">
+        <h2 id={`grupo-${g.id}`} class="text-2xl">{g.titulo}</h2>
+        <ul class="con-palabra mt-6 border-t border-linea">
+          {g.nodos.map((n) => {
+            const ruta = n.tipo === 'maquina' ? rutas[n.usos[0].ruta] : undefined;
+            return (
+              <li class="border-b border-linea py-7" data-w={palabra(n)} data-ficha={n.id}>
+                <h3 class="text-[clamp(1.6rem,3vw,2.5rem)] wrap-anywhere">{n.nombre}</h3>
+                {ruta && (
+                  <>
+                    <p class="mt-2 text-tenue">{ruta.detalle}</p>
+                    <p class="mt-3 text-tenue">{ruta.nodos.slice(1).map((i) => nodos[i].nombre).join(' › ')}</p>
+                    <p class="mt-4">
+                      <a href={ruta.enlace.url} class={enlace} hreflang={ruta.enlace.idioma}>{t.leer}</a>
+                      {ruta.enlace.idioma !== idioma && <span class="ml-2 font-mono text-xs text-tenue">ES</span>}
+                    </p>
+                  </>
+                )}
+                {n.tipo === 'final' && <p class="mt-2 text-tenue">{t.acaban(lista.format(n.usos.map((u) => rutas[u.ruta].maquina)))}</p>}
+                {n.tipo === 'tecnica' && (
+                  <ul class="mt-3 flex flex-col gap-2 text-tenue">
+                    {n.usos.map((u) => {
+                      const r = rutas[u.ruta];
+                      return (
+                        <li>
+                          <a href={r.enlace.url} class={enlace} hreflang={r.enlace.idioma}>{r.maquina}</a>{r.enlace.idioma !== idioma && <span class="ml-1 font-mono text-xs">ES</span>}{[`, ${t.paso(u.paso, r.nodos.length - 2)}.`, u.antes && `${t.antes}: ${u.antes}.`, u.despues && `${t.despues}: ${u.despues}.`].filter(Boolean).join(' ')}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+                {n.entradas.length > 0 && (
+                  <div class="mt-4">
+                    <p>{t.saber}</p>
+                    <ul class="mt-1 flex flex-col gap-1.5">
+                      {n.entradas.map((e) => (
+                        <li>
+                          <a href={e.url} class={enlace} hreflang={e.idioma} lang={e.idioma !== idioma ? e.idioma : undefined}>{e.texto.split(':')[0]}</a>
+                          {e.idioma !== idioma && <span class="ml-2 font-mono text-xs text-tenue">ES</span>}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    ))}
+  </div>
+</Base>
+
+<script>
+  import '../scripts/mapa';
+</script>

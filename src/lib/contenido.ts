@@ -185,7 +185,7 @@ const dePost = (p: Post, conArea = true): Publicacion => {
 
 // Las entradas que se enseñan en cada idioma. En inglés: la traducción si existe, si no la original en español,
 // y además las que solo existen en inglés
-async function postsDe(idioma: Idioma): Promise<Post[]> {
+export async function postsDe(idioma: Idioma): Promise<Post[]> {
   const espanol = await posts('es');
   if (idioma === 'es') return espanol;
   const ingles = await posts('en');
@@ -196,7 +196,7 @@ async function postsDe(idioma: Idioma): Promise<Post[]> {
 
 // Los write-ups que se enseñan en cada idioma: la traducción si existe, si no la original en español,
 // y además los que solo existen en inglés (mismo criterio que postsDe)
-async function writeupsDe(idioma: Idioma): Promise<Writeup[]> {
+export async function writeupsDe(idioma: Idioma): Promise<Writeup[]> {
   const espanol = await writeups('es');
   if (idioma === 'es') return espanol;
   const ingles = await writeups('en');

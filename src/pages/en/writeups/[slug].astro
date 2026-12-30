@@ -61,7 +61,7 @@ const windows = w.data.so.toLowerCase().includes('windows');
       </a>
     )}
   </Fragment>
-  {w.data.cadena.length > 0 && <Cadena slot="cabecera" pasos={cadena(w)} />}
+  {w.data.cadena.length > 0 && <Cadena slot="cabecera" pasos={cadena(w)} mapa={{ texto: 'See it on the technique map', url: `/en/map/#${slugWriteup(w)}` }} />}
   {w.data.video && <VideoYouTube url={w.data.video} titulo={`${w.data.maquina}: video write-up`} />}
   <Content />
 </Lectura>

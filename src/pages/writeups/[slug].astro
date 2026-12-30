@@ -44,7 +44,7 @@ const windows = w.data.so.toLowerCase().includes('windows');
       </a>
     )}
   </Fragment>
-  {w.data.cadena.length > 0 && <Cadena slot="cabecera" pasos={cadena(w)} />}
+  {w.data.cadena.length > 0 && <Cadena slot="cabecera" pasos={cadena(w)} mapa={{ texto: 'Verla en el mapa de técnicas', url: `/mapa/#${w.id}` }} />}
   {/* El vídeo del canal: no carga nada de YouTube hasta que se pulsa (ver /privacidad/#videos) */}
   {w.data.video && <VideoYouTube url={w.data.video} titulo={`${w.data.maquina}: write-up en vídeo`} />}
   <Content />

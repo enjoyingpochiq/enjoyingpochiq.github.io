@@ -23,6 +23,7 @@ const t = en
       cadena: `Attack chain of ${recorrido.maquina}`,
       final: `Domain compromised in ${recorrido.pasos.length} steps. That is how ${recorrido.maquina}, a ${recorrido.plataforma} machine, fell.`,
       leer: 'Read the write-up',
+      mapa: 'Technique map',
       ultimo: 'Latest posts',
       aviso: 'Posts marked ES are only available in Spanish.',
       blog: 'Whole blog',
@@ -46,6 +47,7 @@ const t = en
       cadena: `Cadena de ataque de ${recorrido.maquina}`,
       final: `Dominio comprometido en ${recorrido.pasos.length} pasos. Así cayó ${recorrido.maquina}, una máquina de ${recorrido.plataforma}.`,
       leer: 'Leer el write-up',
+      mapa: 'Mapa de técnicas',
       ultimo: 'Lo último',
       aviso: '',
       blog: 'Todo el blog',
@@ -95,7 +97,10 @@ const enlace = 'underline decoration-1 underline-offset-4 hover:text-white';
     <section id="final" class="margen" data-palabra={recorrido.final}>
       <div class="max-w-[26em]">
         <p class="text-xl">{t.final}</p>
-        <a href={urlWriteup(maquina)} class="boton mt-6">{t.leer}</a>
+        <p class="mt-6 flex flex-wrap gap-3">
+          <a href={urlWriteup(maquina)} class="boton">{t.leer}</a>
+          <a href={en ? '/en/map/' : '/mapa/'} class="boton-linea">{t.mapa}</a>
+        </p>
       </div>
     </section>
 

@@ -23,6 +23,7 @@ npm run build   # lo mismo que hace GitHub antes de publicar
 | Blog: técnicas, investigaciones, apuntes y certificaciones | `src/content/blog/` |
 | Colores y tipografía | `src/styles/global.css` |
 | Máquina que se recorre en 3D en la portada | `src/data/portada.ts` |
+| Dibujos y entradas de cada técnica del mapa | `src/data/mapa.ts` |
 
 ## Escena 3D
 
@@ -30,6 +31,14 @@ Los títulos, la portada y las palabras de las listas están hechos de partícul
 librerías). Gris es lo que sigue intacto y rojo, lo que ya ha
 caído; los colores son las variables `--escena-…` de `src/styles/global.css`. La palabra de cada publicación sale sola de su título, sus etiquetas o su cadena (`palabraPost` y `palabraWriteup`
 en `src/lib/contenido.ts`). Si el navegador no tiene WebGL o se ha pedido menos movimiento, sale el mismo diseño, quieto.
+
+## Mapa de técnicas
+
+`/mapa/` (y `/en/map/`) enseña en 3D el camino de cada máquina hasta root o SYSTEM y dónde se cruzan. Sale solo de la
+`cadena` de los write-ups: al publicar una máquina nueva aparece su camino, y se cruza con otro si un paso se llama igual
+(lo que va entre paréntesis no cuenta: «Kerberoasting dirigido (WriteSPN)» y «Kerberoasting dirigido» son la misma). En
+`src/data/mapa.ts` se puede elegir el dibujo de una técnica y las entradas que la explican. Cada nodo tiene su enlace
+(`/mapa/#dcsync`). Debajo está todo en texto, que es lo que se ve sin WebGL o con menos movimiento.
 
 ## Buscador
 
