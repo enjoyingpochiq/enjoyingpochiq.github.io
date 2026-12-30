@@ -125,6 +125,7 @@ html.en-directo {
   margin-top: 0.6rem;
 }
 .directo-paso .directo-texto {
+  font-variant-ligatures: none; /* «--» es SQL, no una raya */
   min-height: 4.8em; /* tres líneas: el título no baila de un paso a otro */
 }
 .directo-final > .directo-botones {
