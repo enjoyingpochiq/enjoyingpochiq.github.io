@@ -3,7 +3,9 @@ import { render } from 'astro:content';
 import Lectura from '../../layouts/Lectura.astro';
 import Icono from '../../components/Icono.astro';
 import Cadena from '../../components/Cadena.astro';
+import Carta from '../../components/Carta.astro';
 import VideoYouTube from '../../components/VideoYouTube.astro';
+import { cartas } from '../../data/cartas';
 import { writeups, DIFICULTADES, minutos, extracto, cadena, nombreArea, urlArea, traduccionWriteup, urlWriteup } from '../../lib/contenido';
 
 export async function getStaticPaths() {
@@ -15,6 +17,8 @@ const { Content, headings } = await render(w);
 const traduccion = await traduccionWriteup(w);
 const alternativas = traduccion ? { es: urlWriteup(w), en: urlWriteup(traduccion) } : undefined;
 const dificultad = DIFICULTADES[w.data.dificultad];
+// Al compartirlo se ve su carta, si la tiene
+const conCarta = w.id in cartas;
 const windows = w.data.so.toLowerCase().includes('windows');
 ---
 
@@ -31,7 +35,7 @@ const windows = w.data.so.toLowerCase().includes('windows');
   etiquetas={w.data.tags}
   headings={headings}
   borrador={w.data.borrador}
-  imagen={`/og/writeups/${w.id}.png`}
+  imagen={conCarta ? `/cartas/${w.id}/compartir-es.jpg` : `/og/writeups/${w.id}.png`}
   alternativas={alternativas}
 >
   <Fragment slot="meta">
@@ -44,6 +48,7 @@ const windows = w.data.so.toLowerCase().includes('windows');
       </a>
     )}
   </Fragment>
+  {conCarta && <Carta slot="carta" w={w} />}
   {w.data.cadena.length > 0 && <Cadena slot="cabecera" pasos={cadena(w)} mapa={{ texto: 'Verla en el mapa de técnicas', url: `/mapa/#${w.id}` }} />}
   {/* El vídeo del canal: no carga nada de YouTube hasta que se pulsa (ver /privacidad/#videos) */}
   {w.data.video && <VideoYouTube url={w.data.video} titulo={`${w.data.maquina}: write-up en vídeo`} />}

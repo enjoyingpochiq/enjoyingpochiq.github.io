@@ -10,3 +10,8 @@ dist/
 *.log
 .env
 .env.*
+
+# Lo que deja Blender al dibujar las cartas
+arte/v/
+arte/r/
+__pycache__/

@@ -24,6 +24,7 @@ npm run build   # lo mismo que hace GitHub antes de publicar
 | Colores y tipografía | `src/styles/global.css` |
 | Máquina que se recorre en 3D en la portada | `src/data/portada.ts` |
 | Dibujos y entradas de cada técnica del mapa | `src/data/mapa.ts` |
+| Cartas de los write-ups | `src/data/cartas.ts` y `public/cartas/` |
 
 ## Escena 3D
 
@@ -43,6 +44,13 @@ y, después, el número de partículas.
 (lo que va entre paréntesis no cuenta: «Kerberoasting dirigido (WriteSPN)» y «Kerberoasting dirigido» son la misma). En
 `src/data/mapa.ts` se puede elegir el dibujo de una técnica y las entradas que la explican. Cada nodo tiene su enlace
 (`/mapa/#dcsync`). Debajo está todo en texto, que es lo que se ve sin WebGL o con menos movimiento.
+
+## Cartas de los write-ups
+
+Cada write-up que esté en `src/data/cartas.ts` lleva su carta al lado del título (`src/components/Carta.astro`), y es lo que se
+ve al compartir el enlace. La dificultad y los pasos salen de la cabecera del write-up. Si cambias algo que salga en la carta,
+repite la imagen para compartir con `node arte/compartir.mjs`. Un write-up sin carta se publica igual, con la imagen de
+siempre. Cómo se hacen las ilustraciones: `arte/README.md`.
 
 ## Buscador
 

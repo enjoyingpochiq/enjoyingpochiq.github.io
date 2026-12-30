@@ -12,7 +12,7 @@ export interface DatosTecnica {
 }
 
 // Pasos de la cadena que no son una técnica, sino el punto de partida
-export const omitir = ['Brecha asumida'];
+export const omitir = ['Brecha asumida', 'Assumed breach'];
 
 export const tecnicas: Record<string, DatosTecnica> = {
   'Autenticación Kerberos': { objeto: 'ticket' },
