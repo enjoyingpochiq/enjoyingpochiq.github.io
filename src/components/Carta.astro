@@ -1,0 +1,82 @@
+---
+// La carta coleccionable de un write-up. Se inclina con el puntero o el dedo y se gira al pulsarla
+// (src/scripts/carta.ts). Todo lo que dice está también en el texto de la página.
+import { cadena, idiomaWriteup, nombreArea, slugWriteup, DIFICULTADES, DIFICULTAD_EN, type Writeup } from '../lib/contenido';
+import { cartas } from '../data/cartas';
+import { omitir } from '../data/mapa';
+import '../styles/carta.css';
+
+interface Props {
+  w: Writeup;
+}
+const { w } = Astro.props;
+const idioma = idiomaWriteup(w);
+const en = idioma === 'en';
+const slug = slugWriteup(w);
+const datos = cartas[slug];
+const niveles = Object.keys(DIFICULTADES);
+const nivel = niveles.indexOf(w.data.dificultad);
+const dificultad = en ? DIFICULTAD_EN[w.data.dificultad].replace(/^./, (c) => c.toUpperCase()) : DIFICULTADES[w.data.dificultad].nombre;
+// Sin lo que va entre paréntesis ni el punto de partida, como en el mapa de técnicas
+const pasos = cadena(w).filter((p) => !omitir.includes(p)).map((p) => p.replace(/\s*\([^)]*\)/g, ''));
+const final = pasos.at(-1);
+const etiqueta = en
+  ? `${w.data.maquina} card: ${datos?.escena.en}. Press to turn it over`
+  : `Carta de ${w.data.maquina}: ${datos?.escena.es}. Pulsa para darle la vuelta`;
+const ICONOS = {
+  diana: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
+  usuario: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.5-7 8-7s8 2.500 8 7M12 14v7M9 18l3 3 3-3"/>',
+  llama: '<path d="M12 2.500c.8 4.200 6 6.300 6 11.500a6 6 0 0 1-12 0c0-2.300 1.200-3.800 2.500-5 .3 1.700 1 2.500 2 2.900C10 8.500 10.300 5.300 12 2.500z"/><path d="M12 14.500c1.500 1.300 1.800 2.200 1.800 3.200a1.800 1.800 0 0 1-3.600 0c0-1 .5-2 1.800-3.200z"/>',
+  disco: '<ellipse cx="12" cy="5.500" rx="7.500" ry="3"/><path d="M4.500 5.500v13c0 1.700 3.400 3 7.500 3s7.500-1.300 7.500-3v-13M4.500 12c0 1.700 3.400 3 7.500 3s7.500-1.300 7.500-3"/>',
+  cadena: '<rect x="1.500" y="8.500" width="10" height="7" rx="3.500"/><rect x="12.500" y="8.500" width="10" height="7" rx="3.500"/><path d="M8.500 12h7"/>',
+  llave: '<circle cx="7" cy="12" r="4.500"/><path d="M11.500 12H22v4M17.500 12v3"/>',
+};
+---
+
+{datos && (
+  <div class="carta" data-carta={slug} data-frase={datos.frase[idioma]}>
+    <span class="sombra"></span>
+    <button class="giro" type="button" aria-pressed="false" aria-label={etiqueta}>
+      <span class="cara frente">
+        <img class="capa fondo" src={`/cartas/${slug}/fondo.webp`} width="1008" height="1408" alt="" draggable="false" />
+        <span class="latido"></span>
+        <canvas></canvas>
+        <img class="capa figura" src={`/cartas/${slug}/figura.webp`} width="1008" height="1408" alt="" draggable="false" />
+        <span class="velo"></span>
+        <span class="foil"></span>
+        <span class="cabeza">
+          <span class:list={['nombre', { largo: w.data.maquina.length > 9 }]}>{w.data.maquina}</span>
+          <span class="nivel">{dificultad}<span class="rombos">{niveles.map((_, i) => <i class:list={{ si: i <= nivel }}></i>)}</span></span>
+        </span>
+        <span class="datos-carta">
+          {datos.golpes.map((g) => (
+            <span class="golpe">
+              <svg viewBox="0 0 24 24" set:html={ICONOS[g.icono]} />
+              <span><b>{g.nombre[idioma]}</b><span>{g.texto[idioma]}</span></span>
+            </span>
+          ))}
+          <span class="linea">
+            <span>{w.data.plataforma}, {w.data.so}</span>
+            {w.data.area && <span>{nombreArea(w.data.area, idioma)}</span>}
+            <span>{`${pasos.length - 1} ${en ? 'steps' : 'pasos'}`}</span>
+          </span>
+        </span>
+        <span class="marco"></span>
+        <span class="brillo"></span>
+      </span>
+      <span class="cara dorso">
+        <svg class="ojo" viewBox="0 0 100 108"><path d="M50 8a27 27 0 0 0-14.500 49.800L25 100h50L64.500 57.800A27 27 0 0 0 50 8z" /></svg>
+        <span class="camino">
+          <strong>{en ? `The path to ${final}` : `El camino hasta ${final}`}</strong>
+          <span class="pasos-carta">{pasos.map((p) => <span class="paso">{p}</span>)}</span>
+        </span>
+        <span class="marco"></span>
+        <span class="brillo"></span>
+      </span>
+    </button>
+  </div>
+)}
+
+<script>
+  import '../scripts/carta';
+</script>

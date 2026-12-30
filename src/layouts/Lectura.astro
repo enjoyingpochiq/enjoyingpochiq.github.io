@@ -100,7 +100,8 @@ const conIndice = indice.length >= 3;
       </>
     )}
 
-    <header class="mt-6">
+    <header class={`mt-6 ${Astro.slots.has('carta') ? 'con-carta' : ''}`}>
+      <div class="min-w-0">
       {borrador && (
         <p class="mb-4 inline-block rounded-md border border-amber-300/40 px-2.5 py-1 text-sm text-amber-300">
           {t.borrador}
@@ -134,7 +135,9 @@ const conIndice = indice.length >= 3;
           ))}
         </ul>
       )}
-      {Astro.slots.has('cabecera') && <div class="mt-7"><slot name="cabecera" /></div>}
+      </div>
+      {Astro.slots.has('carta') && <div class="hueco-carta"><slot name="carta" /></div>}
+      {Astro.slots.has('cabecera') && <div class="mt-7 min-w-0"><slot name="cabecera" /></div>}
     </header>
 
     {conIndice && (
