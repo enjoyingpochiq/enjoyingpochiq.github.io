@@ -1,0 +1,408 @@
+---
+// La chuleta: /chuleta/ y /en/cheatsheet/. Los comandos de los write-ups y del blog por técnica, para buscarlos y copiarlos.
+// La técnica y la búsqueda van en la dirección (?tecnica=dcsync&q=ticket), así que se pueden compartir.
+import type { ComponentProps } from 'astro/types';
+import { Code } from 'astro:components';
+import Base from '../layouts/Base.astro';
+import Titular from './Titular.astro';
+import { chuleta } from '../lib/chuleta';
+import type { Idioma } from '../lib/contenido';
+import { perfil } from '../data/perfil';
+
+interface Props {
+  idioma?: Idioma;
+}
+const { idioma = 'es' } = Astro.props;
+const en = idioma === 'en';
+const grupos = await chuleta(idioma);
+const total = grupos.reduce((n, g) => n + g.comandos.length, 0);
+const t = en
+  ? {
+      titulo: 'Cheat sheet',
+      descripcion: 'Pentesting commands from my write-ups and posts, by technique and ready to copy: Active Directory, Kerberos, SMB, FTP, SQL injection and more.',
+      intro: `${total} commands from my write-ups and posts, by technique. Replace anything between < > with your own values.`,
+      buscar: 'Search the commands',
+      ejemplo: 'Search commands',
+      tecnica: 'Technique',
+      todas: 'All techniques',
+      copiar: 'Copy',
+      en: 'From',
+      nada: 'No command matches that search.',
+      limpiar: 'Clear filters',
+    }
+  : {
+      titulo: 'Chuleta',
+      descripcion: 'Comandos de pentesting de mis write-ups y entradas, por técnica y listos para copiar: Active Directory, Kerberos, SMB, FTP, SQL Injection y más.',
+      intro: `${total} comandos de mis write-ups y entradas, por técnica. Cambia lo que va entre < > por tus datos.`,
+      buscar: 'Buscar en los comandos',
+      ejemplo: 'Buscar comando',
+      tecnica: 'Técnica',
+      todas: 'Todas las técnicas',
+      copiar: 'Copiar',
+      en: 'De',
+      nada: 'Ningún comando coincide con esa búsqueda.',
+      limpiar: 'Quitar los filtros',
+    };
+
+// Lo que hay que cambiar (<IP>, <usuario>…) se ve de un vistazo. <I> y <SR> son parte del formato de los certificados
+const marcarHuecos: NonNullable<ComponentProps<typeof Code>['transformers']>[number] = {
+  preprocess(codigo, opciones) {
+    opciones.decorations = [...codigo.matchAll(/<(?!I>|SR>)[^<>'"\n]+>/g)].map((m) => ({
+      start: m.index,
+      end: m.index + m[0].length,
+      properties: { class: 'hueco' },
+    }));
+  },
+};
+---
+
+<Base
+  titulo={`${en ? 'Pentesting cheat sheet' : 'Chuleta de comandos de pentesting'} | ${perfil.nombreCorto}`}
+  descripcion={t.descripcion}
+  imagen={en ? '/og/en/cheatsheet.png' : '/og/chuleta.png'}
+  idioma={idioma}
+  alternativas={{ es: '/chuleta/', en: '/en/cheatsheet/' }}
+>
+  <div class="mx-auto max-w-7xl px-5 pt-14 sm:px-8 sm:pt-20">
+    <header>
+      <Titular titulo={t.titulo} />
+      <p class="mt-5 max-w-3xl text-lg leading-relaxed text-tenue">{t.intro}</p>
+    </header>
+
+    <div class="chuleta mt-10">
+      <div class="lateral">
+        <form role="search" id="filtros" class="requiere-js">
+          <label class="sr-only" for="consulta">{t.buscar}</label>
+          <input id="consulta" type="search" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder={t.ejemplo} />
+          <label class="sr-only" for="tecnica">{t.tecnica}</label>
+          <select id="tecnica">
+            <option value="">{t.todas}</option>
+            {grupos.map((g) => <option value={g.id}>{g.nombre} ({g.comandos.length})</option>)}
+          </select>
+        </form>
+        <nav aria-label={t.tecnica}>
+          <ul>
+            <li><a href={Astro.url.pathname} data-tecnica="">{t.todas} <span>{total}</span></a></li>
+            {grupos.map((g) => (
+              <li><a href={`#${g.id}`} data-tecnica={g.id}>{g.nombre} <span>{g.comandos.length}</span></a></li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+
+      <div class="min-w-0">
+        <p id="estado" class="sr-only" role="status"></p>
+        <p id="nada" class="text-tenue" hidden>
+          {t.nada} <button type="button" id="limpiar" class="cursor-pointer text-texto underline decoration-carmesi decoration-2 underline-offset-4 hover:text-white">{t.limpiar}</button>
+        </p>
+        {grupos.map((g) => (
+          <section id={g.id} data-palabra={g.palabra} aria-labelledby={`t-${g.id}`}>
+            <h2 id={`t-${g.id}`}>{g.nombre}</h2>
+            <ul>
+              {g.comandos.map((c) => (
+                <li data-comando>
+                  <div class="que">
+                    <h3>{c.que}</h3>
+                    <button type="button" class="requiere-js" data-copiar aria-label={`${t.copiar}: ${c.que}`}>{t.copiar}</button>
+                  </div>
+                  <Code code={c.texto} lang={c.lenguaje as 'bash'} theme="github-dark" transformers={[marcarHuecos]} />
+                  <p class="fuentes">
+                    {t.en}{' '}
+                    {c.fuentes.map((f, i) => (
+                      <>{i > 0 && ', '}<a href={f.url} hreflang={f.idioma}>{f.nombre}</a>{f.idioma !== idioma && ' (ES)'}</>
+                    ))}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </div>
+  </div>
+</Base>
+
+<script>
+  import { normalizar, terminos } from '../scripts/buscador';
+
+  const ingles = document.documentElement.lang === 'en';
+  const TEXTO = ingles
+    ? { copiar: 'Copy', copiado: 'Copied', error: 'Could not copy', cuantos: (n: number) => (n === 1 ? '1 command' : `${n} commands`) }
+    : { copiar: 'Copiar', copiado: 'Copiado', error: 'No se ha podido copiar', cuantos: (n: number) => (n === 1 ? '1 comando' : `${n} comandos`) };
+  const pedir = <T extends Element>(s: string) => document.querySelector<T>(s)!;
+  const consulta = pedir<HTMLInputElement>('#consulta');
+  const selector = pedir<HTMLSelectElement>('#tecnica');
+  const caja = pedir<HTMLElement>('.chuleta');
+  const titular = pedir<HTMLElement>('[data-titulo]');
+  const enlaces = [...document.querySelectorAll<HTMLAnchorElement>('[data-tecnica]')];
+  const secciones = [...document.querySelectorAll<HTMLElement>('.chuleta section')].map((el) => {
+    const nombre = el.querySelector('h2')!.textContent ?? '';
+    return {
+      el,
+      comandos: [...el.querySelectorAll<HTMLElement>('[data-comando]')].map((li) => ({
+        li,
+        texto: normalizar(`${nombre} ${li.querySelector('h3')!.textContent} ${li.querySelector('pre')!.textContent} ${li.querySelector('.fuentes')!.textContent}`),
+      })),
+    };
+  });
+
+  function filtrar() {
+    const palabras = terminos(consulta.value);
+    const tecnica = selector.value;
+    let visibles = 0;
+    for (const { el, comandos } of secciones) {
+      let aqui = 0;
+      for (const { li, texto } of comandos) {
+        const ok = (!tecnica || el.id === tecnica) && palabras.every((p) => texto.includes(p));
+        li.hidden = !ok;
+        if (ok) aqui++;
+      }
+      el.hidden = aqui === 0;
+      visibles += aqui;
+    }
+    for (const a of enlaces) {
+      if (a.dataset.tecnica === tecnica) a.setAttribute('aria-current', 'true');
+      else a.removeAttribute('aria-current');
+    }
+    pedir<HTMLElement>('#nada').hidden = visibles > 0;
+    pedir('#estado').textContent = tecnica || palabras.length ? TEXTO.cuantos(visibles) : '';
+    // Las partículas del título escriben la técnica elegida
+    titular.dataset.consulta = secciones.find((s) => s.el.id === tecnica)?.el.dataset.palabra ?? '';
+    const url = new URL(location.href);
+    for (const [clave, valor] of [['tecnica', tecnica], ['q', consulta.value.trim()]]) {
+      if (valor) url.searchParams.set(clave, valor);
+      else url.searchParams.delete(clave);
+    }
+    url.hash = '';
+    if (url.href !== location.href) history.replaceState(null, '', url);
+  }
+
+  // Al cambiar de técnica desde abajo, la lista nueva empieza arriba
+  function elegir(tecnica: string) {
+    selector.value = tecnica;
+    filtrar();
+    if (caja.getBoundingClientRect().top < 0) caja.scrollIntoView();
+  }
+
+  for (const a of enlaces) {
+    a.addEventListener('click', (e) => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault();
+      elegir(a.dataset.tecnica!);
+    });
+    // En otra pestaña se abre también filtrada
+    if (a.dataset.tecnica) a.href = `?tecnica=${a.dataset.tecnica}`;
+  }
+  selector.addEventListener('change', () => elegir(selector.value));
+  consulta.addEventListener('input', filtrar);
+  pedir('#filtros').addEventListener('submit', (e) => e.preventDefault());
+  pedir('#limpiar').addEventListener('click', () => {
+    consulta.value = '';
+    elegir('');
+    consulta.focus();
+  });
+
+  for (const boton of document.querySelectorAll<HTMLButtonElement>('[data-copiar]')) {
+    let espera = 0;
+    boton.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(boton.closest('li')!.querySelector('code')!.textContent ?? '');
+        boton.textContent = TEXTO.copiado;
+        pedir('#estado').textContent = TEXTO.copiado;
+      } catch {
+        boton.textContent = TEXTO.error;
+        pedir('#estado').textContent = TEXTO.error;
+      }
+      clearTimeout(espera);
+      espera = window.setTimeout(() => (boton.textContent = TEXTO.copiar), 1800);
+    });
+  }
+
+  const parametros = new URLSearchParams(location.search);
+  const pedida = parametros.get('tecnica') ?? '';
+  if (secciones.some((s) => s.el.id === pedida)) selector.value = pedida;
+  consulta.value = parametros.get('q') ?? consulta.value;
+  if (selector.value || consulta.value) filtrar();
+  else enlaces[0].setAttribute('aria-current', 'true');
+</script>
+
+<noscript is:inline><style>.requiere-js { display: none !important; }</style></noscript>
+
+<style>
+  .chuleta {
+    display: grid;
+    gap: 2rem;
+    scroll-margin-top: 5rem;
+  }
+  .lateral {
+    position: sticky;
+    top: 4rem;
+    z-index: 10;
+    margin-inline: -1.25rem;
+    padding: 0.75rem 1.25rem;
+    background-color: var(--color-fondo);
+  }
+  .lateral form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+  }
+  .lateral :is(input, select) {
+    width: 100%;
+    min-width: 0;
+    height: 2.75rem;
+    padding-inline: 0.75rem;
+    color: var(--color-texto);
+    background-color: var(--color-superficie);
+    border: 1px solid var(--color-linea);
+    border-radius: 0.5rem;
+    text-overflow: ellipsis;
+  }
+  .lateral input::placeholder {
+    color: var(--color-tenue);
+  }
+  .lateral nav {
+    display: none;
+  }
+  @media (min-width: 40rem) {
+    .lateral {
+      margin-inline: -2rem;
+      padding-inline: 2rem;
+    }
+  }
+  @media (min-width: 64rem) {
+    .chuleta {
+      grid-template-columns: 16rem minmax(0, 1fr);
+      gap: 4rem;
+    }
+    .lateral {
+      top: 5rem;
+      align-self: start;
+      display: flex;
+      flex-direction: column;
+      max-height: calc(100vh - 6rem);
+      margin: 0;
+      padding: 0;
+    }
+    .lateral form {
+      grid-template-columns: 1fr;
+      padding: 0.25rem;
+    }
+    .lateral select {
+      display: none;
+    }
+    .lateral nav {
+      display: block;
+      min-height: 0;
+      margin-top: 0.75rem;
+      overflow-y: auto;
+    }
+  }
+  .lateral a {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.3rem 0.75rem;
+    font-size: 0.9375rem;
+    color: var(--color-tenue);
+    border-left: 2px solid var(--color-linea);
+  }
+  .lateral a:focus-visible {
+    outline-offset: -2px;
+  }
+  .lateral a span {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 2;
+  }
+  .lateral a:hover {
+    color: var(--color-texto);
+  }
+  .lateral a[aria-current] {
+    color: var(--color-texto);
+    font-weight: 600;
+    border-color: var(--color-carmesi);
+  }
+
+  section {
+    scroll-margin-top: 9rem;
+    margin-bottom: 4rem;
+  }
+  h2 {
+    font-size: clamp(1.6rem, 3vw, 2.25rem);
+  }
+  [data-comando] {
+    padding-block: 1.5rem;
+    border-bottom: 1px solid var(--color-linea);
+  }
+  .que {
+    display: flex;
+    align-items: start;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  h3 {
+    padding-top: 0.3rem;
+    font-family: var(--font-sans);
+    font-stretch: normal;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: 0;
+  }
+  [data-copiar] {
+    flex: none;
+    min-width: 5.25rem;
+    min-height: 2.25rem;
+    padding-inline: 0.9rem;
+    font-size: 0.9375rem;
+    border: 1px solid var(--color-linea);
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  [data-copiar]:hover {
+    color: var(--escena-inicio);
+    background-color: #fff;
+    border-color: #fff;
+  }
+  @media (pointer: coarse) {
+    [data-copiar] {
+      min-height: 2.75rem;
+    }
+  }
+  /* El comando entero a la vista: si no cabe, baja de línea en vez de esconderse */
+  [data-comando] :global(pre) {
+    margin-top: 0.75rem;
+    padding: 0.85rem 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    background-color: color-mix(in srgb, var(--color-fondo), #000 38%) !important;
+    border: 1px solid var(--color-linea);
+    border-radius: 10px;
+  }
+  [data-comando] :global(.hueco),
+  [data-comando] :global(.hueco span) {
+    color: #fff !important;
+  }
+  [data-comando] :global(.hueco) {
+    text-decoration: underline dotted var(--color-tenue);
+    text-underline-offset: 4px;
+  }
+  .fuentes {
+    margin-top: 0.6rem;
+    font-size: 0.875rem;
+    color: var(--color-tenue);
+  }
+  .fuentes a {
+    text-decoration: underline;
+    text-decoration-color: var(--color-linea);
+    text-underline-offset: 4px;
+  }
+  .fuentes a:hover {
+    color: var(--color-texto);
+    text-decoration-color: var(--color-carmesi);
+  }
+</style>

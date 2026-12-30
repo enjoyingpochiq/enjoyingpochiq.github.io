@@ -50,7 +50,7 @@ const resumen = (tm: Tema) => [
     <header>
       <Titular titulo={t.titulo} />
       <p class="mt-5 max-w-3xl text-lg leading-relaxed text-tenue">{t.entradilla}</p>
-      <p class="mt-6"><a href={en ? '/en/map/' : '/mapa/'} class="boton-linea">{en ? 'See the technique map' : 'Ver el mapa de técnicas'}</a></p>
+      <p class="mt-6 flex flex-wrap gap-3"><a href={en ? '/en/map/' : '/mapa/'} class="boton-linea">{en ? 'See the technique map' : 'Ver el mapa de técnicas'}</a><a href={en ? '/en/cheatsheet/' : '/chuleta/'} class="boton-linea">{en ? 'Command cheat sheet' : 'Chuleta de comandos'}</a></p>
     </header>
 
     {temas.length === 0 ? (
