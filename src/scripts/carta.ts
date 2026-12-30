@@ -1,4 +1,5 @@
 // Las cartas de los write-ups y los hechizos del blog: siguen al puntero o al dedo, se mecen solas en reposo y se giran al pulsarlas.
+// Las del álbum (data-quieta) solo se mueven mientras se las toca, que son muchas a la vez.
 // Con menos movimiento pedido se quedan quietas, pero se les puede dar la vuelta.
 import { ligero, resolucion } from './ritmo';
 
@@ -26,6 +27,7 @@ function mover(carta: HTMLElement, i: number) {
     ty = (0.5 - b) * 26;
     tluz = 1;
     encima = true;
+    despertar();
   });
   for (const n of ['pointerleave', 'pointercancel']) carta.addEventListener(n, () => (encima = false));
   giro.addEventListener('click', (e) => {
@@ -82,6 +84,14 @@ function mover(carta: HTMLElement, i: number) {
     }
   }
 
+  function despertar() {
+    if (cuadro || !visible) return;
+    antes = performance.now();
+    cuadro = requestAnimationFrame(paso);
+  }
+  // El álbum lo lanza al sacar una carta y al devolverla
+  carta.addEventListener('despertar', despertar);
+
   function paso(t: number) {
     cuadro = visible ? requestAnimationFrame(paso) : 0;
     const dt = t - antes;
@@ -89,7 +99,11 @@ function mover(carta: HTMLElement, i: number) {
     if (ligero() && !encima && Math.abs(tvuelta - vuelta) < 0.5 && dt < 30) return;
     antes = t;
     const ms = Math.min(50, dt);
-    if (!encima) {
+    const quieta = carta.dataset.quieta !== undefined && !encima;
+    if (quieta) {
+      tx = ty = 0;
+      tluz = 0.2;
+    } else if (!encima) {
       tx = Math.sin(t * 0.0007 + i * 1.9) * 9;
       ty = Math.sin(t * 0.00053 + 1 + i * 1.3) * 5;
       tluz = 0.35;
@@ -101,6 +115,10 @@ function mover(carta: HTMLElement, i: number) {
     vuelta += (tvuelta - vuelta) * (1 - Math.exp(-ms * 0.0065));
     pintar();
     if (vuelta < 90) arder(t, ms);
+    if (quieta && Math.abs(x) + Math.abs(y) + Math.abs(tvuelta - vuelta) < 0.05) {
+      cancelAnimationFrame(cuadro);
+      cuadro = 0;
+    }
   }
 
   if (quieto) {
@@ -117,7 +135,7 @@ function mover(carta: HTMLElement, i: number) {
   new IntersectionObserver(([e]) => {
     visible = e.isIntersecting;
     carta.classList.toggle('parada', !visible);
-    if (visible && !cuadro) cuadro = requestAnimationFrame(paso);
+    despertar();
   }).observe(carta);
 }
 

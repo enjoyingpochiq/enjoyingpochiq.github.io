@@ -1,6 +1,6 @@
 ---
 // La carta de hechizo de una entrada del blog. Se mueve y se gira como las de los write-ups (src/scripts/carta.ts); en
-// la lista, con «url», lleva a la entrada. Todo lo que dice está también en el texto de la página.
+// la lista, con «url», lleva a la entrada; con «album» va en pequeño y quieta, en /coleccion/. Todo lo que dice está también en el texto de la página.
 import { idiomaPost, nombreArea, nombreFase, slugPost, TIPOS, TIPOS_EN, type Post } from '../lib/contenido';
 import { hechizos } from '../data/hechizos';
 import '../styles/carta.css';
@@ -9,8 +9,9 @@ import '../styles/hechizo.css';
 interface Props {
   p: Post;
   url?: string;
+  album?: boolean;
 }
-const { p, url } = Astro.props;
+const { p, url, album = false } = Astro.props;
 const idioma = idiomaPost(p);
 const en = idioma === 'en';
 const slug = slugPost(p);
@@ -32,8 +33,8 @@ const atributos = url
 const imagen = (capa: 'fondo' | 'figura') => ({
   src: `/hechizos/${slug}/${capa}.webp`,
   srcset: `/hechizos/${slug}/${capa}-504.webp 504w, /hechizos/${slug}/${capa}.webp 1008w`,
-  sizes: url ? '(min-width: 40rem) 23rem, 9rem' : '23rem',
-  loading: url ? ('lazy' as const) : ('eager' as const),
+  sizes: album ? '(min-width: 64rem) 14rem, 33vw' : url ? '(min-width: 40rem) 23rem, 9rem' : '23rem',
+  loading: url || album ? ('lazy' as const) : ('eager' as const),
   width: 1008,
   height: 1408,
   alt: '',
@@ -42,7 +43,7 @@ const imagen = (capa: 'fondo' | 'figura') => ({
 ---
 
 {datos && (
-  <div class="carta hechizo" data-frase={datos.frase[idioma]} style={`view-transition-name: hechizo-${slug}`}>
+  <div class="carta hechizo" data-quieta={album ? '' : undefined} data-frase={datos.frase[idioma]} style={`view-transition-name: hechizo-${slug}`}>
     <span class="sombra"></span>
     <Caja class="giro" {...atributos}>
       <span class="cara frente">

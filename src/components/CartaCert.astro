@@ -11,12 +11,23 @@ interface Props {
   c: Certificacion;
   estado: string;
   idioma?: Idioma;
+  // En pequeño y quieta, para el álbum de /coleccion/
+  album?: boolean;
 }
-const { c, estado, idioma = 'es' } = Astro.props;
+const { c, estado, idioma = 'es', album = false } = Astro.props;
 const en = idioma === 'en';
 const datos = cartasCert[c.id];
 const conArte = datos?.escena && c.estado !== 'pendiente';
-const imagen = `/certificaciones/${conArte ? c.id : 'sellada'}`;
+const carpeta = `/certificaciones/${conArte ? c.id : 'sellada'}`;
+const imagen = (capa: 'fondo' | 'figura') => ({
+  src: `${carpeta}/${capa}.webp`,
+  ...(album && { srcset: `${carpeta}/${capa}-504.webp 504w, ${carpeta}/${capa}.webp 1008w`, sizes: '(min-width: 64rem) 14rem, 33vw' }),
+  width: 1008,
+  height: 1408,
+  alt: '',
+  draggable: 'false' as const,
+  loading: 'lazy' as const,
+});
 const escena = (conArte ? datos.escena! : escenaSellada)[idioma];
 
 const obtenida = c.estado === 'obtenida';
@@ -43,7 +54,7 @@ const ICONOS = {
 ---
 
 {datos && (
-  <div class:list={['carta', 'cert', c.estado, { holo: obtenida }]} style={`--p:${marco.toFixed(1)}`}>
+  <div class:list={['carta', 'cert', c.estado, { holo: obtenida }]} data-quieta={album ? '' : undefined} style={`--p:${marco.toFixed(1)}`}>
     <span class="sombra"></span>
     <button
       type="button"
@@ -52,10 +63,10 @@ const ICONOS = {
       aria-label={en ? `${c.nombre} card, ${estado.toLowerCase()}: ${escena}. Press to turn it over` : `Carta de ${c.nombre}, ${estado.toLowerCase()}: ${escena}. Pulsa para darle la vuelta`}
     >
       <span class="cara frente">
-        <img class="capa fondo" src={`${imagen}/fondo.webp`} width="1008" height="1408" alt="" draggable="false" loading="lazy" />
+        <img class="capa fondo" {...imagen('fondo')} />
         <span class="latido"></span>
         <canvas></canvas>
-        <img class="capa figura" src={`${imagen}/figura.webp`} width="1008" height="1408" alt="" draggable="false" loading="lazy" />
+        <img class="capa figura" {...imagen('figura')} />
         {obtenida && <span class="lamina"><i></i></span>}
         <span class="velo"></span>
         <span class="foil"></span>

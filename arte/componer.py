@@ -11,3 +11,6 @@ fondo.save(f'{a}/fondo.webp', quality=86, method=6)
 base = fondo.copy(); base.paste(Image.open(f'{de}/todo.png').convert('RGB').point(curva), (round(x0 * W), round(H * (1 - y1))))
 figura = base.convert('RGBA'); figura.putalpha(Image.open(f'{de}/mascara.png').getchannel('A'))
 figura.save(f'{a}/figura.webp', quality=88, method=6)
+# A la mitad, para los listados, el álbum y los móviles
+for n in ('fondo', 'figura'):
+    Image.open(f'{a}/{n}.webp').resize((504, 704), Image.LANCZOS).save(f'{a}/{n}-504.webp', quality=84, method=6)

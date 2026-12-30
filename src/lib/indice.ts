@@ -84,6 +84,12 @@ export async function indice(idioma: Idioma): Promise<Documento[]> {
       en ? 'Map' : 'Mapa',
       en ? 'The path of each machine in 3D and where they cross.' : 'El camino de cada máquina en 3D y dónde se cruzan.',
     ),
+    suelto(
+      en ? 'Card collection' : 'Colección de cartas',
+      en ? '/en/collection/' : '/coleccion/',
+      en ? 'Cards' : 'Cartas',
+      en ? 'All the cards on this site in one album: machines, techniques and certifications.' : 'Todas las cartas de la web en un álbum: máquinas, técnicas y certificaciones.',
+    ),
     ...proyectos.map((p) =>
       suelto(p.nombre, en ? '/en/#projects' : '/#proyectos', en ? 'Project' : 'Proyecto', p.descripcion[idioma], p.tecnologias),
     ),

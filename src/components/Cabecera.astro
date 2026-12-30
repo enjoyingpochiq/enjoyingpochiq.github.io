@@ -11,7 +11,7 @@ interface Props {
 const { idioma = 'es', alternativas } = Astro.props;
 const ruta = Astro.url.pathname;
 // Las certificaciones están en la portada; hasta 1024 px salen abreviadas («Certis») y por debajo de 350 no caben.
-// En el móvil no cabe todo en una línea: «Mapa» (enlazado desde la portada, los temas y los write-ups) y «Contacto»
+// En el móvil no cabe todo en una línea: «Mapa» y «Cartas» (enlazados desde la portada, los write-ups y el blog) y «Contacto»
 // (al pie de todas las páginas) se quedan para pantallas anchas, y el nombre pasa a ser el icono de la web por debajo de 420 px
 const enlaces = [
   { href: idioma === 'en' ? '/en/topics/' : '/temas/', texto: idioma === 'en' ? 'Topics' : 'Temas' },
@@ -21,6 +21,7 @@ const enlaces = [
     ? { href: '/en/#certifications', texto: 'Certifications', corto: 'Certs' }
     : { href: '/#certificaciones', texto: 'Certificaciones', corto: 'Certis' },
   { href: idioma === 'en' ? '/en/map/' : '/mapa/', texto: idioma === 'en' ? 'Map' : 'Mapa', soloAncho: true },
+  { href: idioma === 'en' ? '/en/collection/' : '/coleccion/', texto: idioma === 'en' ? 'Cards' : 'Cartas', soloAncho: true },
   { href: '#contacto', texto: idioma === 'en' ? 'Contact' : 'Contacto', soloAncho: true },
 ];
 // El enlace al otro idioma: la misma página traducida si existe y, si no, la portada en el otro idioma

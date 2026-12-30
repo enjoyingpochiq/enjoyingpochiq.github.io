@@ -5,6 +5,13 @@
 
 export type EstadoCertificacion = 'obtenida' | 'en-curso' | 'pendiente';
 
+// Cómo se llama cada estado y en qué orden salen
+export const ESTADOS: Record<EstadoCertificacion, { es: string; en: string; orden: number }> = {
+  obtenida: { es: 'Obtenida', en: 'Earned', orden: 0 },
+  'en-curso': { es: 'En curso', en: 'In progress', orden: 1 },
+  pendiente: { es: 'Pendiente', en: 'Planned', orden: 2 },
+};
+
 export interface Certificacion {
   id: string; // corto y sin espacios: se usa para enlazar con tus apuntes (certificacion: CPTS en la nota)
   nombre: string;

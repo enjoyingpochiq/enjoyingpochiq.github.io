@@ -1,0 +1,136 @@
+---
+// El álbum con todas las cartas de la web: /coleccion/ y /en/collection/. Sale solo de los write-ups, las entradas y las
+// certificaciones que tienen carta. Empieza con un sobre cerrado (src/scripts/coleccion.ts); sin JavaScript o con menos
+// movimiento, el álbum está abierto desde el principio.
+import Base from '../layouts/Base.astro';
+import Titular from './Titular.astro';
+import Carta from './Carta.astro';
+import CartaCert from './CartaCert.astro';
+import Hechizo from './Hechizo.astro';
+import { cartas } from '../data/cartas';
+import { hechizos } from '../data/hechizos';
+import { cartasCert } from '../data/cartas-cert';
+import { certificaciones, ESTADOS } from '../data/certificaciones';
+import { posts, slugPost, slugWriteup, urlPost, urlWriteup, writeups, type Idioma } from '../lib/contenido';
+import '../styles/coleccion.css';
+
+interface Props {
+  idioma?: Idioma;
+}
+const { idioma = 'es' } = Astro.props;
+const en = idioma === 'en';
+
+const deWriteups = (await writeups(idioma)).filter((w) => slugWriteup(w) in cartas);
+const deCerts = certificaciones.filter((c) => c.id in cartasCert).sort((a, b) => ESTADOS[a.estado].orden - ESTADOS[b.estado].orden);
+const deBlog = (await posts(idioma)).filter((p) => slugPost(p) in hechizos);
+const portada = en ? '/en/#certifications' : '/#certificaciones';
+const fichas = [
+  ...deWriteups.map((w) => ({ tipo: 'writeup', id: slugWriteup(w), nombre: w.data.maquina, url: urlWriteup(w), leer: en ? 'Read the write-up' : 'Leer el write-up', w })),
+  ...deCerts.map((c) => ({ tipo: 'certificacion', id: c.id, nombre: c.nombre, url: c.credencial ?? portada, leer: c.credencial ? (en ? 'View credential' : 'Ver la credencial') : en ? 'See certifications' : 'Ver certificaciones', c })),
+  ...deBlog.map((p) => ({ tipo: 'hechizo', id: slugPost(p), nombre: hechizos[slugPost(p)].nombre[idioma], url: urlPost(p), leer: en ? 'Read the post' : 'Leer la entrada', p })),
+];
+const total = fichas.length;
+const t = en
+  ? {
+      titulo: 'Collection',
+      descripcion: `The ${total} cards on this site in one album: machines, techniques and certifications. Open the pack and turn them over.`,
+      intro: `The ${total} cards on this site: one for each machine I have written up, each technique I explain and each certification, whether I hold it yet or not.`,
+      pista: 'Press the pack, or tear it across the top.',
+      abrir: `Open the pack of ${total} cards`,
+      saltar: 'See them all without opening it',
+      filtrar: 'Filter the cards',
+      cerrarSobre: 'Put them back in the pack',
+      abierto: `Pack open: ${total} cards in the album`,
+      ver: (n: string) => `See the ${n} card up close`,
+      grande: 'Card up close',
+      girar: 'Flip',
+      antes: 'Previous card',
+      despues: 'Next card',
+      cerrar: 'Back to the album',
+      cierra: 'Close',
+    }
+  : {
+      titulo: 'Colección',
+      descripcion: `Las ${total} cartas de la web en un álbum: máquinas, técnicas y certificaciones. Abre el sobre y dales la vuelta.`,
+      intro: `Las ${total} cartas de esta web: una por cada máquina que he documentado, cada técnica que explico y cada certificación, la tenga ya o no.`,
+      pista: 'Pulsa el sobre o rásgalo por arriba.',
+      abrir: `Abrir el sobre de ${total} cartas`,
+      saltar: 'Verlas todas sin abrirlo',
+      filtrar: 'Filtrar las cartas',
+      cerrarSobre: 'Volver a guardarlas en el sobre',
+      abierto: `Sobre abierto: ${total} cartas en el álbum`,
+      ver: (n: string) => `Ver de cerca la carta de ${n}`,
+      grande: 'Carta de cerca',
+      girar: 'Girar',
+      antes: 'Carta anterior',
+      despues: 'Carta siguiente',
+      cerrar: 'Volver al álbum',
+      cierra: 'Cerrar',
+    };
+const filtros = [
+  { tipo: '', nombre: en ? 'All' : 'Todas', n: total },
+  { tipo: 'writeup', nombre: 'Write-ups', n: deWriteups.length },
+  { tipo: 'certificacion', nombre: en ? 'Certifications' : 'Certificaciones', n: deCerts.length },
+  { tipo: 'hechizo', nombre: en ? 'Spells' : 'Hechizos', n: deBlog.length },
+].filter((f) => f.n > 0);
+const flecha = 'M15 5l-7 7 7 7';
+---
+
+<Base titulo={`${t.titulo} | Alejandro Hervás`} imagen={`/coleccion/compartir-${idioma}.jpg`} descripcion={t.descripcion} idioma={idioma} alternativas={{ es: '/coleccion/', en: '/en/collection/' }}>
+  <div class="coleccion mx-auto max-w-7xl px-5 pt-10 sm:px-8 sm:pt-12" data-abierto={t.abierto}>
+    <header>
+      <Titular titulo={t.titulo} />
+      <p class="mt-5 max-w-3xl text-lg leading-relaxed text-tenue">{t.intro}</p>
+    </header>
+
+    <div class="mandos">
+      <p class="con-sobre">{t.pista} <button type="button" id="saltar">{t.saltar}</button></p>
+      <div class="sin-sobre">
+        <div class="filtros" role="group" aria-label={t.filtrar}>
+          {filtros.map((f) => (
+            <button type="button" data-tipo={f.tipo} aria-pressed={f.tipo ? 'false' : 'true'}>{f.nombre} <span>{f.n}</span></button>
+          ))}
+        </div>
+        <button type="button" id="guardar">{t.cerrarSobre}</button>
+      </div>
+    </div>
+
+    <div class="mesa-album">
+      <ol class="album" id="album" tabindex="-1" aria-label={t.titulo}>
+        {fichas.map((f, i) => (
+          <li id={`carta-${f.id}`} data-tipo={f.tipo} data-nombre={f.nombre} data-ver={t.ver(f.nombre)} data-leer={f.leer}>
+            <div class="hueco">
+              <span class="numero" aria-hidden="true">{i + 1}</span>
+              <div class="vuelo">
+                {'w' in f && <Carta w={f.w} album />}
+                {'c' in f && <CartaCert c={f.c} estado={ESTADOS[f.c.estado][idioma]} idioma={idioma} album />}
+                {'p' in f && <Hechizo p={f.p} album />}
+              </div>
+            </div>
+            <a href={f.url} rel={f.url.startsWith('http') ? 'noopener' : undefined}>{f.nombre}</a>
+          </li>
+        ))}
+      </ol>
+      <button type="button" class="sobre" id="sobre" aria-label={t.abrir}>
+        <span class="halo"></span>
+        <span class="papel"><canvas></canvas><span class="reflejo"></span></span>
+      </button>
+    </div>
+    <p class="sr-only" role="status" id="aviso"></p>
+  </div>
+
+  <dialog class="de-cerca" id="de-cerca" aria-label={t.grande}>
+    <button type="button" class="redondo cerrar" aria-label={t.cerrar} title={t.cierra}><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+    <button type="button" class="redondo antes" aria-label={t.antes}><svg viewBox="0 0 24 24"><path d={flecha} /></svg></button>
+    <div class="soporte"></div>
+    <button type="button" class="redondo despues" aria-label={t.despues}><svg viewBox="0 0 24 24"><path d={flecha} transform="matrix(-1 0 0 1 24 0)" /></svg></button>
+    <div class="acciones">
+      <button type="button" class="boton-linea girar">{t.girar}</button>
+      <a class="boton leer" href="/"></a>
+    </div>
+  </dialog>
+</Base>
+
+<script>
+  import '../scripts/coleccion';
+</script>
