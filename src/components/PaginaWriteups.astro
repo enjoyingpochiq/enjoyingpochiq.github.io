@@ -60,7 +60,7 @@ const conFiltros = todos.length > 3;
       <p class="mt-5 max-w-3xl text-lg leading-relaxed text-tenue">
         {t.entradilla}
       </p>
-      <p class="mt-6"><a href={en ? '/en/map/' : '/mapa/'} class="boton-linea">{en ? 'See where they cross on the map' : 'Ver en el mapa dónde se cruzan'}</a></p>
+      <p class="mt-6 flex flex-wrap gap-3"><a href={en ? '/en/map/' : '/mapa/'} class="boton-linea">{en ? 'See where they cross on the map' : 'Ver en el mapa dónde se cruzan'}</a><a href={en ? '/en/collection/' : '/coleccion/'} class="boton-linea">{en ? 'Open the card pack' : 'Abrir el sobre de cartas'}</a></p>
       {faltan && (
         <p class="mt-4 text-tenue">
           These are the ones translated into English. <a href="/writeups/" hreflang="es" class="text-texto underline decoration-linea decoration-1 underline-offset-4 hover:decoration-carmesi">See all of them in Spanish</a>.

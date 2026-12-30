@@ -1,0 +1,373 @@
+/* El álbum de cartas (/coleccion/). Con .tres-d empieza cerrado, con el sobre encima de los huecos; .album-abierto, en
+   <html>, dice que ya está abierto (la ponen public/preparar.js y src/scripts/coleccion.ts) */
+.coleccion {
+  --hueco: calc((min(80rem, 100vw) - 2*var(--margen) - (var(--col) - 1)*var(--sep))/var(--col));
+  --margen: 1.25rem;
+  --col: 3;
+  --sep: 0.75rem;
+  /* El resplandor del sobre es más ancho que un móvil */
+  overflow-x: clip;
+}
+@media (min-width: 40rem) {
+  .coleccion {
+    --margen: 2rem;
+    --col: 4;
+    --sep: 1.5rem;
+  }
+}
+@media (min-width: 64rem) {
+  .coleccion {
+    --col: 5;
+    --sep: 2rem;
+  }
+}
+
+/* Encima del álbum: la pista del sobre o los filtros, en el mismo sitio para que nada salte al abrirlo */
+.mandos {
+  display: grid;
+  align-items: center;
+  margin-top: 2rem;
+  scroll-margin-top: 9rem;
+}
+.mandos > * {
+  grid-area: 1 / 1;
+}
+.sin-sobre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+.con-sobre {
+  display: none;
+  color: var(--color-tenue);
+}
+.con-sobre button,
+#guardar {
+  color: var(--color-hielo);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+:is(.con-sobre button, #guardar):hover {
+  color: #fff;
+}
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.filtros button {
+  border: 1px solid var(--color-linea);
+  border-radius: 999px;
+  padding: 0.35rem 0.9rem;
+  color: var(--color-tenue);
+  cursor: pointer;
+}
+.filtros button span {
+  margin-left: 0.15rem;
+  font-size: 0.85em;
+  opacity: 0.75;
+}
+.filtros button:hover {
+  color: var(--color-texto);
+  border-color: var(--color-tenue);
+}
+.filtros button[aria-pressed='true'] {
+  color: var(--escena-inicio);
+  background-color: #fff;
+  border-color: #fff;
+}
+/* Sin escena no hay sobre que volver a cerrar */
+html:not(.tres-d) #guardar {
+  display: none;
+}
+
+/* Los huecos numerados */
+.mesa-album {
+  position: relative;
+  margin-top: 2rem;
+}
+.album {
+  display: grid;
+  grid-template-columns: repeat(var(--col), minmax(0, 1fr));
+  gap: 1.75rem var(--sep);
+}
+.album:focus {
+  outline: none;
+}
+.album > li {
+  scroll-margin-top: 6rem;
+}
+.hueco {
+  position: relative;
+  aspect-ratio: 63/88;
+}
+.hueco::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--color-linea);
+  border-radius: calc(var(--hueco)*.05);
+  background: #ffffff05;
+}
+.album > li > a {
+  display: block;
+  margin-top: 0.75rem;
+  font-size: 0.9375rem;
+  line-height: 1.3;
+  color: var(--color-tenue);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.album > li > a:hover {
+  color: #fff;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.numero {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: 800 calc(var(--hueco)*.3)/1 var(--font-titular);
+  font-stretch: 125%;
+  color: #ffffff14;
+}
+.vuelo {
+  position: relative;
+}
+.album .carta {
+  --w: var(--hueco);
+}
+.album .carta .sombra {
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.album .carta:is(:hover, :focus-within) .sombra {
+  opacity: 0.5;
+}
+.album .vuelo:hover {
+  z-index: 1;
+}
+/* Son muchas: sin latido, y en el aire solo lo que se distingue */
+.album .latido,
+.volando .album :is(.foil, .lamina, .sombra, canvas) {
+  display: none;
+}
+@media (max-width: 63.99rem) {
+  /* A este tamaño no se lee: el nombre va debajo y el resto, al verla de cerca */
+  .album :is(.cabeza, .datos-carta, canvas, .foil) {
+    display: none;
+  }
+  .album .velo {
+    background: none;
+  }
+}
+@media (max-width: 39.99rem) {
+  .album {
+    row-gap: 1.25rem;
+  }
+  .album > li > a {
+    margin-top: 0.4rem;
+    font-size: 0.8125rem;
+  }
+}
+
+/* Cerrado */
+.sobre {
+  display: none;
+}
+.tres-d:not(.album-abierto) {
+  .coleccion:not(.volando) .vuelo,
+  .album > li > a,
+  .sin-sobre {
+    visibility: hidden;
+  }
+  .con-sobre,
+  .sobre {
+    display: block;
+  }
+  .volando .con-sobre {
+    visibility: hidden;
+  }
+}
+
+/* El sobre: su tamaño sale de --s, el ancho. El lienzo sobresale para que quepan la tira al soltarse y las chispas */
+.sobre {
+  --s: min(18rem, 58vw);
+  position: absolute;
+  z-index: 3;
+  top: 1.5rem;
+  left: 50%;
+  width: var(--s);
+  aspect-ratio: 1/1.6;
+  margin-left: calc(var(--s)/-2);
+  perspective: calc(var(--s)*4);
+  cursor: pointer;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.volando .sobre {
+  pointer-events: none;
+  outline: none;
+}
+.sobre:focus-visible {
+  outline-offset: 0.75rem;
+  border-radius: 0.5rem;
+}
+.sobre .halo {
+  position: absolute;
+  inset: -45% -75%;
+  background: radial-gradient(closest-side, #6e1722d9, #3a121999 45%, transparent);
+  pointer-events: none;
+  transition: opacity 0.6s;
+}
+.volando .halo {
+  opacity: 0;
+}
+.sobre .papel {
+  position: absolute;
+  inset: 0;
+  transform: translateY(calc(var(--alto, 0)*1px)) rotateX(calc(var(--rx, 0)*1deg)) rotateY(calc(var(--ry, 0)*1deg));
+  will-change: transform;
+}
+.sobre canvas {
+  position: absolute;
+  left: -70%;
+  top: -50%;
+  width: 240%;
+  height: 175%;
+  max-width: none;
+  pointer-events: none;
+}
+.sobre .reflejo {
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: color-dodge;
+  background: linear-gradient(112deg, transparent 34%, #c3d4f240 44%, #ffffff8c 50%, #f0b8c440 56%, transparent 66%) calc(50% - var(--ry, 0)*6%) 0/280% 100%;
+  -webkit-mask: url("/coleccion/sobre.webp") 0 0/100% 100%;
+  mask: url("/coleccion/sobre.webp") 0 0/100% 100%;
+  transition: opacity 0.2s;
+}
+.sobre.roto .reflejo {
+  opacity: 0;
+}
+
+/* Una carta de cerca */
+html:has(.de-cerca[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+.de-cerca {
+  --w-cerca: min(25rem, 82vw, calc((100dvh - 11rem)*63/88));
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  overflow: hidden;
+  color: var(--color-texto);
+  background: none;
+}
+.de-cerca::backdrop {
+  background: radial-gradient(circle, #1b1518f0, #0b0b0dfa);
+  animation: aparecer 0.35s;
+}
+.de-cerca.cerrando::backdrop {
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+@keyframes aparecer {
+  from {
+    opacity: 0;
+  }
+}
+.de-cerca[open] {
+  display: grid;
+  grid-template: "antes soporte despues" 1fr "acciones acciones acciones" auto / 1fr auto 1fr;
+  align-items: center;
+  gap: 1.75rem clamp(1rem, 4vw, 4rem);
+  padding: 4rem 1rem 2rem;
+}
+.de-cerca .soporte {
+  grid-area: soporte;
+  align-self: end;
+  width: var(--w-cerca);
+  aspect-ratio: 63/88;
+}
+.de-cerca .carta {
+  --w: var(--w-cerca);
+}
+.de-cerca :is(.redondo, .acciones) {
+  transition: opacity 0.25s;
+}
+.de-cerca.cerrando :is(.redondo, .acciones) {
+  opacity: 0;
+}
+.redondo {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border: 1px solid #ffffff59;
+  border-radius: 50%;
+  background: #121316b3;
+  cursor: pointer;
+}
+.redondo:hover {
+  background: #fff;
+  color: var(--escena-inicio);
+}
+.redondo svg {
+  width: 1.4rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.de-cerca .cerrar {
+  position: absolute;
+  top: 0.75rem;
+  right: 1rem;
+  z-index: 2;
+}
+.de-cerca .antes {
+  grid-area: antes;
+  justify-self: end;
+}
+.de-cerca .despues {
+  grid-area: despues;
+}
+.acciones {
+  grid-area: acciones;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+}
+/* En el móvil no caben a los lados: las flechas bajan a la fila de los botones */
+@media (max-width: 47.99rem) {
+  .de-cerca[open] {
+    grid-template: "soporte soporte soporte" 1fr "antes acciones despues" auto / auto 1fr auto;
+    gap: 1.5rem 0.5rem;
+    padding-inline: 0.75rem;
+  }
+  .de-cerca .soporte {
+    justify-self: center;
+    align-self: center;
+  }
+  .acciones {
+    gap: 0.5rem;
+  }
+  .acciones > * {
+    padding: 0.6rem 0.85rem;
+    font-size: 0.875rem;
+    line-height: 1.2;
+    text-align: center;
+  }
+}

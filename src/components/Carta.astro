@@ -1,6 +1,6 @@
 ---
 // La carta coleccionable de un write-up. Se inclina con el puntero o el dedo y se gira al pulsarla
-// (src/scripts/carta.ts); en la lista de write-ups, con «url», lleva a la página. Todo lo que dice está también en el texto de la página.
+// (src/scripts/carta.ts); en la lista de write-ups, con «url», lleva a la página. Con «album» va en pequeño y quieta, en /coleccion/. Todo lo que dice está también en el texto de la página.
 import { cadena, idiomaWriteup, nombreArea, slugWriteup, DIFICULTADES, DIFICULTAD_EN, type Writeup } from '../lib/contenido';
 import { cartas } from '../data/cartas';
 import { omitir } from '../data/mapa';
@@ -9,8 +9,9 @@ import '../styles/carta.css';
 interface Props {
   w: Writeup;
   url?: string;
+  album?: boolean;
 }
-const { w, url } = Astro.props;
+const { w, url, album = false } = Astro.props;
 const idioma = idiomaWriteup(w);
 const en = idioma === 'en';
 const slug = slugWriteup(w);
@@ -31,6 +32,14 @@ const atributos = url
         ? `${w.data.maquina} card: ${datos?.escena.en}. Press to turn it over`
         : `Carta de ${w.data.maquina}: ${datos?.escena.es}. Pulsa para darle la vuelta`,
     };
+const imagen = (capa: 'fondo' | 'figura') => ({
+  src: `/cartas/${slug}/${capa}.webp`,
+  ...(album && { srcset: `/cartas/${slug}/${capa}-504.webp 504w, /cartas/${slug}/${capa}.webp 1008w`, sizes: '(min-width: 64rem) 14rem, 33vw', loading: 'lazy' as const }),
+  width: 1008,
+  height: 1408,
+  alt: '',
+  draggable: 'false' as const,
+});
 const ICONOS = {
   diana: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
   usuario: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.5-7 8-7s8 2.500 8 7M12 14v7M9 18l3 3 3-3"/>',
@@ -42,14 +51,14 @@ const ICONOS = {
 ---
 
 {datos && (
-  <div class="carta" data-carta={slug} data-frase={datos.frase[idioma]} style={`view-transition-name: carta-${slug}`}>
+  <div class="carta" data-carta={slug} data-quieta={album ? '' : undefined} data-frase={datos.frase[idioma]} style={`view-transition-name: carta-${slug}`}>
     <span class="sombra"></span>
     <Caja class="giro" {...atributos}>
       <span class="cara frente">
-        <img class="capa fondo" src={`/cartas/${slug}/fondo.webp`} width="1008" height="1408" alt="" draggable="false" />
+        <img class="capa fondo" {...imagen('fondo')} />
         <span class="latido"></span>
         <canvas></canvas>
-        <img class="capa figura" src={`/cartas/${slug}/figura.webp`} width="1008" height="1408" alt="" draggable="false" />
+        <img class="capa figura" {...imagen('figura')} />
         <span class="velo"></span>
         <span class="foil"></span>
         <span class="cabeza">

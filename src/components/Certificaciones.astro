@@ -3,7 +3,7 @@
 // las que preparas y al final las pendientes. En la portada, en español y en inglés.
 import Icono from './Icono.astro';
 import CartaCert from './CartaCert.astro';
-import { certificaciones } from '../data/certificaciones';
+import { certificaciones, ESTADOS } from '../data/certificaciones';
 import { cartasCert } from '../data/cartas-cert';
 import { posts, mismaCert, type Idioma } from '../lib/contenido';
 
@@ -13,11 +13,6 @@ interface Props {
 const { idioma = 'es' } = Astro.props;
 const en = idioma === 'en';
 const todos = await posts(idioma);
-const ESTADOS = {
-  'en-curso': { texto: en ? 'In progress' : 'En curso', orden: 1 },
-  obtenida: { texto: en ? 'Earned' : 'Obtenida', orden: 0 },
-  pendiente: { texto: en ? 'Planned' : 'Pendiente', orden: 2 },
-} as const;
 const t = en
   ? { de: 'by', en: 'in', modulos: (h: number, n: number) => `${h} of ${n} modules`, nota: 'Only the ones I hold are holographic. Press a card to turn it over.', camino: 'On the way', ver: 'See the modules', hecho: '(done)', falta: '(to do)', credencial: 'View credential',
       apuntes: (n: number) => (n === 1 ? '1 post' : `${n} posts`), blog: '/en/blog/' }
@@ -37,16 +32,16 @@ const camino = filas.filter((c) => c.estado !== 'obtenida');
 const enlace = 'text-hielo underline decoration-1 underline-offset-4 hover:text-white';
 ---
 
-<p class="mt-2 text-tenue">{t.nota}</p>
+<p class="mt-2 text-tenue">{t.nota} <a href={en ? '/en/collection/' : '/coleccion/'} class={enlace}>{en ? 'See the whole collection' : 'Ver toda la colección'}</a></p>
 
 {/* data-w vacío: aquí las partículas no escriben ninguna palabra detrás de las cartas */}
 <ol class="cert-obtenidas mt-12">
   {obtenidas.map((c) => (
     <li data-w="">
-      <CartaCert c={c} estado={ESTADOS[c.estado].texto} idioma={idioma} />
+      <CartaCert c={c} estado={ESTADOS[c.estado][idioma]} idioma={idioma} />
       <div class="datos-cert">
         <h3 class="text-[clamp(2.25rem,4.5vw,4rem)]">{c.nombre}</h3>
-        <p class="mt-3 text-xl text-tenue">{ESTADOS[c.estado].texto}{c.año && ` ${t.en} ${c.año}`}, {t.de} {c.emisor}.</p>
+        <p class="mt-3 text-xl text-tenue">{ESTADOS[c.estado][idioma]}{c.año && ` ${t.en} ${c.año}`}, {t.de} {c.emisor}.</p>
         {cartasCert[c.id]?.dorso.pasos.length > 0 && (
           <ul class="mt-6 flex flex-col gap-2 text-lg">
             {cartasCert[c.id].dorso.pasos.map((p) => <li class="border-t border-linea pt-2">{p[idioma]}</li>)}
@@ -66,9 +61,9 @@ const enlace = 'text-hielo underline decoration-1 underline-offset-4 hover:text-
   {camino.map((c) => (
     <li data-w="">
       <h4 class={c.id in cartasCert ? 'sr-only' : 'text-2xl font-bold'}>{c.nombre}</h4>
-      <CartaCert c={c} estado={ESTADOS[c.estado].texto} idioma={idioma} />
+      <CartaCert c={c} estado={ESTADOS[c.estado][idioma]} idioma={idioma} />
       <div class="mt-9">
-        <p class="text-lg text-tenue">{ESTADOS[c.estado].texto}, {t.de} {c.emisor}{c.total > 0 && `. ${t.modulos(c.hechos, c.total)}`}.</p>
+        <p class="text-lg text-tenue">{ESTADOS[c.estado][idioma]}, {t.de} {c.emisor}{c.total > 0 && `. ${t.modulos(c.hechos, c.total)}`}.</p>
         {c.apuntes > 0 && <p class="mt-3"><a href={`${t.blog}?cert=${c.id}`} class={enlace}>{t.apuntes(c.apuntes)}</a></p>}
         {c.total > 0 && (
           <details class="mt-3">

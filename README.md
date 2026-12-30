@@ -27,6 +27,7 @@ npm run build   # lo mismo que hace GitHub antes de publicar
 | Cartas de los write-ups | `src/data/cartas.ts` y `public/cartas/` |
 | Cartas de hechizo del blog | `src/data/hechizos.ts` y `public/hechizos/` |
 | Cartas de las certificaciones | `src/data/cartas-cert.ts` y `public/certificaciones/` |
+| Álbum con todas las cartas y su sobre | `src/components/PaginaColeccion.astro` y `src/scripts/coleccion.ts` |
 
 ## Escena 3D
 
@@ -61,6 +62,14 @@ En la portada, cada certificación de `src/data/certificaciones.ts` lleva su car
 acabado sale del `estado`: holográfica si está `obtenida`; con el marco encendido según los módulos terminados si está
 `en-curso`; y sellada, con cadenas, si está `pendiente`. Al aprobar una basta con cambiar el `estado` y poner el `año` y la
 `credencial`. Lo que dice cada carta está en `src/data/cartas-cert.ts`; una certificación que no esté ahí sale sin carta.
+
+## La colección
+
+`/coleccion/` (y `/en/collection/`) junta todas las cartas en un álbum que empieza con un sobre cerrado: se pulsa o se rasga
+arrastrando, y las cartas salen volando a su hueco. Sale solo de los datos de arriba, así que una carta nueva aparece sin tocar
+nada. `?tipo=writeup`, `certificacion` o `hechizo` lo abre ya filtrado, y `#carta-<id>` (`/coleccion/#carta-ejpt`), con esa carta
+de cerca. Con menos movimiento, sin WebGL o sin JavaScript no hay sobre: el álbum está abierto. En pequeño usa las imágenes a la
+mitad (`fondo-504.webp` y `figura-504.webp`), que tienen que estar al lado de las grandes.
 
 ## Buscador
 

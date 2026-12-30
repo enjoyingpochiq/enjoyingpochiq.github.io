@@ -24,6 +24,11 @@ Las de las certificaciones van en `public/certificaciones/<id>/` y no tienen ima
 para cualquiera que esté pendiente, lo que se mueve por delante son las cadenas y el sello: su recorte es `.1,.9,.36,.86`, y
 en `componer.py`, `.1 .86`.
 
+## El sobre de la colección
+
+`sobre.py` dibuja el sobre cerrado de `/coleccion/`, con fondo transparente, en menos de un minuto (el comando está en su primera
+línea; necesita `npm ci` hecho). El corte y la animación los hace la página. La imagen para compartir sale con `node arte/compartir.mjs coleccion`.
+
 ## Los hechizos del blog
 
 Cada entrada tiene la suya: una escena con el nombre de la entrada (`nopac.py`, `dpapi-offline.py`…) y lo común a todas (la

@@ -9,8 +9,4 @@ c=$($PY -c "from PIL import Image; import sys; i=Image.open(sys.argv[1]); W,H=i.
 $PY "$1.py" "$r/todo.png" 1008 1408 48 todo "$c"
 $PY "$1.py" "$r/fondo.png" 1008 1408 28 fondo
 $PY componer.py "$r" "$(cut -d, -f1 <<<"$c")" "$(cut -d, -f4 <<<"$c")" "$a" 1.2
-# A la mitad, para el listado y los móviles
-$PY -c "
-import sys; from PIL import Image
-for n in('fondo','figura'): Image.open(f'{sys.argv[1]}/{n}.webp').resize((504,704),Image.LANCZOS).save(f'{sys.argv[1]}/{n}-504.webp',quality=84,method=6)" "$a"
 rm -r "$r"

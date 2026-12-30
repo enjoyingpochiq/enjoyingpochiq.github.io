@@ -2,9 +2,10 @@
 // Hace la imagen que se ve al compartir cada página con carta: public/cartas/<write-up>/compartir-<idioma>.jpg en los
 // write-ups y public/hechizos/<entrada>/compartir-<idioma>.jpg en el blog.
 // Y las de las listas, con las tres últimas: lista-<idioma>.jpg en cada carpeta
+// Y la de la colección, con el sobre abierto: public/coleccion/compartir-<idioma>.jpg
 // Son las propias cartas de la página, así que hay que repetirlo si cambia. Con la web construida (npm run build):
 //   npx astro preview &
-//   node arte/compartir.mjs [voleur nopac …]
+//   node arte/compartir.mjs [voleur nopac coleccion …]
 // Necesita Playwright (npm i -g playwright && npx playwright install chromium), que no va en package.json.
 import { createRequire } from 'node:module';
 import { existsSync, readdirSync } from 'node:fs';
@@ -88,5 +89,38 @@ for (const { carpeta, seccion, tonos, titulo, ...texto } of SERIES) for (const i
   await pagina.waitForTimeout(300);
   await pagina.screenshot({ path: join(RAIZ, `public/${carpeta}/lista-${idioma}.jpg`), type: 'jpeg', quality: 88 });
   console.log(`lista de ${seccion} (${idioma})`);
+}
+for (const idioma of ['es', 'en']) {
+  await pagina.goto(`${WEB}${idioma === 'en' ? '/en/collection' : '/coleccion'}/`);
+  await pagina.evaluate((idioma) => {
+    const total = document.querySelectorAll('.carta').length;
+    // De los tres tipos, con la holográfica en el centro
+    const cartas = ['voleur', 'dpapi-offline', 'ejpt', 'forest', 'exchange-ad'].map((n) => document.querySelector(`#carta-${n} .carta`)).filter(Boolean);
+    for (const i of cartas.flatMap((c) => [...c.querySelectorAll('img')])) i.loading = 'eager';
+    document.documentElement.style.overflow = 'hidden';
+    document.body.innerHTML = `<style>
+      body{width:1200px;height:630px;min-height:0;overflow:hidden;position:relative;background:linear-gradient(90deg,#0c0c0eb0,transparent 55%),radial-gradient(ellipse 50% 80% at 68% 50%,#7a1a24,#2a1015 55%,#121316)}
+      .carta{--w:250px!important;position:absolute!important;left:690px;top:42px;transform-origin:50% 145%;--luz:.4!important;filter:drop-shadow(0 10px 22px #000b)}
+      .carta .sombra{display:none}
+      .sobre-og{position:absolute;left:645px;top:300px;width:340px;height:544px;z-index:9;background:url(/coleccion/sobre.webp) 0 0/100% 100%;clip-path:polygon(0 35px,12% 33px,25% 36px,41% 33px,58% 36px,74% 34px,88% 36px,100% 34px,100% 100%,0 100%);filter:drop-shadow(0 -4px 30px #e5484d)}
+      .t{position:absolute;left:64px;top:0;height:630px;width:430px;display:flex;flex-direction:column;justify-content:center;z-index:5}
+      .t b{font:800 66px/1 var(--font-titular);font-stretch:125%;letter-spacing:-.04em;margin-left:-3px;white-space:nowrap}
+      .t p{font-size:30px;line-height:1.35;margin:20px 0 0;max-width:330px;color:#d5d9e2}
+      .t small{position:absolute;bottom:50px;font-size:27px;font-weight:600}
+    </style><div class="t"><b></b><p></p><small>alexherv.com</small></div>`;
+    document.querySelector('.t b').textContent = idioma === 'en' ? 'Collection' : 'Colección';
+    document.querySelector('.t p').textContent = idioma === 'en' ? `${total} cards in a pack: machines, techniques and certifications.` : `${total} cartas en un sobre: máquinas, técnicas y certificaciones.`;
+    cartas.forEach((c, i) => {
+      const k = i - (cartas.length - 1) / 2;
+      c.style.transform = `rotate(${k * 9}deg)`;
+      c.style.zIndex = 5 - Math.abs(k);
+      document.body.append(c);
+    });
+    document.body.append(Object.assign(document.createElement('div'), { className: 'sobre-og' }));
+  }, idioma);
+  await pagina.evaluate(() => Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode())]));
+  await pagina.waitForTimeout(400);
+  await pagina.screenshot({ path: join(RAIZ, `public/coleccion/compartir-${idioma}.jpg`), type: 'jpeg', quality: 88 });
+  console.log(`colección (${idioma})`);
 }
 await navegador.close();
