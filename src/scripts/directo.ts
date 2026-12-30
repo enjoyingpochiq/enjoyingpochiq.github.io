@@ -22,6 +22,7 @@ function preparar(caja: HTMLElement) {
   const { duracion, entradas, nodos, pasos, miradas } = JSON.parse(caja.dataset.directo!) as LineaTiempo;
   const $ = <T extends HTMLElement>(s: string) => caja.querySelector<T>(s)!;
   const visor = $<HTMLDialogElement>('dialog');
+  const descubre = visor.classList.contains('descubre');
   const mapa = $('.directo-mapa');
   const terminal = $('.directo-terminal');
   const barra = $<HTMLInputElement>('.directo-tiempo input');
@@ -206,6 +207,15 @@ function preparar(caja: HTMLElement) {
   const FOV = Math.tan((20 * Math.PI) / 180);
   const PASO_X = 4.1, PASO_Y = 3.5;
   const pos = nodos.map((n, i): V3 => [n.en[0] * PASO_X, -n.en[1] * PASO_Y, Math.sin(i * 2.4) * 0.9]);
+  // Lo que queda de un nodo que se borra
+  const borrado = (n: { quita: number }) => (n.quita < 0 ? 1 : 1 - entre((ahora - n.quita) / 1.2));
+  // Uno que sale de otro sitio va al suyo al caer
+  const falta = (i: number) => {
+    const n = nodos[i];
+    if (!n.parte) return [0, 0];
+    const k = quieto ? +(ahora >= n.cae) : entre((ahora - n.cae + 0.5) / 1.5), f = 1 - k * k * (3 - 2 * k);
+    return [(n.parte[0] - n.en[0]) * PASO_X * f, (n.en[1] - n.parte[1]) * PASO_Y * f];
+  };
   // Un tramo por nodo, desde el que lo compromete; se ve cuando ese ha caído
   const tramos = nodos.flatMap((n, a) => (n.desde < 0 ? [] : [{ de: n.desde, a, ve: Math.max(n.ve, nodos[n.desde].cae), cae: n.cae }]));
   const control = (t: { de: number; a: number }): V3 => {
@@ -236,14 +246,15 @@ function preparar(caja: HTMLElement) {
     const NODO = ligero() ? 700 : 1300, TRAMO = ligero() ? 260 : 460, POLVO = ligero() ? 500 : 1400;
     const PIEZAS = nodos.length + tramos.length;
     const N = nodos.length * NODO + tramos.length * TRAMO + POLVO;
-    const datos = new Float32Array(N * 13); // a, b, c, (semilla, tamaño, posición en el tramo, pieza)
+    const datos = new Float32Array(N * 15); // a, b, c, (semilla, tamaño, posición en el tramo, pieza), en qué se convierte
     let j = 0;
-    const punto = (a: number[], b: number[], c: number[], s: number[]) => { datos.set([...a, ...b, ...c, ...s], j); j += 13; };
+    const punto = (a: number[], b: number[], c: number[], s: number[], d = [0, 0]) => { datos.set([...a, ...b, ...c, ...s, ...d], j); j += 15; };
     nodos.forEach((n, i) => {
-      const p = puntosDe(n.objeto);
+      const p = puntosDe(n.objeto), q = puntosDe(n.luego);
+      const sitio = ([x, y]: number[]) => [(x + azar() - 100) / 105, (100 - y + azar()) / 105];
       for (let k = 0; k < NODO; k++) {
-        const [x, y] = p[Math.floor(azar() * p.length)];
-        punto(pos[i], [(x + azar() - 100) / 105, (100 - y + azar()) / 105, (azar() - 0.5) * 0.24], [azar() - 0.5, azar() - 0.5, azar() - 0.5], [azar(), 0.3 + azar() * 0.45, -1, i]);
+        const b = sitio(p[Math.floor(azar() * p.length)]);
+        punto(pos[i], [...b, (azar() - 0.5) * 0.24], [azar() - 0.5, azar() - 0.5, azar() - 0.5], [azar(), 0.3 + azar() * 0.45, -1, i], n.luego === n.objeto ? b : sitio(q[Math.floor(azar() * q.length)]));
       }
     });
     tramos.forEach((t, i) => {
@@ -264,8 +275,9 @@ function preparar(caja: HTMLElement) {
     };
     const prog = gl.createProgram()!;
     gl.attachShader(prog, sombreador(gl.VERTEX_SHADER, `
-      attribute vec3 a, b, c; attribute vec4 s;
+      attribute vec3 a, b, c; attribute vec4 s; attribute vec2 d;
       uniform vec4 E[${PIEZAS}];  // cuánto se ve, cuánto ha caído, segundos desde que cayó y si es el atacante
+      uniform vec2 M[${nodos.length}];  // lo que le falta a cada nodo para llegar a su sitio
       uniform vec4 P; uniform vec3 ojo, foco, gris, rojo, origen;
       uniform vec2 giro; uniform float t, tam, fin;
       varying vec4 v;
@@ -279,7 +291,9 @@ function preparar(caja: HTMLElement) {
           if (s.z < 0.) {
             // El nodo: su dibujo se balancea; al caer estalla, se desploma y se vuelve a formar en rojo
             float g = sin(t*.6 + s.w*2.1) * .34;
-            vec3 q = vec3(b.x*cos(g) + b.z*sin(g), b.y, b.z*cos(g) - b.x*sin(g));
+            vec3 o = vec3(mix(b.xy, d, e.y), b.z);
+            vec3 q = vec3(o.x*cos(g) + o.z*sin(g), o.y, o.z*cos(g) - o.x*sin(g));
+            p.xy += M[int(s.w + .5)];
             float r = max(e.z, 0.) * 4.5, bum = r * exp(1. - r), h = max(e.z, 0.) * 1.7, cae = h*h*h * exp(3. - 3.*h);
             q *= 1. + .025*sin(t*1.7 + s.w);
             q += (normalize(q + c*.6) * (.4 + fract(s.x*31.)) * 1.5 + c) * bum;
@@ -330,40 +344,41 @@ function preparar(caja: HTMLElement) {
     gl.useProgram(prog);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, datos, gl.STATIC_DRAW);
-    [['a', 3, 0], ['b', 3, 3], ['c', 3, 6], ['s', 4, 9]].forEach(([nombre, n, desde]) => {
+    [['a', 3, 0], ['b', 3, 3], ['c', 3, 6], ['s', 4, 9], ['d', 2, 13]].forEach(([nombre, n, desde]) => {
       const at = gl.getAttribLocation(prog, nombre as string);
       gl.enableVertexAttribArray(at);
-      gl.vertexAttribPointer(at, n as number, gl.FLOAT, false, 52, (desde as number) * 4);
+      gl.vertexAttribPointer(at, n as number, gl.FLOAT, false, 60, (desde as number) * 4);
     });
-    const U = Object.fromEntries(['E', 'P', 'ojo', 'foco', 'gris', 'rojo', 'origen', 'giro', 't', 'tam', 'fin'].map((u) => [u, gl.getUniformLocation(prog, u)]));
+    const U = Object.fromEntries(['E', 'M', 'P', 'ojo', 'foco', 'gris', 'rojo', 'origen', 'giro', 't', 'tam', 'fin'].map((u) => [u, gl.getUniformLocation(prog, u)]));
     const estilo = getComputedStyle(document.documentElement);
     const color = (nombre: string): V3 => {
       const n = parseInt(estilo.getPropertyValue(`--escena-${nombre}`).trim().slice(1), 16);
       return [n >> 16, (n >> 8) & 255, n & 255].map((v) => v / 255) as V3;
     };
     gl.uniform3fv(U.gris, color('intacto'));
-    gl.uniform3fv(U.rojo, color('comprometido'));
+    gl.uniform3fv(U.rojo, descubre ? [1, 1, 1] : color('comprometido'));
     gl.uniform3fv(U.origen, pos[ultimo]);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
-    const FONDO = color('inicio'), FONDO_FINAL = color('final');
+    const FONDO = color('inicio'), FONDO_FINAL = descubre ? FONDO.map((v) => v + 0.09) as V3 : color('final');
     const E = new Float32Array(PIEZAS * 4);
     return (t: number) => {
       nodos.forEach((n, i) => {
         const cae = n.cae >= 0 ? ahora - n.cae : -1;
         // También estalla al sacudirse y al cambiar de nombre, sin volver a caer
         const ultima = Math.max(-1, ...[n.cae, ...n.golpes, ...n.nombres.map((x) => x.t)].filter((x) => x >= 0 && x <= ahora));
-        E.set([n.ve < 0 ? 0 : entre((ahora - n.ve) / 0.9), entre(cae / 0.35), ultima < 0 ? -1 : quieto ? 99 : ahora - ultima, n.desde < 0 && n.cae < 0 ? 1 : 0], i * 4);
+        E.set([n.ve < 0 ? 0 : entre((ahora - n.ve) / 0.9) * borrado(n), entre(cae / 0.35), ultima < 0 ? -1 : quieto ? 99 : ahora - ultima, n.desde < 0 && n.cae < 0 ? 1 : 0], i * 4);
       });
       tramos.forEach((k, i) => {
         // El frente sale un segundo antes de que caiga el nodo
-        E.set([k.ve < 0 ? 0 : entre((ahora - k.ve) / 0.8), k.cae < 0 ? 0 : entre(ahora - k.cae + 1), 0, 0], (nodos.length + i) * 4);
+        E.set([k.ve < 0 ? 0 : entre((ahora - k.ve) / 0.8) * borrado(nodos[k.a]), k.cae < 0 ? 0 : entre(ahora - k.cae + 1), 0, 0], (nodos.length + i) * 4);
       });
       const fin = Math.max(0, ahora - FIN), f = Math.min(1, fin / 1.6) * 0.42;
       gl.viewport(0, 0, lienzo.width, lienzo.height);
       gl.clearColor(...(FONDO.map((v, i) => v + (FONDO_FINAL[i] - v) * f) as V3), 1);
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.uniform4fv(U.E, E);
+      gl.uniform2fv(U.M, nodos.flatMap((_, i) => falta(i)));
       gl.uniform4f(U.P, lienzo.height / (FOV * lienzo.width), 1 / FOV, 0, 0);
       gl.uniform3f(U.ojo, 0, 0, cam[2]);
       gl.uniform3f(U.foco, cam[0], cam[1], 0);
@@ -404,7 +419,7 @@ function preparar(caja: HTMLElement) {
       const mirada = miradaDe();
       caja = lados(mirada ?? [n.i, n.desde]);
       // Al comparar dos, que quepan también sus nombres
-      margen = mirada && mirada.length > 1 ? 4.8 : 3;
+      margen = descubre ? 5.5 : mirada && mirada.length > 1 ? 4.8 : 3;
     }
     const h = Math.max(caja.h + margen * 1.6, consulta ? 4.2 : 6.4) / libre.y, w = Math.max(caja.w + margen * 1.7, consulta ? 5.5 : 8.5);
     const lejos = Math.max(h / 2 / FOV, (w / 2 / FOV) * (alto / ancho)) + 1;
@@ -418,12 +433,13 @@ function preparar(caja: HTMLElement) {
     const e = alto / 2 / FOV / (cam[2] - z);
     return [ancho / 2 + x * e, alto / 2 - y * e, e];
   };
+  const sitioDe = (i: number): V3 => { const [x, y] = falta(i), p = pos[i]; return [p[0] + x, p[1] + y, p[2]]; };
   function pintarEtiquetas() {
     const comparados = miradaDe();
     nodos.forEach((n, i) => {
-      const [x, y, e] = proyectar(pos[i]), el = etiquetas[i];
+      const [x, y, e] = proyectar(sitioDe(i)), el = etiquetas[i];
       el.style.transform = `translate(${x.toFixed(1)}px, ${(y + e * 1.05).toFixed(1)}px) translate(-50%, 0)`;
-      el.classList.toggle('visto', n.ve >= 0 && ahora >= n.ve);
+      el.classList.toggle('visto', n.ve >= 0 && ahora >= n.ve && borrado(n) > 0);
       el.classList.toggle('mirado', comparados?.length === 2 && comparados.includes(i));
       if (n.nombres.length) pintarNombre(i);
     });
@@ -432,7 +448,9 @@ function preparar(caja: HTMLElement) {
     tramos.forEach((t, i) => {
       const [x, y, e] = proyectar(curva(t, 0.5)), el = vias[i];
       el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%)`;
-      el.classList.toggle('visto', t.ve >= 0 && ahora >= t.ve + 0.3 && e > 38);
+      el.classList.toggle('visto', t.ve >= 0 && ahora >= t.ve + 0.3 && e > 38 && borrado(nodos[t.a]) > 0);
+      // En los hechizos se enciende el permiso del que se abusa
+      if (carta) el.classList.toggle('caido', t.cae >= 0 && ahora >= t.cae - 1);
     });
   }
 

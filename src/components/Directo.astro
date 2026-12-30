@@ -68,9 +68,10 @@ const t = idioma === 'en'
     };
 if (p && datos) {
   const { nombre, defensa } = hechizos[slug];
+  const { soloComandos, descubre } = datos;
   Object.assign(t, idioma === 'en'
-    ? { abrir: 'Watch the spell in action', detalle: 'with real output from the lab', titulo: `${nombre.en} in action`, momento: 'Moment of the spell', caidos: 'Gained', rompe: 'How it is broken', resumen: defensa.en, leer: 'Read the post' }
-    : { abrir: 'Ver el hechizo en acción', detalle: 'con las salidas reales del laboratorio', titulo: `${nombre.es} en acción`, momento: 'Momento del hechizo', caidos: 'Conseguido', rompe: 'Cómo se rompe', resumen: defensa.es, leer: 'Leer la entrada' });
+    ? { abrir: 'Watch the spell in action', detalle: soloComandos ? 'with the commands from the post' : 'with real output from the lab', aviso: 'This post includes the commands but not their output.', titulo: `${nombre.en} in action`, momento: 'Moment of the spell', caidos: descubre ? 'Discovered' : 'Gained', rompe: 'How it is broken', resumen: defensa.en, leer: 'Read the post' }
+    : { abrir: 'Ver el hechizo en acción', detalle: soloComandos ? 'con los comandos de la entrada' : 'con las salidas reales del laboratorio', aviso: 'Esta entrada recoge los comandos, pero no su salida.', titulo: `${nombre.es} en acción`, momento: 'Momento del hechizo', caidos: descubre ? 'Descubierto' : 'Conseguido', rompe: 'Cómo se rompe', resumen: defensa.es, leer: 'Leer la entrada' });
 } else if (datos?.soloComandos) t.resumen = idioma === 'en' ? `${maquina} fell in ${datos.pasos.length} steps.` : `${maquina} cayó en ${datos.pasos.length} pasos.`;
 ---
 
@@ -83,7 +84,7 @@ if (p && datos) {
       </button>
       <span class="text-tenue">{reloj(linea.duracion)}, {t.detalle}</span>
     </p>
-    <dialog class="directo-visor" aria-label={t.titulo}>
+    <dialog class:list={['directo-visor', { descubre: datos.descubre }]} aria-label={t.titulo}>
       <div class="directo-mapa">
         <canvas aria-hidden="true"></canvas>
         <div class="directo-etiquetas" aria-hidden="true">

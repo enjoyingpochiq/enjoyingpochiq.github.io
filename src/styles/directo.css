@@ -368,6 +368,14 @@ html.en-directo {
   max-width: 16rem;
   font-size: 1.25rem;
 }
+.directo-via.caido {
+  color: var(--color-carmesi-claro);
+}
+/* El mapa que se descubre: se enciende en blanco */
+.descubre :is(.directo-nodo, .directo-via).caido,
+.descubre .directo-cuenta b {
+  color: #fff;
+}
 /* La carta sale al final, sobre el mapa, y se gira sola */
 .directo-carta {
   grid-area: mapa;

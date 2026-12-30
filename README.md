@@ -62,7 +62,8 @@ capturas: lo tapado va como `█████` y, si no hay salida, no se pone. C
 En las entradas del blog es «el hechizo en acción» (`/blog/nopac/#directo`): dura menos de un minuto y enseña una sola idea, por qué
 funciona la técnica. Está en `src/data/directos-blog.ts` y la entrada tiene que tener carta, porque al final se gira y muestra cómo se
 rompe. Además de `ve` y `cae`, un comando puede cambiar el nombre de un nodo (`nombra`), sacudirlo (`falla`), elegir a qué mira la
-cámara (`mira`) o enseñar una consulta SQL en grande (`consulta`).
+cámara (`mira`), borrarlo (`quita`) o enseñar una consulta SQL en grande (`consulta`). Un nodo puede convertirse en otro al caer
+(`luego`) o salir de otro sitio (`parte`), y con `descubre` el mapa se enciende en blanco en lugar de caer en rojo.
 
 ## Cartas de los write-ups
 

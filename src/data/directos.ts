@@ -6,15 +6,21 @@
 // Los hechizos del blog en acción usan lo mismo y están en src/data/directos-blog.ts.
 export type Texto = { es: string; en: string };
 
+type Dibujo = 'ticket' | 'tabla' | 'diana' | 'terminal' | 'usuario' | 'candado' | 'llave' | 'disco' | 'almohadilla' | 'corona';
+
 export interface NodoDirecto {
   nombre: Texto | string;
   // El dibujo de sus partículas (src/scripts/objetos.ts)
-  objeto: 'ticket' | 'tabla' | 'diana' | 'terminal' | 'usuario' | 'candado' | 'llave' | 'disco' | 'almohadilla' | 'corona';
+  objeto: Dibujo;
   // Columna y fila en el mapa (de 0 a 3), desde arriba a la izquierda
   en: [number, number];
   // Desde qué nodo se llega a él y cómo. Solo el primero, el atacante, va sin esto
   desde?: string;
   via?: Texto | string;
+  // En qué se convierte al caer
+  luego?: { nombre: Texto | string; objeto: Dibujo };
+  // Dónde está hasta que cae, si no es su sitio
+  parte?: [number, number];
 }
 
 export interface Entrada {
@@ -22,7 +28,7 @@ export interface Entrada {
   nota?: Texto;
   // El comando y su prompt (└─$ si no se pone) y lo que responde. Una línea que empieza por » sale resaltada
   p?: string;
-  c?: string;
+  c?: Texto | string;
   s?: string;
   // Al terminar: los nodos que se descubren y los que caen
   ve?: string[];
@@ -30,6 +36,8 @@ export interface Entrada {
   // Los que cambian de nombre, y a cuál, y los que se sacuden sin caer
   nombra?: Record<string, string>;
   falla?: string[];
+  // Los que se borran
+  quita?: string[];
   // Los nodos que encuadra la cámara mientras tanto, si no son los que van a caer
   mira?: string[];
   // La consulta SQL en grande, sobre el mapa
@@ -61,6 +69,8 @@ export interface Directo {
   final: Texto;
   // Sin salidas en el write-up: se avisa de que solo están los comandos
   soloComandos?: boolean;
+  // El mapa no se compromete, se descubre: se enciende en blanco y no en rojo
+  descubre?: boolean;
 }
 
 export const IMPACKET = 'Impacket v0.14.0.dev0 - Copyright Fortra, LLC and its affiliated companies\n';
