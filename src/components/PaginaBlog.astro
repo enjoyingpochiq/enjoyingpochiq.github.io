@@ -2,6 +2,8 @@
 // La lista del blog: /blog/ y /en/blog/. En inglés salen solo las entradas traducidas.
 import Base from '../layouts/Base.astro';
 import Titular from './Titular.astro';
+import Hechizo from './Hechizo.astro';
+import { hechizos } from '../data/hechizos';
 import {
   posts,
   postsDe,
@@ -12,6 +14,7 @@ import {
   extracto,
   fecha,
   urlPost,
+  slugPost,
   palabraPost,
   nombreArea,
   nombreFase,
@@ -70,7 +73,7 @@ const certDe = (p: (typeof todos)[number]) =>
   certificaciones.find((c) => mismaCert(c.id, p.data.certificacion) || mismaCert(c.nombre, p.data.certificacion));
 ---
 
-<Base titulo="Blog | Alejandro Hervás" imagen={en ? '/og/en/blog.png' : '/og/blog.png'} descripcion={tx.descripcion} idioma={idioma} alternativas={{ es: '/blog/', en: '/en/blog/' }}>
+<Base titulo="Blog | Alejandro Hervás" imagen={en ? '/hechizos/lista-en.jpg' : '/hechizos/lista-es.jpg'} descripcion={tx.descripcion} idioma={idioma} alternativas={{ es: '/blog/', en: '/en/blog/' }}>
   <div class="mx-auto max-w-7xl px-5 pt-14 sm:px-8 sm:pt-20">
     <header>
       <Titular titulo="Blog" />
@@ -120,14 +123,17 @@ const certDe = (p: (typeof todos)[number]) =>
     {todos.length === 0 ? (
       <p class="mt-12 text-tenue">{tx.vacio}</p>
     ) : (
-      <ol class="con-palabra mt-8 border-t border-linea" id="lista">
+      <ol class="baraja mazo mt-14" id="lista">
         {todos.map((p) => {
           const cert = certDe(p);
+          const detalle = [
+            nombresTipo[p.data.tipo].una,
+            p.data.area && nombreArea(p.data.area, idioma),
+            p.data.certificacion && (cert?.nombre ?? p.data.certificacion),
+          ].filter(Boolean);
           return (
             <li
-              class="group relative grid gap-x-8 gap-y-1 border-b border-linea py-5 sm:grid-cols-[8.5rem_1fr]"
               data-tipo={p.data.tipo}
-              data-w={palabraPost(p)}
               data-url={urlPost(p)}
               data-cert={cert?.id ?? ''}
               data-texto={[
@@ -138,16 +144,21 @@ const certDe = (p: (typeof todos)[number]) =>
                 extracto(p),
               ].join(' ')}
             >
-              <div class="flex gap-3 text-sm text-tenue sm:flex-col sm:gap-0.5">
-                <time datetime={p.data.fecha.toISOString()}>{fecha(p.data.fecha, idioma)}</time>
-                <span>{nombresTipo[p.data.tipo].una}{p.data.area && <span class="sm:block"><span class="sm:hidden">, </span>{nombreArea(p.data.area, idioma)}</span>}{p.data.certificacion && <span class="sm:block"><span class="sm:hidden">, </span>{cert?.nombre ?? p.data.certificacion}</span>}</span>
-              </div>
-              <div>
-                <h2 class="text-lg font-semibold leading-snug text-texto">
-                  <a href={urlPost(p)} class="after:absolute after:inset-0 group-hover:text-hielo">{p.data.titulo}</a>
+              {slugPost(p) in hechizos ? (
+                <Hechizo p={p} url={urlPost(p)} />
+              ) : (
+                <a href={urlPost(p)} class="sin-carta" tabindex="-1" aria-hidden="true"><span>{palabraPost(p)}</span></a>
+              )}
+              <div class="texto mt-9 flex flex-col gap-2">
+                <p class="text-sm text-tenue">
+                  <time datetime={p.data.fecha.toISOString()}>{fecha(p.data.fecha, idioma)}</time>
+                  <span class="block">{detalle.join(', ')}</span>
+                </p>
+                <h2>
+                  <a href={urlPost(p)} class="hover:text-hielo">{p.data.titulo}</a>
                   {p.data.borrador && <span class="ml-2 text-sm font-normal text-amber-300">{tx.borrador}</span>}
                 </h2>
-                <p class="mt-1 max-w-[68ch] text-tenue">{extracto(p)}</p>
+                <p class="hidden text-tenue sm:line-clamp-3">{extracto(p)}</p>
               </div>
             </li>
           );

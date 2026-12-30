@@ -23,3 +23,17 @@ Con las dos imágenes en `public/cartas/<write-up>/`, su entrada en `src/data/ca
 Las de las certificaciones van en `public/certificaciones/<id>/` y no tienen imagen para compartir. En `sellada.py`, que vale
 para cualquiera que esté pendiente, lo que se mueve por delante son las cadenas y el sello: su recorte es `.1,.9,.36,.86`, y
 en `componer.py`, `.1 .86`.
+
+## Los hechizos del blog
+
+Cada entrada tiene la suya: una escena con el nombre de la entrada (`nopac.py`, `dpapi-offline.py`…) y lo común a todas (la
+luz de hielo, el círculo, la nave, el cementerio) en `hechizo.py`. Aquí no hay encapuchado: flota el objeto. El rojo queda
+solo para lo comprometido. Necesitan `npm ci` hecho, porque cogen de ahí la letra.
+
+```bash
+v/bin/python nopac.py $PWD/prueba.png 360 503 20                    # un boceto, unos segundos
+./hechizo.sh nopac                                                  # la buena, a public/hechizos/nopac/
+```
+
+Después, su entrada en `src/data/hechizos.ts`, `npm run build` y `node arte/compartir.mjs nopac`, que rehace también la
+imagen de la lista.

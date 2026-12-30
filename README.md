@@ -25,6 +25,7 @@ npm run build   # lo mismo que hace GitHub antes de publicar
 | Máquina que se recorre en 3D en la portada | `src/data/portada.ts` |
 | Dibujos y entradas de cada técnica del mapa | `src/data/mapa.ts` |
 | Cartas de los write-ups | `src/data/cartas.ts` y `public/cartas/` |
+| Cartas de hechizo del blog | `src/data/hechizos.ts` y `public/hechizos/` |
 | Cartas de las certificaciones | `src/data/cartas-cert.ts` y `public/certificaciones/` |
 
 ## Escena 3D

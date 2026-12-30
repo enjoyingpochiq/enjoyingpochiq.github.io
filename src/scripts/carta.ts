@@ -1,4 +1,4 @@
-// Las cartas de los write-ups: siguen al puntero o al dedo, se mecen solas en reposo y se giran al pulsarlas.
+// Las cartas de los write-ups y los hechizos del blog: siguen al puntero o al dedo, se mecen solas en reposo y se giran al pulsarlas.
 // Con menos movimiento pedido se quedan quietas, pero se les puede dar la vuelta.
 import { ligero, resolucion } from './ritmo';
 
@@ -59,9 +59,11 @@ function mover(carta: HTMLElement, i: number) {
   // El ascua se dibuja una vez y se copia: un degradado por ascua y fotograma se nota en un móvil
   const chispa = Object.assign(document.createElement('canvas'), { width: 32, height: 32 });
   const c = chispa.getContext('2d')!, d = c.createRadialGradient(16, 16, 0, 16, 16, 16);
-  d.addColorStop(0, 'rgb(255 170 150)');
-  d.addColorStop(0.25, 'rgb(229 60 60 / 0.7)');
-  d.addColorStop(1, 'rgb(229 40 45 / 0)');
+  // Brasas en los write-ups y chispas de hielo en los hechizos
+  const tonos = carta.classList.contains('hechizo')
+    ? ['rgb(235 243 255)', 'rgb(130 170 255 / 0.6)', 'rgb(90 140 255 / 0)']
+    : ['rgb(255 170 150)', 'rgb(229 60 60 / 0.7)', 'rgb(229 40 45 / 0)'];
+  [0, 0.25, 1].forEach((p, n) => d.addColorStop(p, tonos[n]));
   c.fillStyle = d;
   c.fillRect(0, 0, 32, 32);
   function arder(t: number, dt: number) {
