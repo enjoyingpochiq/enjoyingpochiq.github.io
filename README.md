@@ -23,6 +23,7 @@ npm run build   # lo mismo que hace GitHub antes de publicar
 | Blog: técnicas, investigaciones, apuntes y certificaciones | `src/content/blog/` |
 | Colores y tipografía | `src/styles/global.css` |
 | Máquina que se recorre en 3D en la portada | `src/data/portada.ts` |
+| Pasos, salidas y red del ataque en directo | `src/data/directos.ts` |
 | Dibujos y entradas de cada técnica del mapa | `src/data/mapa.ts` |
 | Cartas de los write-ups | `src/data/cartas.ts` y `public/cartas/` |
 | Cartas de hechizo del blog | `src/data/hechizos.ts` y `public/hechizos/` |
@@ -49,6 +50,14 @@ y, después, el número de partículas.
 (lo que va entre paréntesis no cuenta: «Kerberoasting dirigido (WriteSPN)» y «Kerberoasting dirigido» son la misma). En
 `src/data/mapa.ts` se puede elegir el dibujo de una técnica y las entradas que la explican. Cada nodo tiene su enlace
 (`/mapa/#dcsync`). Debajo está todo en texto, que es lo que se ve sin WebGL o con menos movimiento.
+
+## Ataque en directo
+
+El botón «Ver el ataque en directo» de un write-up reproduce la intrusión a pantalla completa: la terminal se escribe sola y el
+mapa de la red va cayendo. `/writeups/voleur/#directo` lo abre directamente. Un write-up tiene el botón si está en
+`src/data/directos.ts`, y ahí van sus nodos (qué son, dónde están y desde cuál se llega) y sus pasos. En cada comando, `ve` y
+`cae` dicen qué nodos se descubren y cuáles caen; los tiempos se calculan solos (`src/lib/directo.ts`). Las salidas son las de las
+capturas: lo tapado va como `█████` y, si no hay salida, no se pone. Con menos movimiento se pasa de paso en paso, sin reproducción.
 
 ## Cartas de los write-ups
 

@@ -467,7 +467,8 @@ function iniciar(lienzo: HTMLCanvasElement, gl: WebGLRenderingContext) {
   new ResizeObserver(andar).observe(document.body);
 
   function cuadro(ahora: number) {
-    if (parada) return void (andando = false);
+    // Con el ataque en directo abierto (src/scripts/directo.ts) la página está tapada
+    if (parada || raiz.classList.contains('en-directo')) return void (andando = false);
     // Parada del todo: ni partículas ni nada que se mueva. La despierta andar()
     if (limpio && ahora - movida > 1500) return void (andando = false);
     requestAnimationFrame(cuadro);

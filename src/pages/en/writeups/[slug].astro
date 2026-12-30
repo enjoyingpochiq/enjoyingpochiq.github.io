@@ -4,6 +4,7 @@ import { render } from 'astro:content';
 import Lectura from '../../../layouts/Lectura.astro';
 import Icono from '../../../components/Icono.astro';
 import Cadena from '../../../components/Cadena.astro';
+import Directo from '../../../components/Directo.astro';
 import Carta from '../../../components/Carta.astro';
 import VideoYouTube from '../../../components/VideoYouTube.astro';
 import { cartas } from '../../../data/cartas';
@@ -66,6 +67,7 @@ const windows = w.data.so.toLowerCase().includes('windows');
     )}
   </Fragment>
   {conCarta && <Carta slot="carta" w={w} />}
+  <Directo slot="cabecera" w={w} />
   {w.data.cadena.length > 0 && <Cadena slot="cabecera" pasos={cadena(w)} mapa={{ texto: 'See it on the technique map', url: `/en/map/#${slugWriteup(w)}` }} />}
   {w.data.video && <VideoYouTube url={w.data.video} titulo={`${w.data.maquina}: video write-up`} />}
   <Content />

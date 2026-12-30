@@ -1,0 +1,133 @@
+---
+// El ataque en directo de un write-up: un botón que abre la reproducción a pantalla completa. Los pasos están en
+// src/data/directos.ts y el reproductor, en src/scripts/directo.ts, que solo se descarga al abrirlo.
+import { directos } from '../data/directos';
+import { lineaTiempo, reloj } from '../lib/directo';
+import { idiomaWriteup, slugWriteup, type Writeup } from '../lib/contenido';
+import '../styles/directo.css';
+
+interface Props {
+  w: Writeup;
+}
+const { w } = Astro.props;
+const idioma = idiomaWriteup(w);
+const slug = slugWriteup(w);
+const datos = directos[slug];
+const linea = datos && lineaTiempo(datos, idioma, slug);
+const total = datos ? Object.keys(datos.nodos).length - 1 : 0;
+const t = idioma === 'en'
+  ? {
+      abrir: 'Watch the attack live',
+      detalle: datos?.soloComandos ? 'with the commands from the write-up' : 'with the real terminal output',
+      titulo: `Live attack on ${w.data.maquina}`,
+      cerrar: 'Close',
+      anterior: 'Previous step',
+      siguiente: 'Next step',
+      reproducir: 'Play',
+      pausar: 'Pause',
+      momento: 'Moment of the attack',
+      velocidad: 'Speed',
+      caidos: 'Compromised',
+      paso: 'Step',
+      de: 'of',
+      terminal: 'Terminal',
+      aviso: 'This write-up includes the commands but not their output.',
+      final: datos?.final.en,
+      resumen: `${w.data.maquina} fell in ${datos?.pasos.length} steps, from the first credentials to the whole domain.`,
+      repetir: 'Watch again',
+      leer: 'Read the write-up',
+    }
+  : {
+      abrir: 'Ver el ataque en directo',
+      detalle: datos?.soloComandos ? 'con los comandos del write-up' : 'con las salidas reales de la terminal',
+      titulo: `Ataque en directo a ${w.data.maquina}`,
+      cerrar: 'Cerrar',
+      anterior: 'Paso anterior',
+      siguiente: 'Paso siguiente',
+      reproducir: 'Reproducir',
+      pausar: 'Pausar',
+      momento: 'Momento del ataque',
+      velocidad: 'Velocidad',
+      caidos: 'Comprometidos',
+      paso: 'Paso',
+      de: 'de',
+      terminal: 'Terminal',
+      aviso: 'Este write-up recoge los comandos, pero no su salida.',
+      final: datos?.final.es,
+      resumen: `${w.data.maquina} cayó en ${datos?.pasos.length} pasos, de las primeras credenciales al dominio entero.`,
+      repetir: 'Verlo otra vez',
+      leer: 'Leer el write-up',
+    };
+if (datos?.soloComandos) t.resumen = idioma === 'en' ? `${w.data.maquina} fell in ${datos.pasos.length} steps.` : `${w.data.maquina} cayó en ${datos.pasos.length} pasos.`;
+---
+
+{linea && (
+  <div class="directo" data-directo={JSON.stringify(linea)} hidden>
+    <p class="mb-7 flex flex-wrap items-center gap-x-4 gap-y-2">
+      <button type="button" class="boton directo-abrir">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3.500v17l15-8.500z" /></svg>
+        {t.abrir}
+      </button>
+      <span class="text-tenue">{reloj(linea.duracion)}, {t.detalle}</span>
+    </p>
+    <dialog class="directo-visor" aria-label={t.titulo}>
+      <div class="directo-mapa">
+        <canvas aria-hidden="true"></canvas>
+        <div class="directo-etiquetas" aria-hidden="true">
+          {linea.nodos.map((n) => n.desde >= 0 && <span class="directo-via">{n.via}</span>)}
+          {linea.nodos.map((n) => <span class="directo-nodo">{n.nombre}</span>)}
+        </div>
+        <p class="directo-cuenta">{t.caidos} <b>0</b> <span>{`${t.de} ${total}`}</span></p>
+      </div>
+      <div class="directo-paso" aria-live="polite">
+        <p class="directo-numero" data-paso={t.paso} data-de={t.de}></p>
+        <h2></h2>
+        <p class="directo-texto"></p>
+      </div>
+      <div class="directo-final" hidden>
+        <h2>{t.final}</h2>
+        <p>{t.resumen}</p>
+        <p class="directo-botones">
+          <button type="button" class="boton directo-repetir">{t.repetir}</button>
+          <button type="button" class="boton-linea directo-leer">{t.leer}</button>
+        </p>
+      </div>
+      <div class="directo-terminal" role="region" aria-label={t.terminal} tabindex="0">
+        {datos.soloComandos && <p class="directo-aviso">{t.aviso}</p>}
+      </div>
+      <div class="directo-mandos">
+        <button type="button" class="directo-anterior" aria-label={t.anterior} title={t.anterior}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 4h3v16H5zM20 4v16L9 12z" /></svg>
+        </button>
+        <button type="button" class="directo-marcha" data-reproducir={t.reproducir} data-pausar={t.pausar} aria-label={t.pausar} title={t.pausar}>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="si-parado" d="M6 3.500v17l15-8.500z" /><path class="si-anda" d="M5 4h5v16H5zM14 4h5v16h-5z" /></svg>
+        </button>
+        <button type="button" class="directo-siguiente" aria-label={t.siguiente} title={t.siguiente}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 4h3v16h-3zM4 4v16l11-8z" /></svg>
+        </button>
+        <div class="directo-tiempo">
+          <input type="range" min="0" max={linea.duracion} step="0.1" value="0" aria-label={t.momento} />
+          <div class="directo-marcas" aria-hidden="true">
+            {linea.pasos.map((p) => <i style={`left:${(p.ini / linea.duracion) * 100}%`} />)}
+          </div>
+        </div>
+        <span class="directo-reloj"><span>0:00</span> / {reloj(linea.duracion)}</span>
+        <button type="button" class="directo-velocidad" aria-label={`${t.velocidad}: 1×`} data-texto={t.velocidad} title={t.velocidad}>1×</button>
+        <button type="button" class="directo-cerrar" aria-label={t.cerrar} title={t.cerrar}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" /></svg>
+        </button>
+      </div>
+    </dialog>
+  </div>
+)}
+
+<script>
+  // Sin JavaScript no hay botón. El reproductor no se descarga hasta que se abre
+  const caja = document.querySelector<HTMLElement>('.directo');
+  if (caja) {
+    caja.hidden = false;
+    const abrir = async () => (await import('../scripts/directo')).abrir(caja);
+    caja.querySelector('.directo-abrir')!.addEventListener('click', abrir);
+    if (location.hash === '#directo') abrir();
+  }
+</script>
