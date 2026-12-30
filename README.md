@@ -25,6 +25,7 @@ npm run build   # lo mismo que hace GitHub antes de publicar
 | Máquina que se recorre en 3D en la portada | `src/data/portada.ts` |
 | Dibujos y entradas de cada técnica del mapa | `src/data/mapa.ts` |
 | Cartas de los write-ups | `src/data/cartas.ts` y `public/cartas/` |
+| Cartas de las certificaciones | `src/data/cartas-cert.ts` y `public/certificaciones/` |
 
 ## Escena 3D
 
@@ -52,6 +53,13 @@ lo que se ve al compartir el enlace. La dificultad y los pasos salen de la cabec
 o publicas una carta nueva, repite las imágenes para compartir con `node arte/compartir.mjs`: las de cada write-up y la de
 la lista, con las tres últimas. Un write-up sin carta se publica igual, con la imagen de
 siempre. Cómo se hacen las ilustraciones: `arte/README.md`.
+
+## Cartas de las certificaciones
+
+En la portada, cada certificación de `src/data/certificaciones.ts` lleva su carta (`src/components/CartaCert.astro`), y su
+acabado sale del `estado`: holográfica si está `obtenida`; con el marco encendido según los módulos terminados si está
+`en-curso`; y sellada, con cadenas, si está `pendiente`. Al aprobar una basta con cambiar el `estado` y poner el `año` y la
+`credencial`. Lo que dice cada carta está en `src/data/cartas-cert.ts`; una certificación que no esté ahí sale sin carta.
 
 ## Buscador
 

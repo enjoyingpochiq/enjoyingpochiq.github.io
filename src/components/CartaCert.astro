@@ -1,0 +1,102 @@
+---
+// La carta de una certificación. Es la de los write-ups (carta.css y carta.ts) con otro acabado: holográfica si la tienes;
+// si la preparas, con el marco encendido según los módulos; y sellada si está pendiente (carta-cert.css).
+import type { Certificacion } from '../data/certificaciones';
+import { cartasCert, escenaSellada } from '../data/cartas-cert';
+import type { Idioma } from '../lib/contenido';
+import '../styles/carta.css';
+import '../styles/carta-cert.css';
+
+interface Props {
+  c: Certificacion;
+  estado: string;
+  idioma?: Idioma;
+}
+const { c, estado, idioma = 'es' } = Astro.props;
+const en = idioma === 'en';
+const datos = cartasCert[c.id];
+const conArte = datos?.escena && c.estado !== 'pendiente';
+const imagen = `/certificaciones/${conArte ? c.id : 'sellada'}`;
+const escena = (conArte ? datos.escena! : escenaSellada)[idioma];
+
+const obtenida = c.estado === 'obtenida';
+const hechos = c.modulos?.filter((m) => m.hecho) ?? [];
+const total = c.modulos?.length ?? 0;
+// Cuánto marco es holográfico, en tanto por ciento
+const marco = obtenida ? 100 : total ? (hechos.length / total) * 100 : 0;
+// Con módulos, el dorso enseña los terminados; al aprobarla, los pasos de cartas-cert.ts si los hay
+const porModulos = total > 0 && !(obtenida && datos?.dorso.pasos.length);
+// En el dorso caben seis módulos; si hay más, los últimos
+const MAX = 6;
+const pasos = porModulos ? hechos.slice(-MAX).map((m) => m.nombre) : (datos?.dorso.pasos.map((p) => p[idioma]) ?? []);
+const resto = porModulos ? hechos.length - pasos.length : 0;
+const listo = obtenida || total > 0;
+
+const ICONOS = {
+  diana: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
+  web: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 2.600 4.200 5.600 4.200 9s-1.200 6.400-4.200 9c-3-2.600-4.200-5.600-4.200-9S9 5.600 12 3z"/>',
+  reloj: '<path d="M6 2.500h12M6 21.500h12M7.500 2.500c0 5 9 6.500 9 9.500s-9 4.500-9 9.500M16.500 2.500c0 5-9 6.500-9 9.500s9 4.500 9 9.500"/>',
+  sellos: '<path d="M12 2.500l3.500 3.500L12 9.500 8.500 6zM6 8.500L9.500 12 6 15.500 2.500 12zM18 8.500l3.500 3.500-3.500 3.500-3.500-3.500zM12 14.500l3.500 3.500-3.500 3.500L8.500 18z"/>',
+  corona: '<path d="M3.500 18.500h17M4 15l-1.500-9 5.500 4 4-6.500 4 6.500 5.500-4L20 15z"/>',
+  escudo: '<path d="M12 2.500l8 3v6c0 5-3.400 8.300-8 10-4.600-1.700-8-5-8-10v-6zM8.500 12l2.500 2.500 4.500-5"/>',
+};
+---
+
+{datos && (
+  <div class:list={['carta', 'cert', c.estado, { holo: obtenida }]} style={`--p:${marco.toFixed(1)}`}>
+    <span class="sombra"></span>
+    <button
+      type="button"
+      class="giro"
+      aria-pressed="false"
+      aria-label={en ? `${c.nombre} card, ${estado.toLowerCase()}: ${escena}. Press to turn it over` : `Carta de ${c.nombre}, ${estado.toLowerCase()}: ${escena}. Pulsa para darle la vuelta`}
+    >
+      <span class="cara frente">
+        <img class="capa fondo" src={`${imagen}/fondo.webp`} width="1008" height="1408" alt="" draggable="false" loading="lazy" />
+        <span class="latido"></span>
+        <canvas></canvas>
+        <img class="capa figura" src={`${imagen}/figura.webp`} width="1008" height="1408" alt="" draggable="false" loading="lazy" />
+        {obtenida && <span class="lamina"><i></i></span>}
+        <span class="velo"></span>
+        <span class="foil"></span>
+        <span class="cabeza">
+          <span class="nombre">{c.nombre}</span>
+          <span class="nivel">
+            {estado}
+            {obtenida && c.año && <span>{c.año}</span>}
+            {!obtenida && total > 0 && <span>{`${hechos.length} ${en ? 'of' : 'de'} ${total}`}</span>}
+          </span>
+        </span>
+        <span class="datos-carta">
+          {datos.golpes.map((g) => (
+            <span class="golpe">
+              <svg viewBox="0 0 24 24" set:html={ICONOS[g.icono]} />
+              <span><b>{g.nombre[idioma]}</b><span>{g.texto[idioma]}</span></span>
+            </span>
+          ))}
+          <span class="linea"><span>{c.emisor}</span><span>{datos.tema[idioma]}</span></span>
+        </span>
+        <span class="marco"></span>
+        <span class="brillo"></span>
+      </span>
+      <span class="cara dorso">
+        <svg class="ojo" viewBox="0 0 100 108"><path d="M50 8a27 27 0 0 0-14.500 49.800L25 100h50L64.500 57.800A27 27 0 0 0 50 8z" /></svg>
+        <span class="camino">
+          <strong>{datos.dorso.titulo[idioma]}</strong>
+          {porModulos && <span class="sellos">{c.modulos!.map((m) => <i class:list={{ si: m.hecho }}></i>)}</span>}
+          <span class:list={['pasos-carta', { listo }]}>
+            {pasos.map((p) => <span class="paso">{p}</span>)}
+            {resto > 0 && <span class="paso">{en ? `and ${resto} more` : `y ${resto} más`}</span>}
+            <span class="paso">{c.nombre}</span>
+          </span>
+        </span>
+        <span class="marco"></span>
+        <span class="brillo"></span>
+      </span>
+    </button>
+  </div>
+)}
+
+<script>
+  import '../scripts/carta';
+</script>
