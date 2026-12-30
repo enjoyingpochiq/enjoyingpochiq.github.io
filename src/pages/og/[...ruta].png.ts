@@ -52,6 +52,14 @@ export const getStaticPaths = (async () => {
       params: { ruta: 'en/map' },
       props: { antetitulo: perfil.nombre, titulo: 'Technique map', subtitulo: 'The path of each machine and where they cross, in 3D.' },
     },
+    {
+      params: { ruta: 'chuleta' },
+      props: { antetitulo: perfil.nombre, titulo: 'Chuleta de comandos', subtitulo: 'Los comandos de mis write-ups y entradas, por técnica y listos para copiar.' },
+    },
+    {
+      params: { ruta: 'en/cheatsheet' },
+      props: { antetitulo: perfil.nombre, titulo: 'Command cheat sheet', subtitulo: 'The commands from my write-ups and posts, by technique and ready to copy.' },
+    },
   );
   // Una por área: /og/temas/active-directory.png y, si tiene página en inglés, /og/en/topics/active-directory.png
   for (const tema of await temas()) {

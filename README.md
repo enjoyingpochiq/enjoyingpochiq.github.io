@@ -28,6 +28,7 @@ npm run build   # lo mismo que hace GitHub antes de publicar
 | Cartas de hechizo del blog | `src/data/hechizos.ts` y `public/hechizos/` |
 | Cartas de las certificaciones | `src/data/cartas-cert.ts` y `public/certificaciones/` |
 | Álbum con todas las cartas y su sobre | `src/components/PaginaColeccion.astro` y `src/scripts/coleccion.ts` |
+| Técnica y explicación de cada comando de la chuleta | `src/data/chuleta.ts` |
 
 ## Escena 3D
 
@@ -70,6 +71,14 @@ arrastrando, y las cartas salen volando a su hueco. Sale solo de los datos de ar
 nada. `?tipo=writeup`, `certificacion` o `hechizo` lo abre ya filtrado, y `#carta-<id>` (`/coleccion/#carta-ejpt`), con esa carta
 de cerca. Con menos movimiento, sin WebGL o sin JavaScript no hay sobre: el álbum está abierto. En pequeño usa las imágenes a la
 mitad (`fondo-504.webp` y `figura-504.webp`), que tienen que estar al lado de las grandes.
+
+## Chuleta de comandos
+
+`/chuleta/` (y `/en/cheatsheet/`) reúne los comandos de los write-ups y del blog por técnica, con buscador y botón de copiar. Sale
+sola de los bloques de código `bash`, `powershell`, `cypher`, `sql` y `text`: si un bloque lleva varios comentarios, cada uno
+explica el comando que tiene debajo. En `src/data/chuleta.ts` están la técnica y la explicación de cada comando, y los datos de
+laboratorio que se cambian por huecos como `<IP>` o `<usuario>`. Un comando nuevo sin regla sale en «Otros», y al construir la
+web se avisa de cuál es. `?tecnica=dcsync` la abre ya filtrada.
 
 ## Buscador
 

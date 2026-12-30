@@ -56,7 +56,7 @@ El primer paso es analizar los certificados SSL/TLS. Gracias al estándar *Certi
 
 ```bash
 # Extraer subdominios únicos de crt.sh en formato limpio
-curl -s [https://crt.sh/](https://crt.sh/)\?q\=inlanefreight.com\&output\=json | jq . | grep name | cut -d":" -f2 | grep -v "CN=" | cut -d'"' -f2 | awk '{gsub(/\\n/,"\n");}1;' | sort -u
+curl -s https://crt.sh/\?q\=inlanefreight.com\&output\=json | jq . | grep name | cut -d":" -f2 | grep -v "CN=" | cut -d'"' -f2 | awk '{gsub(/\\n/,"\n");}1;' | sort -u
 ```
 
 ##### 2. Resolución y Filtrado (Shodan)
@@ -105,8 +105,8 @@ A menudo, los administradores mapean sus buckets de almacenamiento en sus propio
 Además, no hace falta lanzar escáneres agresivos para encontrar estos enlaces. Una simple inspección del código fuente (HTML/JS) de la web principal suele revelar buckets utilizados para alojar *assets* estáticos:
 
 ```html
-<img src="[https://empresa-assets.s3.amazonaws.com/logo.png](https://empresa-assets.s3.amazonaws.com/logo.png)" />
-<script src="[https://storage.googleapis.com/empresa-prod-js/app.js](https://storage.googleapis.com/empresa-prod-js/app.js)"></script>
+<img src="https://empresa-assets.s3.amazonaws.com/logo.png" />
+<script src="https://storage.googleapis.com/empresa-prod-js/app.js"></script>
 ```
 
 ##### 2. Google Dorking para la Nube
@@ -374,7 +374,6 @@ Una vez que hemos comprometido un host a través de SMB o tenemos credenciales v
 ###### 1. Credential Harvesting (Extracción de Hashes)
 
 Si tenemos privilegios de administrador, nuestro primer paso es volcar los hashes de las contraseñas locales (SAM) o en memoria (LSASS).
-Bash
 
 ```bash
 # Volcado de hashes NTDS/SAM usando Impacket de forma remota
@@ -389,7 +388,6 @@ sekurlsa::logonpasswords
 ###### 2. Movimiento Lateral (Pass-the-Hash)
 
 Con los hashes NTLM obtenidos, ni siquiera necesitamos crackearlos. Podemos pasarlos directamente para saltar a otras máquinas de la red.
-Bash
 
 ```bash
 # Ejecutar comandos remotamente inyectando el Hash (PtH)
@@ -402,7 +400,6 @@ wmic /node:another-host.com /user:username /password:password process call creat
 ###### 3. Persistencia Básica
 
 Podemos aprovechar el acceso SMB o una shell con privilegios para asegurar nuestra vuelta al sistema.
-Bash
 
 ```bash
 # Crear un usuario oculto y meterlo en Administradores Locales

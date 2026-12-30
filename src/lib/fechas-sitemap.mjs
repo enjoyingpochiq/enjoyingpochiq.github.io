@@ -72,6 +72,8 @@ export function fechasSitemap() {
     ['/en/collection/', ultima((p) => p.ingles)],
     ['/en/blog/', ultima((p) => p.coleccion === 'blog' && p.ingles)],
     ['/en/writeups/', ultima((p) => p.coleccion === 'writeups' && p.ingles)],
+    ['/chuleta/', ultima((p) => !p.ingles)],
+    ['/en/cheatsheet/', ultima(() => true)],
     ['/temas/', Math.max(0, ...es.values())],
     ['/en/topics/', Math.max(0, ...en.values())],
     ...[...es].map(([area, t]) => [`/temas/${area}/`, t]),
@@ -81,10 +83,10 @@ export function fechasSitemap() {
   return fechas;
 }
 
-// /temas/ ↔ /en/topics/, /buscar/ ↔ /en/search/, /mapa/ ↔ /en/map/, /coleccion/ ↔ /en/collection/, /privacidad/ ↔ /en/privacy/ y /temas/<área>/ ↔ /en/topics/<área>/ cuando existe la versión en inglés
+// /temas/ ↔ /en/topics/, /buscar/ ↔ /en/search/, /mapa/ ↔ /en/map/, /coleccion/ ↔ /en/collection/, /chuleta/ ↔ /en/cheatsheet/, /privacidad/ ↔ /en/privacy/ y /temas/<área>/ ↔ /en/topics/<área>/ cuando existe la versión en inglés
 export function alternativasSitemap() {
   const { en } = temas(publicado());
-  const pares = [['/temas/', '/en/topics/'], ['/buscar/', '/en/search/'], ['/mapa/', '/en/map/'], ['/coleccion/', '/en/collection/'], ['/privacidad/', '/en/privacy/'], ...[...en.keys()].map((a) => [`/temas/${a}/`, `/en/topics/${a}/`])];
+  const pares = [['/temas/', '/en/topics/'], ['/buscar/', '/en/search/'], ['/mapa/', '/en/map/'], ['/coleccion/', '/en/collection/'], ['/chuleta/', '/en/cheatsheet/'], ['/privacidad/', '/en/privacy/'], ...[...en.keys()].map((a) => [`/temas/${a}/`, `/en/topics/${a}/`])];
   const alternativas = new Map();
   for (const [es, ingles] of pares) {
     const links = [

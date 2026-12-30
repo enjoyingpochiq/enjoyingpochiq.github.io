@@ -11,8 +11,8 @@ interface Props {
 const { idioma = 'es', alternativas } = Astro.props;
 const ruta = Astro.url.pathname;
 // Las certificaciones están en la portada; hasta 1024 px salen abreviadas («Certis») y por debajo de 350 no caben.
-// En el móvil no cabe todo en una línea: «Mapa» y «Cartas» (enlazados desde la portada, los write-ups y el blog) y «Contacto»
-// (al pie de todas las páginas) se quedan para pantallas anchas, y el nombre pasa a ser el icono de la web por debajo de 420 px
+// En el móvil no cabe todo en una línea: «Mapa», «Cartas» y «Chuleta» (enlazados desde la portada, los temas, los write-ups y el blog) y «Contacto»
+// (al pie de todas las páginas) se quedan para pantallas anchas («Chuleta», desde 1024 px), y el nombre pasa a ser el icono de la web por debajo de 420 px
 const enlaces = [
   { href: idioma === 'en' ? '/en/topics/' : '/temas/', texto: idioma === 'en' ? 'Topics' : 'Temas' },
   { href: idioma === 'en' ? '/en/writeups/' : '/writeups/', texto: 'Write-ups' },
@@ -22,6 +22,7 @@ const enlaces = [
     : { href: '/#certificaciones', texto: 'Certificaciones', corto: 'Certis' },
   { href: idioma === 'en' ? '/en/map/' : '/mapa/', texto: idioma === 'en' ? 'Map' : 'Mapa', soloAncho: true },
   { href: idioma === 'en' ? '/en/collection/' : '/coleccion/', texto: idioma === 'en' ? 'Cards' : 'Cartas', soloAncho: true },
+  { href: idioma === 'en' ? '/en/cheatsheet/' : '/chuleta/', texto: idioma === 'en' ? 'Cheat sheet' : 'Chuleta', soloAncho: true, desde: 'hidden lg:block' },
   { href: '#contacto', texto: idioma === 'en' ? 'Contact' : 'Contacto', soloAncho: true },
 ];
 // El enlace al otro idioma: la misma página traducida si existe y, si no, la portada en el otro idioma
@@ -44,7 +45,7 @@ const actual = (href: string) => href.startsWith('/') && ruta.startsWith(href);
     </a>
     <ul class="flex items-center gap-0.5 text-[0.9375rem] sm:gap-2">
       {enlaces.map((e) => (
-        <li class={e.soloAncho ? 'hidden md:block' : e.corto ? 'max-[349px]:hidden' : undefined}>
+        <li class={e.soloAncho ? (e.desde ?? 'hidden md:block') : e.corto ? 'max-[349px]:hidden' : undefined}>
           <a
             href={e.href}
             aria-current={actual(e.href) ? 'page' : undefined}

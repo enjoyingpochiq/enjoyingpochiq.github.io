@@ -90,6 +90,12 @@ export async function indice(idioma: Idioma): Promise<Documento[]> {
       en ? 'Cards' : 'Cartas',
       en ? 'All the cards on this site in one album: machines, techniques and certifications.' : 'Todas las cartas de la web en un álbum: máquinas, técnicas y certificaciones.',
     ),
+    suelto(
+      en ? 'Command cheat sheet' : 'Chuleta de comandos',
+      en ? '/en/cheatsheet/' : '/chuleta/',
+      en ? 'Cheat sheet' : 'Chuleta',
+      en ? 'The commands from the write-ups and posts, by technique and ready to copy.' : 'Los comandos de los write-ups y las entradas, por técnica y listos para copiar.',
+    ),
     ...proyectos.map((p) =>
       suelto(p.nombre, en ? '/en/#projects' : '/#proyectos', en ? 'Project' : 'Proyecto', p.descripcion[idioma], p.tecnologias),
     ),
