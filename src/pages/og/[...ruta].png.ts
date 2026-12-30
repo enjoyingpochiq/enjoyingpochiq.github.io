@@ -27,6 +27,14 @@ export const getStaticPaths = (async () => {
       props: { antetitulo: perfil.nombre, titulo: 'Blog', subtitulo: 'Técnicas, investigaciones, apuntes y certificaciones.' },
     },
     {
+      params: { ruta: 'en/writeups' },
+      props: { antetitulo: perfil.nombre, titulo: 'Write-ups', subtitulo: 'Retired machines, from enumeration to root.' },
+    },
+    {
+      params: { ruta: 'en/blog' },
+      props: { antetitulo: perfil.nombre, titulo: 'Blog', subtitulo: 'Techniques, research, notes and certifications.' },
+    },
+    {
       params: { ruta: 'temas' },
       props: { antetitulo: perfil.nombre, titulo: 'Temas', subtitulo: 'Técnicas, apuntes y write-ups por área y por fase del pentest.' },
     },

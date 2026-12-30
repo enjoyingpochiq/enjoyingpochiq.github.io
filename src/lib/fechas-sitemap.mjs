@@ -66,6 +66,8 @@ export function fechasSitemap() {
     ['/en/', ultima(() => true)],
     ['/blog/', ultima((p) => p.coleccion === 'blog' && !p.ingles)],
     ['/writeups/', ultima((p) => p.coleccion === 'writeups')],
+    ['/en/blog/', ultima((p) => p.coleccion === 'blog' && p.ingles)],
+    ['/en/writeups/', ultima((p) => p.coleccion === 'writeups' && p.ingles)],
     ['/temas/', Math.max(0, ...es.values())],
     ['/en/topics/', Math.max(0, ...en.values())],
     ...[...es].map(([area, t]) => [`/temas/${area}/`, t]),
