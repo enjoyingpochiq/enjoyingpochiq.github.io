@@ -196,10 +196,8 @@ Se accede por winrm y se obtienen las flags:
 
 Administrator es un recorrido casi puro por **abusos de ACL** encadenados, con la gracia de que el eslabón que lo desbloquea todo está en un servicio (FTP) que al principio parecía muerto. Lo que me llevo:
 
-- **La cadena de ACL se sigue, no se adivina**: BloodHound marca `GenericAll` → `ForceChangePassword` → `GenericWrite`, y cada ACE lleva al siguiente. Un usuario cualquiera pivota hasta el dominio solo encadenando permisos mal puestos.
+- **La cadena de ACL se sigue, no se adivina**: BloodHound marca `GenericAll` → `ForceChangePassword` → `GenericWrite`, y cada ACE lleva al siguiente. Un usuario cualquiera pivota hasta el dominio solo encadenando permisos mal puestos. ↳ a fondo en [Cadena de abuso de ACL](/blog/cadena-abuso-acl/).
 - **No descartes un servicio "muerto"**: el FTP no dejaba entrar a nadie hasta que **benjamin**, por pertenecer a **Share Moderators**, sí tuvo acceso. La pista era el grupo raro; conviene revisitar los servicios aparcados cada vez que ganas una identidad nueva.
 - **Un Password Safe es loot**: `pwsafe2john` + John sacan la clave maestra del `.psafe3`, y dentro había credenciales reutilizables.
 - **GenericWrite = Kerberoasting dirigido**: con escritura sobre el SPN de **ethan** se le fuerza un SPN, se pide el TGS y se crackea offline, sin tocar su contraseña. ↳ a fondo en [Targeted Kerberoasting (WriteSPN)](/blog/targeted-kerberoasting-writespn/).
 - **DCSync cierra la máquina**: ethan tenía derechos de replicación → se vuelca el `ntds.dit` y, con el hash del Administrator, Overpass-the-Hash hasta el dominio.
-
-Candidata a post de concepto propio: la **cadena de abuso de ACL** (GenericAll / ForceChangePassword / GenericWrite), que aún no tiene post en el blog.

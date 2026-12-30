@@ -196,10 +196,8 @@ We access over WinRM and grab the flags:
 
 Administrator is an almost pure walk through chained **ACL abuses**, with the twist that the link which unlocks everything sits in a service (FTP) that looked dead at first. My takeaways:
 
-- **An ACL chain is followed, not guessed**: BloodHound maps `GenericAll` → `ForceChangePassword` → `GenericWrite`, and each ACE leads to the next. Any low-privileged user can pivot all the way to the domain just by chaining misconfigured permissions.
+- **An ACL chain is followed, not guessed**: BloodHound maps `GenericAll` → `ForceChangePassword` → `GenericWrite`, and each ACE leads to the next. Any low-privileged user can pivot all the way to the domain just by chaining misconfigured permissions. ↳ deep dive: [Active Directory ACL abuse chains](/en/blog/cadena-abuso-acl/).
 - **Don't write off a "dead" service**: FTP let no one in until **benjamin**, through its **Share Moderators** membership, finally had access. The clue was the odd group; it pays to revisit parked services every time you gain a new identity.
 - **A Password Safe is loot**: `pwsafe2john` + John recover the master key of the `.psafe3`, and inside were reusable credentials.
 - **GenericWrite = targeted Kerberoasting**: with write access to **ethan**'s SPN we force an SPN, request the TGS and crack it offline, without touching its password. ↳ deep dive: [Targeted Kerberoasting (WriteSPN)](/en/blog/targeted-kerberoasting-writespn/).
 - **DCSync closes the box**: ethan had replication rights → dump `ntds.dit` and, with the Administrator hash, Overpass-the-Hash to the domain.
-
-A candidate for its own concept post: the **ACL abuse chain** (GenericAll / ForceChangePassword / GenericWrite), which doesn't have a blog post yet.
