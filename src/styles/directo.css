@@ -1,0 +1,359 @@
+/* El ataque en directo (src/components/Directo.astro): el mapa a la izquierda, la terminal a la derecha y los mandos abajo.
+   En pantallas estrechas, uno encima de otro. */
+.directo-visor {
+  --texto-encima: 1; /* el texto del paso va sobre el mapa: src/scripts/directo.ts le deja sitio */
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  overflow: hidden;
+  color: var(--color-texto);
+  background-color: var(--escena-inicio);
+}
+.directo-visor[open] {
+  display: grid;
+  grid-template: 'mapa terminal' minmax(0, 1fr) 'mandos mandos' auto / minmax(0, 1fr) minmax(0, min(47vw, 50rem));
+}
+html.en-directo {
+  overflow: hidden;
+}
+.directo-visor [hidden] {
+  display: none;
+}
+.directo-mapa {
+  grid-area: mapa;
+  contain: strict;
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+.directo-mapa canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.directo-etiquetas span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: max-content;
+  max-width: 11rem;
+  line-height: 1.2;
+  text-align: center;
+  text-shadow: 0 0 6px var(--escena-inicio), 0 0 3px var(--escena-inicio), 0 0 2px var(--escena-inicio);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform;
+  transition: opacity 0.5s, color 0.4s;
+}
+.directo-etiquetas .visto {
+  opacity: 1;
+}
+.directo-nodo {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.directo-via {
+  padding: 0.1rem 0.45rem;
+  font-size: 0.8125rem;
+  color: var(--color-hielo);
+  background-color: rgb(18 19 22 / 0.82);
+  border-radius: 6px;
+}
+.directo-nodo.caido {
+  color: var(--color-carmesi-claro);
+}
+.sin-webgl .directo-nodo::before {
+  content: '';
+  display: block;
+  width: 0.9rem;
+  height: 0.9rem;
+  margin: 0 auto 0.4rem;
+  background-color: currentColor;
+  border-radius: 999px;
+}
+.sin-webgl .directo-mapa canvas {
+  display: none;
+}
+.directo-cuenta {
+  position: absolute;
+  top: 1.25rem;
+  left: 1.75rem;
+  z-index: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 0.35em;
+  padding-inline: 0.5rem;
+  margin-left: -0.5rem;
+  background-color: rgb(18 19 22 / 0.8);
+  border-radius: 6px;
+  color: var(--color-tenue);
+}
+.directo-cuenta b {
+  font-size: 1.25rem;
+  color: var(--color-carmesi-claro);
+  font-variant-numeric: tabular-nums;
+}
+
+.directo-paso,
+.directo-final {
+  grid-area: mapa;
+  align-self: end;
+  position: relative;
+  padding: 5rem 1.75rem 1.25rem;
+  background: linear-gradient(transparent, var(--escena-inicio) 5.5rem);
+}
+.directo-final {
+  background: linear-gradient(transparent, rgb(18 19 22 / 0.7) 6rem);
+}
+.directo-numero {
+  color: var(--color-tenue);
+}
+.directo-paso h2,
+.directo-final h2 {
+  font-size: clamp(1.5rem, 2.5vw, 2.4rem);
+  text-wrap: balance;
+}
+.directo-final h2 {
+  font-size: clamp(1.7rem, 3.6vw, 3.4rem);
+}
+.directo-paso .directo-texto,
+.directo-final > p {
+  max-width: 36em;
+  margin-top: 0.6rem;
+}
+.directo-paso .directo-texto {
+  min-height: 4.8em; /* tres líneas: el título no baila de un paso a otro */
+}
+.directo-final > .directo-botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.directo-terminal {
+  grid-area: terminal;
+  contain: strict;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1.25rem 1.5rem 2rem;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--color-tenue);
+  background-color: #0a0b0d;
+  border-left: 1px solid var(--color-linea);
+}
+.directo-terminal:focus-visible {
+  outline-offset: -3px;
+}
+.directo-entrada {
+  margin-bottom: 0.9rem;
+}
+.directo-entrada.nuevo-paso {
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--color-linea);
+}
+.directo-entrada :is(.orden, .linea) {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.directo-entrada .prompt {
+  color: var(--color-carmesi-claro);
+}
+.directo-entrada .comando {
+  color: #fff;
+  font-weight: 600;
+}
+.directo-entrada .clave {
+  color: #fff;
+  background-color: rgb(229 72 77 / 0.2);
+}
+.directo-entrada .tapado {
+  color: #4a4d55;
+  letter-spacing: -0.06em;
+}
+.directo-entrada .nota,
+.directo-aviso {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.45;
+}
+.directo-entrada .nota .comando {
+  color: var(--color-hielo);
+  font-weight: 400;
+}
+.directo-aviso {
+  margin-bottom: 1.25rem;
+}
+.directo-entrada .orden.activa .comando::after {
+  content: '';
+  display: inline-block;
+  width: 0.55em;
+  height: 1.1em;
+  margin-left: 0.1em;
+  vertical-align: -0.2em;
+  background-color: currentColor;
+}
+
+.directo-mandos {
+  grid-area: mandos;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.5rem 1rem max(0.5rem, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--color-linea);
+}
+.directo-mandos button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  min-width: 2.75rem;
+  height: 2.75rem;
+  font-weight: 600;
+  color: var(--color-tenue);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.directo-mandos button:hover {
+  color: #fff;
+  background-color: var(--color-superficie);
+}
+.directo-mandos .directo-marcha {
+  color: #fff;
+}
+.directo-visor.andando .si-parado,
+.directo-visor:not(.andando) .si-anda,
+.sin-reproduccion :is(.directo-marcha, .directo-velocidad) {
+  display: none;
+}
+.directo-reloj {
+  flex: none;
+  padding-inline: 0.5rem;
+  font-size: 0.9375rem;
+  color: var(--color-tenue);
+  font-variant-numeric: tabular-nums;
+}
+.directo-tiempo {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  margin-inline: 0.75rem 0.25rem;
+  background: linear-gradient(90deg, var(--color-carmesi) var(--va, 0%), var(--color-linea) 0) center / 100% 4px no-repeat;
+}
+.directo-tiempo input {
+  display: block;
+  width: 100%;
+  height: 2.75rem;
+  margin: 0;
+  position: relative;
+  z-index: 1;
+  appearance: none;
+  background: none;
+  cursor: pointer;
+}
+.directo-tiempo input::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  background-color: #fff;
+  border-radius: 999px;
+}
+.directo-tiempo input::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  background-color: #fff;
+  border: 0;
+  border-radius: 999px;
+}
+/* Dónde empieza cada paso */
+.directo-marcas {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.directo-marcas i {
+  position: absolute;
+  top: calc(50% - 2px);
+  width: 3px;
+  height: 4px;
+  background-color: var(--escena-inicio);
+}
+
+@media (max-width: 63.99rem) {
+  .directo-visor {
+    --texto-encima: 0;
+  }
+  .directo-visor[open] {
+    grid-template: 'mapa' minmax(0, 40fr) 'paso' auto 'terminal' minmax(0, 42fr) 'mandos' auto / minmax(0, 1fr);
+  }
+  .directo-paso,
+  .directo-final {
+    grid-area: paso;
+    padding: 0.5rem 1.25rem 1rem;
+    background: none;
+  }
+  .directo-numero {
+    font-size: 0.9375rem;
+  }
+  .directo-paso h2 {
+    font-size: 1.3rem;
+  }
+  .directo-paso .directo-texto {
+    min-height: 0;
+    margin-top: 0.35rem;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+  .directo-cuenta {
+    top: 0.75rem;
+    left: 1.25rem;
+    font-size: 0.9375rem;
+  }
+  .directo-terminal {
+    padding: 0.9rem 1.25rem 1.25rem;
+    font-size: 0.75rem;
+    border-left: 0;
+    border-top: 1px solid var(--color-linea);
+  }
+  .directo-entrada .nota,
+  .directo-aviso {
+    font-size: 0.9375rem;
+  }
+  .directo-nodo {
+    font-size: 0.8125rem;
+  }
+  .lejos .directo-nodo {
+    font-size: 0.6875rem;
+  }
+  .directo-via {
+    font-size: 0.75rem;
+  }
+  .directo-mandos {
+    gap: 0;
+    padding-inline: 0.5rem;
+  }
+}
+/* En el móvil no cabe todo: el tiempo se ve en la barra */
+@media (max-width: 30rem) {
+  .directo-reloj {
+    display: none;
+  }
+}
+/* Móvil apaisado: mapa y terminal, uno al lado del otro */
+@media (max-width: 63.99rem) and (max-height: 32rem) and (orientation: landscape) {
+  .directo-visor[open] {
+    grid-template: 'mapa terminal' minmax(0, 1fr) 'paso terminal' auto 'mandos mandos' auto / minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .directo-paso .directo-texto {
+    display: none;
+  }
+  .directo-terminal {
+    border-top: 0;
+    border-left: 1px solid var(--color-linea);
+  }
+}
