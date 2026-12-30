@@ -3,6 +3,7 @@
 // write-ups y public/hechizos/<entrada>/compartir-<idioma>.jpg en el blog.
 // Y las de las listas, con las tres últimas: lista-<idioma>.jpg en cada carpeta
 // Y la de la colección, con el sobre abierto: public/coleccion/compartir-<idioma>.jpg
+// Y la de /carta/: public/visitante/compartir-<idioma>.jpg
 // Son las propias cartas de la página, así que hay que repetirlo si cambia. Con la web construida (npm run build):
 //   npx astro preview &
 //   node arte/compartir.mjs [voleur nopac coleccion …]
@@ -122,5 +123,37 @@ for (const idioma of ['es', 'en']) {
   await pagina.waitForTimeout(400);
   await pagina.screenshot({ path: join(RAIZ, `public/coleccion/compartir-${idioma}.jpg`), type: 'jpeg', quality: 88 });
   console.log(`colección (${idioma})`);
+}
+// La de /carta/: tres cartas de muestra, hechas con la propia página
+for (const idioma of ['es', 'en']) {
+  await pagina.goto(`${WEB}${idioma === 'en' ? '/en/card' : '/carta'}/`);
+  await pagina.evaluate(() => document.fonts.ready);
+  const cartas = [];
+  for (const [alias, oficio, rango] of [['n0x', 'defensa', 2], ['zer0c00l', 'directorio', 3], ['ada', 'curiosidad', 0]]) {
+    await pagina.fill('#alias', alias);
+    await pagina.check(`[value=${oficio}]`, { force: true });
+    await pagina.check(`[name=rango][value="${rango}"]`, { force: true });
+    await pagina.waitForFunction((o) => document.querySelector('#carta .figura').src.includes(o), oficio);
+    cartas.push(await pagina.evaluate(() => document.querySelector('#carta').outerHTML));
+  }
+  await pagina.evaluate(({ cartas, idioma }) => {
+    document.documentElement.style.overflow = 'hidden';
+    document.body.innerHTML = `<style>
+      body{width:1200px;height:630px;min-height:0;overflow:hidden;position:relative;background:linear-gradient(90deg,#0c0c0eb0,transparent 55%),radial-gradient(ellipse 55% 80% at 70% 52%,#5a1a22,#241418 55%,#121316)}
+      .carta{--w:320px!important;position:absolute!important;left:648px;top:80px;transform-origin:50% 130%;--luz:.4!important;filter:drop-shadow(0 12px 26px #000b)}
+      .carta .sombra{display:none}
+      .carta:nth-of-type(2){transform:translate(-150px,24px) rotate(-9deg)}
+      .carta:nth-of-type(3){z-index:3}
+      .carta:nth-of-type(4){transform:translate(150px,24px) rotate(9deg)}
+      .t{position:absolute;left:64px;top:0;height:630px;width:400px;display:flex;flex-direction:column;justify-content:center;z-index:5}
+      .t b{font:800 68px/1 var(--font-titular);font-stretch:125%;letter-spacing:-.04em;margin-left:-3px}
+      .t p{font-size:30px;line-height:1.35;margin:20px 0 0;max-width:330px;color:#d5d9e2}
+      .t small{position:absolute;bottom:50px;font-size:27px;font-weight:600}
+    </style><div class="t"><b>${idioma === 'en' ? 'Make your card' : 'Crea tu carta'}</b><p>${idioma === 'en' ? 'Your alias, your specialty and your own seal.' : 'Tu alias, tu especialidad y tu propio sello.'}</p><small>alexherv.com</small></div>${cartas.join('')}`;
+  }, { cartas, idioma });
+  await pagina.evaluate(() => Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode())]));
+  await pagina.waitForTimeout(400);
+  await pagina.screenshot({ path: join(RAIZ, `public/visitante/compartir-${idioma}.jpg`), type: 'jpeg', quality: 88 });
+  console.log(`carta (${idioma})`);
 }
 await navegador.close();

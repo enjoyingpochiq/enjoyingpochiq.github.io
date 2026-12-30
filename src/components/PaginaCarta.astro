@@ -1,0 +1,156 @@
+---
+// La carta del visitante: /carta/ y /en/card/. Cada persona pone su alias, su especialidad y su rango, y se descarga la
+// carta. Todo pasa en su navegador (src/scripts/visitante.ts): no se envía ni se guarda nada, y así lo dice la página de privacidad.
+import Base from '../layouts/Base.astro';
+import Titular from './Titular.astro';
+import { especialidades, rangos } from '../data/visitante';
+import type { Idioma } from '../lib/contenido';
+import { perfil } from '../data/perfil';
+import '../styles/carta.css';
+import '../styles/visitante.css';
+
+interface Props {
+  idioma?: Idioma;
+}
+const { idioma = 'es' } = Astro.props;
+const en = idioma === 'en';
+const t = en
+  ? {
+      titulo: 'Your card',
+      pestana: 'Make your own hacker card',
+      descripcion: 'Make your own dark fantasy card: write your alias, choose your specialty and download it to share. Everything stays in your browser.',
+      intro: 'Write your alias, choose what you do and take your card with you.',
+      alias: 'Your alias',
+      sinAlias: 'Anonymous',
+      especialidad: 'Your specialty',
+      rango: 'Your rank',
+      descargar: 'Download card',
+      compartir: 'Share',
+      copiar: 'Copy the link',
+      privado: 'Your alias never leaves your browser: it is not sent or stored.',
+      privacidad: { href: '/en/privacy/#card', texto: 'Privacy' },
+      sinJs: 'This page needs JavaScript to draw your card.',
+      sello: 'One seal per alias',
+      coleccion: { href: '/en/collection/', texto: 'See the cards on this site' },
+    }
+  : {
+      titulo: 'Tu carta',
+      pestana: 'Crea tu carta de hacker',
+      descripcion: 'Crea tu propia carta de fantasía oscura: escribe tu alias, elige tu especialidad y descárgala para compartirla. Todo se queda en tu navegador.',
+      intro: 'Escribe tu alias, elige lo que haces y llévate tu carta.',
+      alias: 'Tu alias',
+      sinAlias: 'Sin nombre',
+      especialidad: 'Tu especialidad',
+      rango: 'Tu rango',
+      descargar: 'Descargar la carta',
+      compartir: 'Compartir',
+      copiar: 'Copiar el enlace',
+      privado: 'Tu alias no sale de tu navegador: ni se envía ni se guarda.',
+      privacidad: { href: '/privacidad/#carta', texto: 'Privacidad' },
+      sinJs: 'Esta página necesita JavaScript para dibujar tu carta.',
+      sello: 'Un sello por alias',
+      coleccion: { href: '/coleccion/', texto: 'Ver las cartas de la web' },
+    };
+const primera = especialidades[0];
+const datos = especialidades.map((e) => ({
+  id: e.id,
+  tono: e.tono,
+  nombre: (e.corto ?? e.nombre)[idioma],
+  escena: e.escena[idioma],
+  icono: e.icono,
+  golpes: e.golpes.map((g) => ({ nombre: g.nombre[idioma], texto: g.texto[idioma] })),
+}));
+---
+
+<Base
+  titulo={`${t.pestana} | ${perfil.nombreCorto}`}
+  descripcion={t.descripcion}
+  imagen={`/visitante/compartir-${idioma}.jpg`}
+  idioma={idioma}
+  alternativas={{ es: '/carta/', en: '/en/card/' }}
+>
+  <div class="recorte"><div class="taller mx-auto max-w-7xl px-5 pt-6 sm:px-8 sm:pt-6" id="taller" data-especialidades={JSON.stringify(datos)} data-rangos={JSON.stringify(rangos.map((r) => r[idioma]))} data-anonimo={t.sinAlias}>
+    <header>
+      <Titular titulo={t.titulo} />
+      <p class="mt-3 max-w-xl text-lg leading-relaxed text-tenue">{t.intro}</p>
+      <noscript><p class="mt-5 text-lg">{t.sinJs}</p></noscript>
+    </header>
+
+    <form id="datos" class="requiere-js" autocomplete="off">
+      <label for="alias">{t.alias}</label>
+      <input id="alias" name="alias" type="text" maxlength="16" placeholder="zer0c00l" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" />
+    </form>
+
+    <div class="mostrador">
+      <svg class="aura" viewBox="0 0 100 100" aria-hidden="true"><path /></svg>
+      <div class="carta visitante" id="carta" data-tono={primera.tono}>
+        <span class="sombra"></span>
+        <button type="button" class="giro" aria-pressed="false">
+          <span class="cara frente">
+            <img class="capa fondo" src={`/visitante/fondo-${primera.tono}.webp`} width="1008" height="1408" alt="" draggable="false" />
+            <span class="latido"></span>
+            <canvas></canvas>
+            <img class="capa figura" src={`/visitante/${primera.id}.webp`} width="1008" height="1408" alt="" draggable="false" />
+            <span class="velo"></span>
+            <span class="foil"></span>
+            <span class="cabeza">
+              <span class="nombre">{t.sinAlias}</span>
+              <span class="nivel"><span class="rango">{rangos[0][idioma]}</span><span class="rombos">{rangos.map((_, i) => <i class:list={{ si: i === 0 }}></i>)}</span></span>
+            </span>
+            <span class="datos-carta">
+              {primera.golpes.map((g) => (
+                <span class="golpe">
+                  <svg viewBox="0 0 24 24"><path d={primera.icono} /></svg>
+                  <span><b>{g.nombre[idioma]}</b><span>{g.texto[idioma]}</span></span>
+                </span>
+              ))}
+              <span class="linea"><span class="oficio">{(primera.corto ?? primera.nombre)[idioma]}</span><span>{en ? 'alexherv.com/en/card' : 'alexherv.com/carta'}</span></span>
+            </span>
+            <span class="marco"></span>
+            <span class="brillo"></span>
+          </span>
+          <span class="cara dorso">
+            <svg class="sello" viewBox="0 0 100 100"><path /></svg>
+            <span class="firma"><strong></strong><span>{t.sello}</span><code></code></span>
+            <span class="marco"></span>
+            <span class="brillo"></span>
+          </span>
+        </button>
+      </div>
+    </div>
+
+    <div class="opciones requiere-js">
+      <fieldset class="oficios">
+        <legend>{t.especialidad}</legend>
+        {especialidades.map((e, i) => (
+          <label data-tono={e.tono}>
+            <input type="radio" name="especialidad" form="datos" value={e.id} checked={i === 0} />
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={e.icono} /></svg>
+            <span>{e.nombre[idioma]}</span>
+          </label>
+        ))}
+      </fieldset>
+      <fieldset class="rangos">
+        <legend>{t.rango}</legend>
+        {rangos.map((r, i) => (
+          <label><input type="radio" name="rango" form="datos" value={i} checked={i === 0} /><span>{r[idioma]}</span></label>
+        ))}
+      </fieldset>
+      <div class="salida">
+        <button type="button" class="boton" id="descargar">{t.descargar}</button>
+        <button type="button" class="boton-linea" id="compartir" hidden>{t.compartir}</button>
+        <button type="button" class="boton-linea" id="copiar">{t.copiar}</button>
+      </div>
+      <p class="aviso" id="aviso" role="status"></p>
+      <p class="nota">{t.privado} <a href={t.privacidad.href}>{t.privacidad.texto}</a></p>
+      <p class="nota"><a href={t.coleccion.href}>{t.coleccion.texto}</a></p>
+    </div>
+  </div></div>
+</Base>
+
+<noscript is:inline><style>.requiere-js { display: none !important; }</style></noscript>
+
+<script>
+  import '../scripts/carta';
+  import '../scripts/visitante';
+</script>

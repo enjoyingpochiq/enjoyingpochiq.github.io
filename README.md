@@ -28,6 +28,7 @@ npm run build   # lo mismo que hace GitHub antes de publicar
 | Cartas de hechizo del blog | `src/data/hechizos.ts` y `public/hechizos/` |
 | Cartas de las certificaciones | `src/data/cartas-cert.ts` y `public/certificaciones/` |
 | Álbum con todas las cartas y su sobre | `src/components/PaginaColeccion.astro` y `src/scripts/coleccion.ts` |
+| Especialidades, rangos y textos de la carta del visitante | `src/data/visitante.ts` y `public/visitante/` |
 | Técnica y explicación de cada comando de la chuleta | `src/data/chuleta.ts` |
 
 ## Escena 3D
@@ -71,6 +72,14 @@ arrastrando, y las cartas salen volando a su hueco. Sale solo de los datos de ar
 nada. `?tipo=writeup`, `certificacion` o `hechizo` lo abre ya filtrado, y `#carta-<id>` (`/coleccion/#carta-ejpt`), con esa carta
 de cerca. Con menos movimiento, sin WebGL o sin JavaScript no hay sobre: el álbum está abierto. En pequeño usa las imágenes a la
 mitad (`fondo-504.webp` y `figura-504.webp`), que tienen que estar al lado de las grandes.
+
+## La carta del visitante
+
+En `/carta/` (y `/en/card/`) cada persona escribe su alias, elige especialidad y rango, y se descarga su carta (1080 × 1350) con
+el enlace a la web. Las partículas del título escriben el alias, y del alias sale también un sello único
+(`src/scripts/sello.ts`). Todo se hace en su navegador (`src/scripts/visitante.ts`) y no se envía ni se guarda nada: si eso
+cambia, hay que cambiar `/privacidad/#carta` y `/en/privacy/#card`. La imagen se dibuja aparte de la página, en `dibujar()`: un
+cambio en el aspecto de la carta hay que hacerlo en los dos sitios.
 
 ## Chuleta de comandos
 

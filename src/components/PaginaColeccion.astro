@@ -13,6 +13,7 @@ import { cartasCert } from '../data/cartas-cert';
 import { certificaciones, ESTADOS } from '../data/certificaciones';
 import { posts, slugPost, slugWriteup, urlPost, urlWriteup, writeups, type Idioma } from '../lib/contenido';
 import '../styles/coleccion.css';
+import '../styles/visitante.css';
 
 interface Props {
   idioma?: Idioma;
@@ -116,6 +117,17 @@ const flecha = 'M15 5l-7 7 7 7';
         <span class="papel"><canvas></canvas><span class="reflejo"></span></span>
       </button>
     </div>
+    <a href={en ? '/en/card/' : '/carta/'} class="hueco-tuyo">
+      <span class="muestra">
+        <img src="/visitante/fondo-vela.webp" width="1008" height="1408" alt="" loading="lazy" />
+        <img src="/visitante/curiosidad.webp" width="1008" height="1408" alt="" loading="lazy" />
+      </span>
+      <span>
+        <strong>{en ? 'Yours is missing' : 'Falta la tuya'}</strong>
+        <span class="mt-2 mb-5 block max-w-xl text-lg text-tenue">{en ? 'Write your alias, choose your specialty and take your own card with you.' : 'Escribe tu alias, elige tu especialidad y llévate tu propia carta.'}</span>
+        <span class="boton">{en ? 'Make my card' : 'Crear mi carta'}</span>
+      </span>
+    </a>
     <p class="sr-only" role="status" id="aviso"></p>
   </div>
 

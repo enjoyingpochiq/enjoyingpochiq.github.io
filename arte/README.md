@@ -29,6 +29,13 @@ en `componer.py`, `.1 .86`.
 `sobre.py` dibuja el sobre cerrado de `/coleccion/`, con fondo transparente, en menos de un minuto (el comando está en su primera
 línea; necesita `npm ci` hecho). El corte y la animación los hace la página. La imagen para compartir sale con `node arte/compartir.mjs coleccion`.
 
+## La carta del visitante
+
+`visitante.py` es el encapuchado de frente, con el objeto de cada especialidad entre las manos (`OBJETO=web`, `directorio`…).
+`PY=v/bin/python ./visitante.sh osint` hace la buena de una, y sin nombre, las siete (una media hora). Van a `public/visitante/`:
+una figura por especialidad y un fondo por tono de luz (`brasa`, `hielo` y `vela`). La imagen para compartir, con la web
+construida: `node arte/compartir.mjs carta`.
+
 ## Los hechizos del blog
 
 Cada entrada tiene la suya: una escena con el nombre de la entrada (`nopac.py`, `dpapi-offline.py`…) y lo común a todas (la
