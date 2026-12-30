@@ -1,12 +1,12 @@
 ---
 import '@fontsource-variable/atkinson-hyperlegible-next';
 import '@fontsource-variable/atkinson-hyperlegible-mono';
-import '@fontsource-variable/archivo/wdth.css';
 import 'rehype-callouts/theme/obsidian';
 import '../styles/global.css';
 import Cabecera from '../components/Cabecera.astro';
 import Pie from '../components/Pie.astro';
 import { perfil } from '../data/perfil';
+import letraTitulares from '../fonts/archivo-titulares.woff2?url';
 
 interface Props {
   titulo: string;
@@ -53,6 +53,8 @@ const imagenUrl = new URL(imagen, Astro.site);
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="alternate" type="application/rss+xml" title={`Publicaciones de ${perfil.nombreCorto}`} href="/rss.xml" />
     <meta name="theme-color" content="#121316" />
+    <!-- Las partículas no empiezan hasta tener esta letra: se pide cuanto antes -->
+    <link rel="preload" href={letraTitulares} as="font" type="font/woff2" crossorigin />
     <script is:inline src="/preparar.js"></script>
     <meta name="referrer" content="strict-origin-when-cross-origin" />
 

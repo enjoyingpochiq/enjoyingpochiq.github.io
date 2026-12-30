@@ -4,6 +4,7 @@
 // Lee la red de data-mapa (src/lib/mapa.ts la calcula al construir la web), los nombres de sus botones y las fichas
 // de la lista de debajo. Las partículas se mueven en la tarjeta gráfica; aquí solo se decide qué está encendido.
 import { puntosDe } from './objetos';
+import { ligero, resolucion, toca } from './ritmo';
 
 type V3 = [number, number, number];
 interface Datos {
@@ -215,6 +216,8 @@ function iniciar(seccion: HTMLElement, lienzo: HTMLCanvasElement, gl: WebGLRende
 
   function elegir(n: number, conFoco = false) {
     tocado = true;
+    movido = performance.now();
+    tocadoEn = vida;
     elegido = n;
     const usos = n < 0 ? [] : pasa[n];
     rutas.forEach((r, i) => {
@@ -314,11 +317,13 @@ function iniciar(seccion: HTMLElement, lienzo: HTMLCanvasElement, gl: WebGLRende
   const cruz = (a: number[], b: number[]) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
   const punto = (a: number[], b: number[]) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
   let ancho = 0, alto = 0;
+  let nitidez = resolucion();
+  let anterior = 0;
   function medir() {
-    const r = Math.min(devicePixelRatio || 1, 2);
     [ancho, alto] = [seccion.clientWidth, seccion.clientHeight];
-    lienzo.width = ancho * r;
-    lienzo.height = alto * r;
+    lienzo.width = ancho * nitidez;
+    lienzo.height = alto * nitidez;
+    anterior = 0; // cambiar el tamaño lo borra: hay que dibujar en este mismo fotograma
     gl.viewport(0, 0, lienzo.width, lienzo.height);
   }
   new ResizeObserver(medir).observe(seccion);
@@ -353,10 +358,14 @@ function iniciar(seccion: HTMLElement, lienzo: HTMLCanvasElement, gl: WebGLRende
   let enPantalla = true;
   let andando = false;
   let parada = false;
-  let anterior = 0;
+  let pulso = 0;
+  let tocadoEn = 0;
+  let movido = 0; // la última vez que se tocó algo
   let vida = 0;
   let cuadros = 0;
   let suma = 0;
+  let muestras = 0;
+  const ultimas = new Float32Array(piezas.length * 3); // lo que ya tiene la tarjeta gráfica
   // Con enlace directo a un nodo no hay título: se va a la red
   const directo = nodos.findIndex((n) => `#${n.id}` === decodeURIComponent(location.hash));
   const TITULO = directo < 0 ? 1.3 : 0;
@@ -364,20 +373,31 @@ function iniciar(seccion: HTMLElement, lienzo: HTMLCanvasElement, gl: WebGLRende
   function cuadro(ahora: number) {
     if (!enPantalla || parada) return void (andando = false);
     requestAnimationFrame(cuadro);
+    // Si el equipo no llega: primero menos resolución y, si no basta, menos partículas
+    const entre = Math.max(0, ahora - pulso) / 1000;
+    pulso = ahora;
+    if (entre < 0.5) {
+      suma += entre;
+      if (++muestras === 90) {
+        if (suma / 90 > 1 / 42) {
+          if (nitidez > 1.1) {
+            nitidez = Math.max(1, nitidez * 0.75);
+            medir();
+          } else if (activa > N * 0.4) activa = Math.floor(activa * 0.75);
+        }
+        suma = muestras = 0;
+      }
+    }
+    // Girando sola va tan despacio que con la mitad de fotogramas se ve igual
+    if (arrastre.id >= 0 || raton.hay || onda.r < 18 || vida < TITULO + 2.4 || rutas.some((_, i) => frente[i] !== destino[i])) movido = ahora;
+    if (!toca(ahora - anterior, ahora - movido > 1500)) return;
     const real = Math.max(0, ahora - anterior) / 1000, dt = Math.min(real, 1 / 20);
     anterior = ahora;
     vida += dt;
     const nace = Math.min(1, Math.max(0, (vida - TITULO) / 2.2));
     if (nace > 0.55) seccion.classList.add('mapa-listo');
 
-    // Si el equipo no llega, menos partículas
-    if (real < 0.5) {
-      suma += real;
-      if (++cuadros % 90 === 0) {
-        if (suma / 90 > 1 / 42 && activa > N * 0.4) activa = Math.floor(activa * 0.75);
-        suma = 0;
-      }
-    }
+    cuadros++;
 
     // Mientras nadie lo toca, cae una máquina tras otra
     if (!tocado && nace === 1) {
@@ -408,7 +428,13 @@ function iniciar(seccion: HTMLElement, lienzo: HTMLCanvasElement, gl: WebGLRende
         verPieza[k] = visible[p.ruta] * (hayElegido && destino[p.ruta] >= 0 && p.paso > destino[p.ruta] - 0.7 ? 0.35 : 1);
       }
     });
-    for (let i = 0, j = 0; i < activa; i++, j += 3) {
+    let cambia = false;
+    piezas.forEach((_, k) => [relPieza[k], verPieza[k], crecePieza[k]].forEach((v, h) => {
+      if (Math.abs(ultimas[k * 3 + h] - v) < 0.002) return;
+      ultimas[k * 3 + h] = v;
+      cambia = true;
+    }));
+    if (cambia) for (let i = 0, j = 0; i < N; i++, j += 3) {
       const k = pieza[i];
       estado[j] = k < 0 ? -9 : relPieza[k];
       estado[j + 1] = k < 0 ? 0.4 : verPieza[k];
@@ -435,7 +461,7 @@ function iniciar(seccion: HTMLElement, lienzo: HTMLCanvasElement, gl: WebGLRende
 
     gl.clearColor(fr, fg, fb, 1);
     gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.bufferSubData(gl.ARRAY_BUFFER, 0, estado);
+    if (cambia) gl.bufferSubData(gl.ARRAY_BUFFER, 0, estado);
     gl.uniformMatrix4fv(U.V, false, [x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -punto(x, ojo), -punto(y, ojo), -punto(z, ojo), 1]);
     gl.uniform4fv(U.P, P);
     gl.uniform3fv(U.X, x);
@@ -454,7 +480,8 @@ function iniciar(seccion: HTMLElement, lienzo: HTMLCanvasElement, gl: WebGLRende
     gl.uniform3f(U.letra, Math.min(mitad * 0.86, (distancia / P[1]) * 1.5), -P[2] * mitad, -P[3] * (distancia / P[1]) * 0.6);
     gl.drawArrays(gl.POINTS, 0, activa);
 
-    // Los nombres siguen a sus nodos
+    // Los nombres siguen a sus nodos. Moverlos recalcula su estilo: si la red solo gira, basta con uno de cada dos
+    if (ligero() && cuadros % 2 && arrastre.id < 0 && vida - tocadoEn > 1.5) return;
     nodos.forEach((n, i) => {
       const d = n.pos.map((v, k) => v - ojo[k]), w = -punto(z, d);
       const px = (((punto(x, d) * P[0]) / w + P[2] + 1) / 2) * ancho, py = ((1 - (punto(y, d) * P[1]) / w - P[3]) / 2) * alto;
@@ -469,12 +496,12 @@ function iniciar(seccion: HTMLElement, lienzo: HTMLCanvasElement, gl: WebGLRende
       botones[i].classList.toggle('caido', rel > 0.15);
       botones[i].classList.toggle('apagado', visibleNodo[i] < 0.6);
     });
-    if (cuadros % 8 === 0) despejar();
+    if (cuadros % 8 < 2) despejar();
   }
   const andar = () => {
     if (andando || parada) return;
     andando = true;
-    anterior = performance.now();
+    anterior = pulso = performance.now();
     requestAnimationFrame(cuadro);
   };
   // Fuera de la pantalla no se dibuja
