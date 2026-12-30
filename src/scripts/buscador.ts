@@ -138,9 +138,9 @@ export function resaltar(destino: Element, texto: string, palabras: string[]) {
 
 // Para las listas del blog y los write-ups: qué direcciones contienen la búsqueda en cualquier parte del texto.
 // Si el índice no se puede descargar devuelve null, y la lista se queda con lo que lleva cada fila
-export async function urlsCon(consulta: string): Promise<Set<string> | null> {
+export async function urlsCon(consulta: string, idioma: 'es' | 'en' = 'es'): Promise<Set<string> | null> {
   try {
-    return new Set((await buscar(consulta)).map((r) => r.documento.url));
+    return new Set((await buscar(consulta, idioma)).map((r) => r.documento.url));
   } catch {
     return null;
   }

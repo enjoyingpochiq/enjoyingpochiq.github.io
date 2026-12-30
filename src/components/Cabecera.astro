@@ -14,8 +14,8 @@ const ruta = Astro.url.pathname;
 // todas las páginas) y el nombre pasa a ser el icono de la web por debajo de 420 px
 const enlaces = [
   { href: idioma === 'en' ? '/en/topics/' : '/temas/', texto: idioma === 'en' ? 'Topics' : 'Temas' },
-  { href: '/writeups/', texto: 'Write-ups' },
-  { href: '/blog/', texto: 'Blog' },
+  { href: idioma === 'en' ? '/en/writeups/' : '/writeups/', texto: 'Write-ups' },
+  { href: idioma === 'en' ? '/en/blog/' : '/blog/', texto: 'Blog' },
   { href: '#contacto', texto: idioma === 'en' ? 'Contact' : 'Contacto', soloAncho: true },
 ];
 // El enlace al otro idioma: la misma página traducida si existe y, si no, la portada en el otro idioma

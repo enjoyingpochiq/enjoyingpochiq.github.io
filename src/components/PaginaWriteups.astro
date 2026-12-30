@@ -1,0 +1,162 @@
+---
+// La lista de write-ups: /writeups/ y /en/writeups/. En inglés salen solo los traducidos.
+import Base from '../layouts/Base.astro';
+import Icono from './Icono.astro';
+import Cadena from './Cadena.astro';
+import { writeups, DIFICULTADES, DIFICULTAD_EN, extracto, fecha, urlWriteup, cadena, type Idioma } from '../lib/contenido';
+
+interface Props {
+  idioma?: Idioma;
+}
+
+const { idioma = 'es' } = Astro.props;
+const en = idioma === 'en';
+const t = en
+  ? {
+      descripcion: 'Write-ups of retired machines from HackTheBox and other platforms: reconnaissance, exploitation and privilege escalation.',
+      entradilla: 'Retired machines, from start to finish: reconnaissance, enumeration, exploitation and privilege escalation.',
+      buscar: 'Search',
+      ejemplo: 'Search for a machine or a technique, for example DCSync',
+      plataforma: 'Platform',
+      so: 'System',
+      dificultad: 'Difficulty',
+      todas: 'all',
+      vacio: 'There are no write-ups in English yet.',
+      sinResultados: 'No write-up matches those filters.',
+    }
+  : {
+      descripcion: 'Write-ups de máquinas retiradas de HackTheBox y otras plataformas: reconocimiento, explotación y escalada de privilegios.',
+      entradilla: 'Máquinas retiradas, de principio a fin: reconocimiento, enumeración, explotación y escalada de privilegios.',
+      buscar: 'Buscar',
+      ejemplo: 'Busca una máquina o una técnica, por ejemplo DCSync',
+      plataforma: 'Plataforma',
+      so: 'Sistema',
+      dificultad: 'Dificultad',
+      todas: 'todas',
+      vacio: 'Todavía no hay write-ups publicados.',
+      sinResultados: 'Ningún write-up coincide con esos filtros.',
+    };
+const nombreDificultad = (d: keyof typeof DIFICULTADES) =>
+  en ? DIFICULTAD_EN[d].replace(/^./, (c) => c.toUpperCase()) : DIFICULTADES[d].nombre;
+
+const todos = await writeups(idioma);
+const plataformas = [...new Set(todos.map((w) => w.data.plataforma))].sort();
+const sistemas = [...new Set(todos.map((w) => w.data.so))].sort();
+const dificultades = (Object.keys(DIFICULTADES) as (keyof typeof DIFICULTADES)[]).filter((d) =>
+  todos.some((w) => w.data.dificultad === d),
+);
+const conFiltros = todos.length > 3;
+---
+
+<Base titulo="Write-ups | Alejandro Hervás" imagen={en ? '/og/en/writeups.png' : '/og/writeups.png'} descripcion={t.descripcion} idioma={idioma} alternativas={{ es: '/writeups/', en: '/en/writeups/' }}>
+  <div class="mx-auto max-w-6xl px-5 pt-14 sm:px-8 sm:pt-20">
+    <header class="max-w-3xl">
+      <h1 class="text-[clamp(2.5rem,6vw,4rem)] font-extrabold leading-none tracking-[-0.03em] text-white">Write-ups</h1>
+      <p class="mt-5 text-lg leading-relaxed text-tenue">
+        {t.entradilla}
+      </p>
+      {en && (
+        <p class="mt-4 text-tenue">
+          These are the ones translated into English. <a href="/writeups/" hreflang="es" class="text-texto underline decoration-linea decoration-1 underline-offset-4 hover:decoration-carmesi">See all of them in Spanish</a>.
+        </p>
+      )}
+    </header>
+
+    {conFiltros && (
+      <div class="mt-10 grid gap-3 sm:grid-cols-[1fr_auto_auto_auto]" role="search">
+        <label class="sr-only" for="buscar">{t.buscar}</label>
+        <input
+          id="buscar"
+          type="search"
+          placeholder={t.ejemplo}
+          class="h-11 rounded-lg border border-linea bg-superficie px-4 text-texto placeholder:text-tenue/70 focus:border-carmesi-claro focus:outline-none"
+        />
+        {[
+          { id: 'plataforma', nombre: t.plataforma, opciones: plataformas.map((p) => [p, p]) },
+          { id: 'so', nombre: t.so, opciones: sistemas.map((s) => [s, s]) },
+          { id: 'dificultad', nombre: t.dificultad, opciones: dificultades.map((d) => [d, nombreDificultad(d)]) },
+        ].map((f) => (
+          <>
+            <label class="sr-only" for={f.id}>{f.nombre}</label>
+            <select id={f.id} data-filtro={f.id} class="h-11 rounded-lg border border-linea bg-superficie px-3 text-texto focus:border-carmesi-claro focus:outline-none">
+              <option value="">{f.nombre}: {t.todas}</option>
+              {f.opciones.map(([valor, texto]) => <option value={valor}>{texto}</option>)}
+            </select>
+          </>
+        ))}
+      </div>
+    )}
+
+    {todos.length === 0 ? (
+      <p class="mt-12 text-tenue">{t.vacio}</p>
+    ) : (
+      <ul class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3" id="lista">
+        {todos.map((w) => {
+          const d = DIFICULTADES[w.data.dificultad];
+          const windows = w.data.so.toLowerCase().includes('windows');
+          return (
+            <li
+              class="group relative flex flex-col gap-4 rounded-xl border border-linea bg-superficie p-6 hover:border-tenue/60"
+              data-url={urlWriteup(w)}
+              data-plataforma={w.data.plataforma}
+              data-so={w.data.so}
+              data-dificultad={w.data.dificultad}
+              data-texto={[w.data.maquina, ...w.data.tags, ...w.data.cadena, extracto(w)].join(' ')}
+            >
+              <div class="flex items-center justify-between gap-3 text-sm text-tenue">
+                <span class="inline-flex items-center gap-1.5">
+                  <Icono nombre={windows ? 'windows' : 'linux'} tam={15} />
+                  {w.data.plataforma}, {w.data.so}
+                </span>
+                <span class={`rounded-md border px-2 py-0.5 font-semibold ${d.clase}`}>{nombreDificultad(w.data.dificultad)}</span>
+              </div>
+              <h2 class="text-2xl font-bold tracking-tight text-texto">
+                <a href={urlWriteup(w)} class="after:absolute after:inset-0 group-hover:text-carmesi-claro">{w.data.maquina}</a>
+              </h2>
+              <p class="flex-1 text-tenue">{extracto(w, 150)}</p>
+              {w.data.cadena.length > 0 ? (
+                <div class="border-t border-linea pt-4"><Cadena pasos={cadena(w)} compacta /></div>
+              ) : (
+                w.data.tags.length > 0 && <p class="text-sm text-tenue">{w.data.tags.slice(0, 3).join(', ')}</p>
+              )}
+              <p class="text-sm text-tenue"><time datetime={w.data.fecha.toISOString()}>{fecha(w.data.fecha, idioma)}</time></p>
+            </li>
+          );
+        })}
+      </ul>
+    )}
+    <p id="sin-resultados" class="mt-10 hidden text-tenue">{t.sinResultados}</p>
+  </div>
+</Base>
+
+<script>
+  import { contiene, urlsCon } from '../scripts/buscador';
+
+  const buscar = document.querySelector<HTMLInputElement>('#buscar');
+  const filtros = [...document.querySelectorAll<HTMLSelectElement>('[data-filtro]')];
+  const tarjetas = [...document.querySelectorAll<HTMLLIElement>('#lista > li')];
+  const sinResultados = document.querySelector('#sin-resultados');
+
+  const idioma = document.documentElement.lang === 'en' ? 'en' : 'es';
+  let turno = 0;
+
+  async function filtrar() {
+    const texto = (buscar?.value ?? '').trim();
+    const mio = ++turno;
+    // Los que lo llevan en cualquier parte del texto; si no se puede saber, vale lo que se ve en la tarjeta
+    const urls = texto ? await urlsCon(texto, idioma) : null;
+    if (mio !== turno) return;
+    let visibles = 0;
+    for (const t of tarjetas) {
+      const ok =
+        (!texto || (urls ? urls.has(t.dataset.url ?? '') : contiene(t.dataset.texto ?? '', texto))) &&
+        filtros.every((f) => !f.value || t.dataset[f.dataset.filtro!] === f.value);
+      t.hidden = !ok;
+      if (ok) visibles++;
+    }
+    sinResultados?.classList.toggle('hidden', visibles > 0);
+  }
+
+  buscar?.addEventListener('input', filtrar);
+  for (const f of filtros) f.addEventListener('change', filtrar);
+</script>

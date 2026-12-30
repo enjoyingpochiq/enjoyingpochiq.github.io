@@ -57,7 +57,7 @@ const t = en
     </form>
     <noscript>
       <p class="mt-6 text-tenue">
-        {t.sinJs} <a href="/writeups/" class="text-texto underline underline-offset-4">write-ups</a> {en ? 'and the' : 'y el'} <a href="/blog/" class="text-texto underline underline-offset-4">blog</a>.
+        {t.sinJs} <a href={en ? '/en/writeups/' : '/writeups/'} class="text-texto underline underline-offset-4">write-ups</a> {en ? 'and the' : 'y el'} <a href={en ? '/en/blog/' : '/blog/'} class="text-texto underline underline-offset-4">blog</a>.
       </p>
     </noscript>
 
