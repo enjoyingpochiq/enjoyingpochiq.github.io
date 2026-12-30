@@ -2,6 +2,18 @@
 @import "./escena.css";
 @plugin "@tailwindcss/typography";
 
+/* Los titulares: Archivo, recortada a lo que se usa (ancho 125 %, pesos de 600 a 800 y alfabeto latino). Pesa 24 kB en vez
+   de 90. Sale de @fontsource-variable/archivo:
+   fonttools varLib.instancer archivo-latin-wdth-normal.woff2 wdth=125 wght=600:800 */
+@font-face {
+  font-family: "Archivo Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600 800;
+  font-stretch: 125%;
+  src: url("../fonts/archivo-titulares.woff2") format("woff2");
+}
+
 /* Colores y letras de toda la web.
    Atkinson Hyperlegible está hecha para no confundir letras parecidas (0/O, l/1/I),
    justo lo que importa en comandos, hashes e IPs. */

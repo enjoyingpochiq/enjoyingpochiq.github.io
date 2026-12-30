@@ -32,6 +32,10 @@ librerías). Gris es lo que sigue intacto y rojo, lo que ya ha
 caído; los colores son las variables `--escena-…` de `src/styles/global.css`. La palabra de cada publicación sale sola de su título, sus etiquetas o su cadena (`palabraPost` y `palabraWriteup`
 en `src/lib/contenido.ts`). Si el navegador no tiene WebGL o se ha pedido menos movimiento, sale el mismo diseño, quieto.
 
+En móviles y tabletas la escena y el mapa gastan menos (`src/scripts/ritmo.ts`): lienzo a 1,5 píxeles por punto, 30 fotogramas
+por segundo en reposo y ninguno cuando no hay partículas a la vista. Si aun así el equipo no llega, baja sola la resolución
+y, después, el número de partículas.
+
 ## Mapa de técnicas
 
 `/mapa/` (y `/en/map/`) enseña en 3D el camino de cada máquina hasta root o SYSTEM y dónde se cruzan. Sale solo de la

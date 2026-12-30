@@ -8,6 +8,7 @@
 //  - [data-lectura]  un artículo: sin partículas detrás del texto, y el fondo va de --escena-inicio a --escena-despues.
 // El buscador cambia la palabra del título con data-consulta en esa misma caja.
 import { puntosDe } from './objetos';
+import { ligero, resolucion, toca } from './ritmo';
 
 type V3 = [number, number, number];
 const raiz = document.documentElement;
@@ -28,8 +29,11 @@ const lienzo = $<HTMLCanvasElement>('#escena');
 const caja = $('[data-titulo]');
 const quieta = () => raiz.classList.remove('tres-d', 'escena-lista');
 
-if (lienzo && raiz.classList.contains('tres-d')) {
-  const gl = lienzo.getContext('webgl', { antialias: true, alpha: false });
+// Sin título ni recorrido (en /mapa/, por ejemplo) solo quedan las palabras de las listas, que en el móvil no salen
+const hayAlgo = caja || $('#cadena') || innerWidth >= 1024;
+
+if (lienzo && hayAlgo && raiz.classList.contains('tres-d')) {
+  const gl = lienzo.getContext('webgl', { antialias: !ligero(), alpha: false });
   if (!gl) quieta();
   else
     // La palabra se dibuja con la letra de los titulares: hay que esperar a que llegue
@@ -199,6 +203,8 @@ function iniciar(lienzo: HTMLCanvasElement, gl: WebGLRenderingContext) {
   let activa = N;
   let q = -1;
   let hayRaton = 0;
+  // Con cada partícula ya en su sitio no hay nada que calcular: el temblor y el brillo los pone la tarjeta gráfica
+  let dormidas = false;
   let tamPalabra = 0.085;
   let encima: HTMLElement | null = null;
   let planoZ = 0;
@@ -249,13 +255,14 @@ function iniciar(lienzo: HTMLCanvasElement, gl: WebGLRenderingContext) {
     // Puntos más pequeños cuanto más pequeña es la palabra, para que no se convierta en una mancha
     tamPalabra = Math.min(0.12, 2.6 * Math.sqrt((n * 4 * e * e) / activa));
   }
-  const empujar = (fuerza: number) => { for (let i = 0; i < N * 3; i++) vel[i] += (azar() - 0.5) * fuerza; };
-  const mover = (dy: number) => { for (let i = 1; i < N * 3; i += 3) pos[i] += dy; };
+  const empujar = (fuerza: number) => { for (let i = 0; i < N * 3; i++) vel[i] += (azar() - 0.5) * fuerza; dormidas = false; };
+  const mover = (dy: number) => { for (let i = 1; i < N * 3; i += 3) pos[i] += dy; dormidas = false; };
 
   function cambiar(nuevo: Modo, texto = '') {
     if (nuevo === modo && texto === escrita) return;
     const antes = modo;
     [modo, escrita] = [nuevo, texto];
+    dormidas = false;
     const [w, h] = visto(), m = movil();
     // El título se desplaza con la página y lo demás no: al pasar de uno a otro, nada debe dar un salto
     if (antes === 'titulo' && nuevo !== 'titulo') mover(subida());
@@ -287,6 +294,7 @@ function iniciar(lienzo: HTMLCanvasElement, gl: WebGLRenderingContext) {
   function ponerObjeto(n: number) {
     if (n === puesto) return;
     puesto = n;
+    dormidas = false;
     const c = nudo(n);
     for (const i of grupo) {
       const e = objeto(n);
@@ -385,7 +393,7 @@ function iniciar(lienzo: HTMLCanvasElement, gl: WebGLRenderingContext) {
     raton.x = (e.clientX / innerWidth) * 2 - 1;
     raton.y = 1 - (e.clientY / innerHeight) * 2;
   });
-  raiz.addEventListener('pointerleave', () => (hayRaton = 0));
+  raiz.addEventListener('pointerleave', () => { hayRaton = 0; dormidas = false; });
   // La dirección, en el mundo, de un punto de la pantalla
   const rayo = (x: number, y: number) => {
     const a = ((x - desp[0]) * FOV * innerWidth) / innerHeight;
@@ -395,14 +403,20 @@ function iniciar(lienzo: HTMLCanvasElement, gl: WebGLRenderingContext) {
   addEventListener('click', (e) => {
     if (modo === 'nada' || !e.clientX || (e.target as Element).closest('a, button, input, select, summary, dialog, .prosa')) return;
     const d = rayo((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2);
+    dormidas = false;
     ondas.push({ o: cam.map((v, k) => v + d[k] * (modo === 'red' ? 8 : D)), r: 0 });
   });
-  function medir() {
-    const r = Math.min(devicePixelRatio || 1, 2);
-    ancho = innerWidth;
-    lienzo.width = innerWidth * r;
-    lienzo.height = innerHeight * r;
+  let nitidez = resolucion();
+  function ajustarLienzo() {
+    lienzo.width = innerWidth * nitidez;
+    lienzo.height = innerHeight * nitidez;
     gl.viewport(0, 0, lienzo.width, lienzo.height);
+    anterior = 0; // cambiar el tamaño lo borra: hay que dibujar en este mismo fotograma
+  }
+  function medir() {
+    nitidez = Math.min(nitidez, resolucion());
+    ancho = innerWidth;
+    ajustarLienzo();
     escrita = '\0'; // vuelve a colocar lo que haya
   }
   // La barra del navegador del móvil cambia el alto al bajar: ahí solo cuenta el ancho
@@ -421,8 +435,10 @@ function iniciar(lienzo: HTMLCanvasElement, gl: WebGLRenderingContext) {
   const mezcla = (a: V3, b: V3, k: number) => a.map((v, i) => v + (b[i] - v) * k) as V3;
 
   let colorPuesto = '';
-  function pintarFondo() {
-    const css = `rgb(${fondo.map(Math.round).join(' ')})`;
+  function pintarFondo(tono: V3) {
+    // Cambiar este color recalcula el estilo de toda la página. El lienzo hace el fundido entero; el texto lo sigue a saltos
+    const llega = fondo.every((v, i) => Math.abs(v - tono[i]) < 1);
+    const css = `rgb(${(llega ? tono : fondo.map((v) => Math.round(v / 6) * 6)).map(Math.round).join(' ')})`;
     if (css !== colorPuesto) raiz.style.setProperty('--color-fondo', (colorPuesto = css));
   }
 
@@ -431,12 +447,53 @@ function iniciar(lienzo: HTMLCanvasElement, gl: WebGLRenderingContext) {
   let acumulado = 0;
   let muestras = 0;
   let limpio = false;
-  function cuadro(ahora: number) {
-    if (parada) return;
+  let andando = false;
+  let movida = 0; // la última vez que se desplazó o cambió algo
+  let pulso = 0;
+  let turnoLeer = 0;
+  function andar() {
+    movida = performance.now();
+    turnoLeer = 0;
+    if (hayRaton) dormidas = false;
+    if (andando || parada) return;
+    andando = true;
+    anterior = pulso = movida;
     requestAnimationFrame(cuadro);
-    const real = (ahora - anterior) / 1000, dt = Math.min(real, 1 / 30);
+  }
+  for (const ev of ['scroll', 'resize', 'click', 'input', 'focusin', 'focusout']) addEventListener(ev, andar, { passive: true });
+  for (const ev of ['pointerover', 'pointermove']) addEventListener(ev, (e) => { if ((e as PointerEvent).pointerType === 'mouse') andar(); }, { passive: true });
+  // Un filtro, una captura que llega: la página cambia de alto sin que nadie la desplace
+  new ResizeObserver(andar).observe(document.body);
+
+  function cuadro(ahora: number) {
+    if (parada) return void (andando = false);
+    // Parada del todo: ni partículas ni nada que se mueva. La despierta andar()
+    if (limpio && ahora - movida > 1500) return void (andando = false);
+    requestAnimationFrame(cuadro);
+    // Si el equipo no llega: primero menos resolución y, si no basta, menos partículas
+    const entre = Math.max(0, ahora - pulso) / 1000;
+    pulso = ahora;
+    if (!limpio && entre < 0.5) {
+      acumulado += entre;
+      if (++muestras === 90) {
+        if (acumulado / 90 > 1 / 42) {
+          if (nitidez > 1.1) {
+            nitidez = Math.max(1, nitidez * 0.75);
+            ajustarLienzo();
+          } else if (activa > N * 0.4) activa = Math.floor(activa * 0.75);
+        }
+        acumulado = muestras = 0;
+      }
+    }
+    const reposo = dormidas && ahora - movida > 1200;
+    if (!toca(ahora - anterior, reposo)) return;
+    const real = Math.max(0, ahora - anterior) / 1000, dt = Math.min(real, 1 / 30);
     anterior = ahora;
-    leerPagina();
+    // Sin movimiento, basta con mirar la página de vez en cuando
+    if (ahora - movida < 300 || turnoLeer-- <= 0) {
+      leerPagina();
+      turnoLeer = 10;
+    }
     const t = ahora / 1000, m = movil(), suave = 1 - Math.exp(-dt * 4.5);
     raton.sx += (raton.x - raton.sx) * suave;
     raton.sy += (raton.y - raton.sy) * suave;
@@ -462,7 +519,7 @@ function iniciar(lienzo: HTMLCanvasElement, gl: WebGLRenderingContext) {
       tono = mezcla(INICIO, DESPUES, Math.round(leido * 40) / 40);
       fondo.splice(0, 3, ...tono);
     } else hacia(fondo, tono, 1 - Math.exp(-dt * 3));
-    pintarFondo();
+    pintarFondo(tono);
 
     if (modo === 'nada') {
       // Nada que dibujar: el lienzo se queda con el color del fondo
@@ -473,15 +530,6 @@ function iniciar(lienzo: HTMLCanvasElement, gl: WebGLRenderingContext) {
     }
     if (limpio) lienzo.style.visibility = '';
     limpio = false;
-    // Si el equipo no llega, menos partículas
-    if (real < 0.5) {
-      acumulado += real;
-      if (++muestras === 90) {
-        if (acumulado / 90 > 1 / 42 && activa > N * 0.4) activa = Math.floor(activa * 0.75);
-        acumulado = muestras = 0;
-      }
-    }
-
     const kc = 1 - Math.exp(-dt * 3.6);
     hacia(cam, ojo, kc);
     hacia(mira, ve, kc);
@@ -498,7 +546,10 @@ function iniciar(lienzo: HTMLCanvasElement, gl: WebGLRenderingContext) {
     // Cada partícula va a su sitio con un muelle; el ratón y las ondas la apartan
     const R = modo === 'red' ? 1.1 : 1.25, R2 = R * R;
     const [ox, oy, oz] = cam, [dx, dy, dzz] = d;
-    for (let i = 0, j = 0; i < activa; i++, j += 3) {
+    const calcular = !dormidas || ondas.length > 0;
+    // Con el ratón parado encima se quedan apartadas, pero quietas
+    let quietas = !ondas.length && (!hayRaton || ahora - movida > 1200);
+    if (calcular) for (let i = 0, j = 0; i < activa; i++, j += 3) {
       const k = rigidez[i], f = 1.7 * Math.sqrt(k);
       let ax = (meta[j] - pos[j]) * k - vel[j] * f;
       let ay = (meta[j + 1] - pos[j + 1]) * k - vel[j + 1] * f;
@@ -516,7 +567,7 @@ function iniciar(lienzo: HTMLCanvasElement, gl: WebGLRenderingContext) {
       vel[j] += ax * dt;
       vel[j + 1] += ay * dt;
       vel[j + 2] += az * dt;
-      for (const o of ondas) {
+      if (ondas.length) for (const o of ondas) {
         const ex = pos[j] - o.o[0], ey = pos[j + 1] - o.o[1], ez = pos[j + 2] - o.o[2];
         const r = Math.sqrt(ex * ex + ey * ey + ez * ez) + 0.01, g = 1 - Math.abs(r - o.r) / 0.9;
         if (g > 0) {
@@ -529,13 +580,15 @@ function iniciar(lienzo: HTMLCanvasElement, gl: WebGLRenderingContext) {
       pos[j] += vel[j] * dt;
       pos[j + 1] += vel[j + 1] * dt;
       pos[j + 2] += vel[j + 2] * dt;
+      if (quietas && Math.abs(vel[j]) + Math.abs(vel[j + 1]) + Math.abs(vel[j + 2]) + (hayRaton ? 0 : Math.abs(meta[j] - pos[j]) + Math.abs(meta[j + 1] - pos[j + 1]) + Math.abs(meta[j + 2] - pos[j + 2])) > 0.02) quietas = false;
     }
+    if (calcular) dormidas = quietas;
     for (const o of ondas) o.r += dt * 13;
     while (ondas.length && ondas[0].r > 16) ondas.shift();
 
     gl.clearColor(fondo[0] / 255, fondo[1] / 255, fondo[2] / 255, 1);
     gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.bufferSubData(gl.ARRAY_BUFFER, 0, pos);
+    if (calcular) gl.bufferSubData(gl.ARRAY_BUFFER, 0, pos);
     gl.uniformMatrix4fv(U.V, false, [x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -punto(x, cam), -punto(y, cam), -punto(z, cam), 1]);
     gl.uniform4f(U.P, innerHeight / (FOV * innerWidth), 1 / FOV, desp[0], desp[1] + (modo === 'titulo' ? (2 * scrollY) / innerHeight : 0));
     gl.uniform3fv(U.ro, cam);
@@ -556,5 +609,5 @@ function iniciar(lienzo: HTMLCanvasElement, gl: WebGLRenderingContext) {
   }
   medir();
   raiz.classList.add('escena-lista');
-  requestAnimationFrame(cuadro);
+  andar();
 }
