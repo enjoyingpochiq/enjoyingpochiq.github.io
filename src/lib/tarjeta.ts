@@ -14,13 +14,13 @@ export interface DatosTarjeta {
 }
 
 const COLOR = {
-  fondo: '#0a1240',
-  superficie: '#1a2250',
-  linea: '#454b6e',
+  fondo: '#121316',
+  superficie: '#24262b',
+  linea: '#4b4d53',
   texto: '#ffffff',
   tenue: '#c4c7d5',
-  carmesi: '#ff2146',
-  carmesiClaro: '#ff96a8',
+  carmesi: '#e5484d',
+  carmesiClaro: '#f08a8d',
 };
 
 const carpeta = join(process.cwd(), 'node_modules/@fontsource/atkinson-hyperlegible-next/files');
@@ -72,7 +72,7 @@ export async function tarjeta(d: DatosTarjeta): Promise<Uint8Array> {
       justifyContent: 'space-between',
       padding: '64px 72px 56px 88px',
       backgroundColor: COLOR.fondo,
-      backgroundImage: 'linear-gradient(115deg, #0a1240 35%, #3a041a 78%, #c4062e 125%)',
+      backgroundImage: 'linear-gradient(115deg, #121316 45%, #6e1722 125%)',
       fontFamily: 'Atkinson',
       color: COLOR.texto,
       position: 'relative',
@@ -105,7 +105,7 @@ export async function tarjeta(d: DatosTarjeta): Promise<Uint8Array> {
                 fontSize: 26,
                 fontWeight: final ? 700 : 400,
                 color: final ? COLOR.carmesiClaro : COLOR.texto,
-                backgroundColor: final ? 'rgba(255, 33, 70, 0.25)' : COLOR.superficie,
+                backgroundColor: final ? 'rgba(229, 72, 77, 0.25)' : COLOR.superficie,
                 border: `2px solid ${final ? 'rgba(251, 113, 133, 0.5)' : COLOR.linea}`,
                 borderRadius: 10,
                 padding: '6px 14px',

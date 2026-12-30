@@ -5,7 +5,7 @@
 //  - #pasos > li     el recorrido de la portada: cada paso con su data-objeto, su <h3> y su <code>;
 //  - #final          la palabra del final del recorrido (data-palabra);
 //  - [data-w]        entradas de una lista: la que está delante (o bajo el ratón) escribe su palabra a la derecha;
-//  - [data-lectura]  un artículo: el fondo pasa de azul a vino según se lee, sin partículas detrás del texto.
+//  - [data-lectura]  un artículo: sin partículas detrás del texto, y el fondo va de --escena-inicio a --escena-despues.
 // El buscador cambia la palabra del título con data-consulta en esa misma caja.
 import { puntosDe } from './objetos';
 
@@ -13,9 +13,16 @@ type V3 = [number, number, number];
 const raiz = document.documentElement;
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s);
 
-const AZUL: V3 = [10, 18, 64];
-const VINO: V3 = [58, 4, 26];
-const CARMESI: V3 = [196, 6, 46];
+// Los colores están en src/styles/global.css (--escena-…), en hexadecimal
+const estilo = getComputedStyle(raiz);
+const color = (nombre: string): V3 => {
+  const n = parseInt(estilo.getPropertyValue(`--escena-${nombre}`).trim().slice(1), 16);
+  return [n >> 16, (n >> 8) & 255, n & 255];
+};
+const INICIO = color('inicio');
+const AVANCE = color('avance');
+const FINAL = color('final');
+const DESPUES = color('despues');
 
 const lienzo = $<HTMLCanvasElement>('#escena');
 const caja = $('[data-titulo]');
@@ -136,6 +143,7 @@ function iniciar(lienzo: HTMLCanvasElement, gl: WebGLRenderingContext) {
   gl.attachShader(prog, sombreador(gl.VERTEX_SHADER, `
     attribute vec3 p; attribute vec3 d;
     uniform mat4 V; uniform vec4 P; uniform vec3 ro, rd;
+    uniform vec3 intacto, comprometido;
     uniform float t, caido, flota, blanco, tam, linea, cerca;
     varying vec4 c;
     void main(){
@@ -146,7 +154,7 @@ function iniciar(lienzo: HTMLCanvasElement, gl: WebGLRenderingContext) {
       float frente = exp(-abs(caido - d.x - .1)*7.);
       vec3 k = q - ro; float r = length(cross(k, rd));
       calor = max(calor, cerca * exp(-r*r*1.1));
-      vec3 col = mix(vec3(.55,.70,1.), vec3(1.,.13,.27), calor);
+      vec3 col = mix(intacto, comprometido, calor);
       col = mix(col, vec3(1.,.93,.86), max(blanco, frente*.9));
       float brillo = (.45 + .55*fract(d.y*7.)) * (.8 + .2*sin(t*3.*fract(d.y*13.)+d.y*50.));
       gl_PointSize = clamp(tam * mix(d.z, .55+.5*d.y, 1.-linea) * (1.+frente*.8) / max(w,.1), 1., max(tam*.35, 1.));
@@ -163,8 +171,9 @@ function iniciar(lienzo: HTMLCanvasElement, gl: WebGLRenderingContext) {
   if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return quieta();
   gl.useProgram(prog);
   const U = Object.fromEntries(
-    ['V', 'P', 'ro', 'rd', 't', 'caido', 'flota', 'blanco', 'tam', 'linea', 'cerca', 'trazo'].map((u) => [u, gl.getUniformLocation(prog, u)]),
+    ['V', 'P', 'ro', 'rd', 't', 'caido', 'flota', 'blanco', 'tam', 'linea', 'cerca', 'trazo', 'intacto', 'comprometido'].map((u) => [u, gl.getUniformLocation(prog, u)]),
   );
+  for (const u of ['intacto', 'comprometido']) gl.uniform3fv(U[u], color(u).map((v) => v / 255));
   const [bufPos, bufDat] = [gl.createBuffer(), gl.createBuffer()];
   const atributo = (nombre: string) => {
     const a = gl.getAttribLocation(prog, nombre);
@@ -198,7 +207,7 @@ function iniciar(lienzo: HTMLCanvasElement, gl: WebGLRenderingContext) {
   const cam = [0, 0, D];
   const mira = [0, 0, 0];
   const desp = [0, 0];
-  const fondo = [...AZUL];
+  const fondo = [...INICIO];
   const vis = { flota: 0.02, blanco: 0, linea: 0, caido: -1 };
   let base: V3[] = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
 
@@ -432,27 +441,27 @@ function iniciar(lienzo: HTMLCanvasElement, gl: WebGLRenderingContext) {
     raton.sx += (raton.x - raton.sx) * suave;
     raton.sy += (raton.y - raton.sy) * suave;
 
-    let ojo: number[], ve: number[], dz = [0, 0], color: V3, v2: number[];
+    let ojo: number[], ve: number[], dz = [0, 0], tono: V3, v2: number[];
     if (modo === 'red') {
       const c = camino(q), s = camino(q + 0.5), a = angulo(q), l = m ? 11.5 : 8.2, g = Math.max(0, q) / (SALTOS - 1);
       ojo = [c[0] + Math.sin(a) * l + raton.sx * 1.2, c[1] + 1 + raton.sy, c[2] + Math.cos(a) * l];
       ve = c.map((v, k) => v + (s[k] - v) * 0.1);
       dz = m ? [0, 0.36] : [0.38, 0.04];
-      color = [10 + 62 * g, 18 - 14 * g, 64 - 30 * g];
+      tono = mezcla(INICIO, AVANCE, g);
       v2 = [0.05, 0, 1, q + 0.25];
     } else {
       ojo = [raton.sx * 1.3, raton.sy * 0.8, planoZ + D];
       ve = [0, 0, planoZ];
-      if (modo === 'final') [color, v2] = [CARMESI, [0.02, 1, 0, 99]];
-      else if (SALTOS && modo !== 'titulo') [color, v2] = [VINO, [0.03, 0.35, 0, 99]];
-      else [color, v2] = [AZUL, [0.02, 0, 0, -1]];
+      if (modo === 'final') [tono, v2] = [FINAL, [0.02, 1, 0, 99]];
+      else if (SALTOS && modo !== 'titulo') [tono, v2] = [DESPUES, [0.03, 0.35, 0, 99]];
+      else [tono, v2] = [INICIO, [0.02, 0, 0, -1]];
     }
     if (lectura) {
       // En saltos pequeños: cambiar el color repinta la página entera
       const r = lectura.getBoundingClientRect(), leido = Math.min(1, Math.max(0, (innerHeight * 0.4 - r.top) / Math.max(1, r.height - innerHeight * 0.4)));
-      color = mezcla(AZUL, VINO, Math.round(leido * 40) / 40);
-      fondo.splice(0, 3, ...color);
-    } else hacia(fondo, color, 1 - Math.exp(-dt * 3));
+      tono = mezcla(INICIO, DESPUES, Math.round(leido * 40) / 40);
+      fondo.splice(0, 3, ...tono);
+    } else hacia(fondo, tono, 1 - Math.exp(-dt * 3));
     pintarFondo();
 
     if (modo === 'nada') {

@@ -5,23 +5,29 @@
 /* Colores y letras de toda la web.
    Atkinson Hyperlegible está hecha para no confundir letras parecidas (0/O, l/1/I),
    justo lo que importa en comandos, hashes e IPs. */
-@theme {
+@theme static {
   --font-sans: "Atkinson Hyperlegible Next Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Atkinson Hyperlegible Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
   /* Los titulares y las palabras de partículas */
   --font-titular: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
 
-  /* Azul es lo que sigue intacto y rojo, lo que ya ha caído. La escena 3D cambia --color-fondo de azul a vino
-     (#3a041a) al avanzar, y superficies, líneas y texto secundario salen de él para acompañarlo. */
-  --color-fondo: #0a1240;
+  /* Gris es lo que sigue intacto y rojo, lo que ya ha caído. La escena 3D lee --escena-… (en hexadecimal) y mueve
+     --color-fondo entre esos fondos; superficies, líneas y texto secundario salen de él para acompañarlo. */
+  --escena-inicio: #121316;
+  --escena-avance: #1a1416;
+  --escena-final: #6e1722;
+  --escena-despues: #121316;
+  --escena-intacto: #c3c8d2;
+  --escena-comprometido: #e5484d;
+  --color-fondo: var(--escena-inicio);
   --color-superficie: color-mix(in srgb, var(--color-fondo), #fff 8%);
   --color-linea: color-mix(in srgb, var(--color-fondo), #fff 24%);
   --color-texto: #fff;
   --color-tenue: color-mix(in srgb, var(--color-fondo), #fff 76%);
-  --color-hielo: #a9c5ff;
-  --color-carmesi: #ff2146;
-  --color-carmesi-oscuro: #c4062e;
-  --color-carmesi-claro: #ff96a8;
+  --color-hielo: #d5d9e2;
+  --color-carmesi: #e5484d;
+  --color-carmesi-oscuro: #a3242f;
+  --color-carmesi-claro: #f08a8d;
 }
 
 /* De una página a otra, un fundido en vez de un corte */
@@ -67,15 +73,15 @@ body {
   border-radius: 999px;
 }
 .boton {
-  color: #0a1240;
+  color: var(--escena-inicio);
   background-color: #fff;
 }
 .boton:hover {
-  background-color: #cfdeff;
-  border-color: #cfdeff;
+  background-color: #dfe2e8;
+  border-color: #dfe2e8;
 }
 .boton-linea:hover {
-  color: #0a1240;
+  color: var(--escena-inicio);
   background-color: #fff;
 }
 
@@ -103,7 +109,7 @@ body {
   --tw-prose-invert-quotes: var(--color-texto);
   --tw-prose-invert-quote-borders: var(--color-carmesi);
   --tw-prose-invert-captions: var(--color-tenue);
-  --tw-prose-invert-code: #d3e1ff;
+  --tw-prose-invert-code: #e4e7ee;
   --tw-prose-invert-pre-code: #e6e6e6;
   --tw-prose-invert-pre-bg: var(--color-superficie);
   --tw-prose-invert-th-borders: var(--color-linea);
@@ -239,10 +245,10 @@ html:has(.visor[open]) {
   max-width: none;
   max-height: none;
   color: var(--color-texto);
-  background-color: #060a26;
+  background-color: #0a0b0d;
 }
 .visor::backdrop {
-  background-color: #060a26;
+  background-color: #0a0b0d;
 }
 .visor[open] {
   display: flex;
@@ -303,7 +309,7 @@ html:has(.visor[open]) {
 }
 
 .prosa mark {
-  background-color: rgb(255 33 70 / 0.25);
+  background-color: rgb(229 72 77 / 0.25);
   color: var(--color-texto);
   padding: 0 0.15em;
   border-radius: 3px;
@@ -364,7 +370,7 @@ html:has(.visor[open]) {
   color: #fff;
   background-color: var(--color-carmesi);
   border-radius: 999px;
-  box-shadow: 0 0 0 6px rgb(255 33 70 / 0.18);
+  box-shadow: 0 0 0 6px rgb(229 72 77 / 0.18);
   transition: transform 0.2s;
 }
 .video-yt__boton:hover .video-yt__play {
@@ -426,7 +432,7 @@ html:has(.visor[open]) {
   .video-yt__play {
     width: 3rem;
     height: 3rem;
-    box-shadow: 0 0 0 4px rgb(255 33 70 / 0.18);
+    box-shadow: 0 0 0 4px rgb(229 72 77 / 0.18);
   }
   .video-yt__play svg {
     width: 20px;
