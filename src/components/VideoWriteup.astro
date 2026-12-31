@@ -1,0 +1,37 @@
+---
+// El vídeo de un write-up (src/data/videos.ts o el campo «video» de la nota), con su imagen y los datos que pide
+// Google para enseñarlo en los resultados. No carga nada de YouTube hasta que se pulsa (ver /privacidad/#videos).
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import VideoYouTube from './VideoYouTube.astro';
+import { leerYouTube } from '../lib/youtube.mjs';
+import { idiomaWriteup, slugWriteup, type Writeup } from '../lib/contenido';
+import { videos } from '../data/videos';
+
+interface Props {
+  w: Writeup;
+}
+const { w } = Astro.props;
+const idioma = idiomaWriteup(w);
+const id = slugWriteup(w);
+const datos = videos[id];
+const url = w.data.video ?? datos?.url;
+const titulo = idioma === 'en' ? `${w.data.maquina}: video write-up (in Spanish)` : `${w.data.maquina}: write-up en vídeo`;
+const poster = existsSync(join(process.cwd(), 'public', 'videos', `${id}.jpg`)) ? `/videos/${id}.jpg` : undefined;
+const video = url ? leerYouTube(url) : null;
+if (url && datos?.url === url && !datos.publicado) throw new Error(`src/data/videos.ts: falta «publicado» en ${id}`);
+const ficha = video?.id && datos?.publicado && poster && {
+  '@context': 'https://schema.org',
+  '@type': 'VideoObject',
+  name: titulo,
+  description: datos.descripcion[idioma],
+  thumbnailUrl: [new URL(poster, Astro.site).href],
+  uploadDate: datos.publicado,
+  duration: `PT${Math.floor(datos.segundos / 60)}M${datos.segundos % 60}S`,
+  embedUrl: `https://www.youtube.com/embed/${video.id}`,
+  inLanguage: 'es',
+};
+---
+
+{url && <VideoYouTube url={url} titulo={titulo} idioma={idioma} poster={poster} />}
+{ficha && <script type="application/ld+json" set:html={JSON.stringify(ficha)} />}

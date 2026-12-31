@@ -107,15 +107,17 @@ function limpiarTitulo(titulo) {
  * @param {string} enlace
  * @param {string} [titulo]
  * @param {'es' | 'en'} [idioma]
+ * @param {string} [poster] una imagen de la propia web
  */
-export function htmlVideoYouTube(enlace, titulo, idioma = 'es') {
+export function htmlVideoYouTube(enlace, titulo, idioma = 'es', poster) {
   const video = leerYouTube(enlace);
   if (!video) return null;
   const t = TEXTOS[idioma] ?? TEXTOS.es;
   const nombre = limpiarTitulo(titulo) || (video.id ? t.video : t.lista);
   return (
-    `<figure class="video-yt not-prose${video.vertical ? ' video-yt--vertical' : ''}">` +
+    `<figure class="video-yt not-prose${video.vertical ? ' video-yt--vertical' : ''}${poster ? ' video-yt--poster' : ''}">` +
     `<button type="button" class="video-yt__boton" data-yt-src="${escapar(video.embed)}" data-yt-titulo="${escapar(nombre)}">` +
+    (poster ? `<img class="video-yt__poster" src="${escapar(poster)}" width="1280" height="720" alt="" decoding="async">` : '') +
     `<span class="video-yt__centro">` +
     `<span class="video-yt__play" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l10.8-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14Z"/></svg></span>` +
     `<span class="video-yt__titulo"><span class="video-yt__oculto">${t.reproducir}</span>${escapar(nombre)}</span>` +

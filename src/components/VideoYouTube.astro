@@ -7,10 +7,12 @@ interface Props {
   url: string;
   titulo?: string;
   idioma?: 'es' | 'en';
+  // Una imagen de la propia web para la caja; sin ella sale el título
+  poster?: string;
 }
 
-const { url, titulo, idioma = 'es' } = Astro.props;
-const html = htmlVideoYouTube(url, titulo, idioma);
+const { url, titulo, idioma = 'es', poster } = Astro.props;
+const html = htmlVideoYouTube(url, titulo, idioma, poster);
 if (!html) throw new Error(`VideoYouTube: «${url}» no es un enlace de YouTube`);
 ---
 

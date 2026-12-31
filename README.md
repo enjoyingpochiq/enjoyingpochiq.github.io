@@ -26,6 +26,7 @@ npm run build   # lo mismo que hace GitHub antes de publicar
 | Pasos, salidas y red del ataque en directo | `src/data/directos.ts` |
 | Hechizos del blog en acción | `src/data/directos-blog.ts` |
 | Dibujos y entradas de cada técnica del mapa | `src/data/mapa.ts` |
+| Vídeo de YouTube de cada write-up | `src/data/videos.ts` y `public/videos/` |
 | Cartas de los write-ups | `src/data/cartas.ts` y `public/cartas/` |
 | Cartas de hechizo del blog | `src/data/hechizos.ts` y `public/hechizos/` |
 | Cartas de las certificaciones | `src/data/cartas-cert.ts` y `public/certificaciones/` |
