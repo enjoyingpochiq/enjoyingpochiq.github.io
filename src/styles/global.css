@@ -411,6 +411,32 @@ html:has(.visor[open]) {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+/* Con una imagen de fondo */
+.video-yt--poster .video-yt__boton {
+  overflow: hidden;
+}
+.video-yt__poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  object-fit: cover;
+}
+.video-yt--poster .video-yt__centro,
+.video-yt--poster .video-yt__aviso {
+  position: relative;
+}
+.video-yt--poster .video-yt__titulo {
+  text-shadow: 0 1px 12px rgb(0 0 0 / 0.9);
+}
+.video-yt--poster .video-yt__aviso {
+  max-width: none;
+  margin: 0 -1.25rem -1.25rem;
+  padding: 2rem 1.25rem 0.9rem;
+  color: var(--color-texto);
+  background: linear-gradient(transparent, rgb(10 11 14 / 0.92) 45%);
+}
 .video-yt__pie {
   display: flex;
   flex-wrap: wrap;

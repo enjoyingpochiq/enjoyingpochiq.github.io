@@ -5,7 +5,7 @@ import Icono from '../../components/Icono.astro';
 import Cadena from '../../components/Cadena.astro';
 import Directo from '../../components/Directo.astro';
 import Carta from '../../components/Carta.astro';
-import VideoYouTube from '../../components/VideoYouTube.astro';
+import VideoWriteup from '../../components/VideoWriteup.astro';
 import { cartas } from '../../data/cartas';
 import { writeups, DIFICULTADES, minutos, extracto, cadena, nombreArea, urlArea, traduccionWriteup, urlWriteup } from '../../lib/contenido';
 
@@ -53,6 +53,6 @@ const windows = w.data.so.toLowerCase().includes('windows');
   <Directo slot="cabecera" w={w} />
   {w.data.cadena.length > 0 && <Cadena slot="cabecera" pasos={cadena(w)} mapa={{ texto: 'Verla en el mapa de técnicas', url: `/mapa/#${w.id}` }} />}
   {/* El vídeo del canal: no carga nada de YouTube hasta que se pulsa (ver /privacidad/#videos) */}
-  {w.data.video && <VideoYouTube url={w.data.video} titulo={`${w.data.maquina}: write-up en vídeo`} />}
+  <VideoWriteup w={w} />
   <Content />
 </Lectura>
