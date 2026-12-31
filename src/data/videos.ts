@@ -11,8 +11,8 @@ export interface Video {
 
 export const videos: Record<string, Video> = {
   voleur: {
-    url: '',
-    publicado: '',
+    url: 'https://www.youtube.com/watch?v=gWYZJppEChM',
+    publicado: '2026-12-31',
     segundos: 292,
     descripcion: {
       es: 'Voleur, de Hack The Box, paso a paso: de un Excel con contraseña al control de un dominio de Active Directory sin NTLM.',
