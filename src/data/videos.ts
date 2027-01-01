@@ -20,8 +20,8 @@ export const videos: Record<string, Video> = {
     },
   },
   administrator: {
-    url: '',
-    publicado: '',
+    url: 'https://www.youtube.com/watch?v=EwiKOHAsqzk',
+    publicado: '2027-01-01',
     segundos: 224,
     descripcion: {
       es: 'Administrator, de Hack The Box, paso a paso: una cadena de permisos de Active Directory desde un usuario cualquiera hasta el control del dominio.',
